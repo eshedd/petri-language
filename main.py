@@ -1,12 +1,10 @@
 import argparse
 import numpy as np
 
-from scripts.seed_handler import save_seed
 from scripts.reality import World
 
 
 def main(width: int, height: int, seed: int):
-    save_seed(seed)
     np.random.seed(seed)
     world = World(width, height)
     # population = 5
