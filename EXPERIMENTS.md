@@ -943,6 +943,36 @@ happens anyway is left to observe (E2 asks directly).
 in formant space (F1/F2 via `formants.py`); and audio of the final
 shared word for each object.
 
+**Amendment E1-A1 (2026-12-10, registered before any E1 run).**
+- **Why:** a pre-build check found that at +5 dB SSN the SIFT pitch
+  tracker misreads a fixed 140 Hz voice 36% of the time (error
+  > 0.5 st; maximum 20 st, which is about 600 internal-noise units).
+  Clean, it is always within 0.1 st. Under the registered rule
+  (Euclidean distance in internal-noise units), tracker failures would
+  dominate recognition. That's an instrument artifact; humans track
+  pitch well at +5 dB. The registered rule also differs from the
+  listener calibrated in A4, which learns its metric from experience.
+- **Change:**
+  - **Recognition and imitation use a learned metric,** as in A4 and
+    E0. Each agent estimates the pooled within-object covariance of its
+    own memories and shrinks it toward the internal-noise covariance
+    (diag σ_dB², σ_st²) with a prior weight of F = 32 pseudo-
+    observations: Σ = (ν·S + 32·Σ₀)/(ν + 32), where ν is the residual
+    degrees of freedom. Distances are Mahalanobis under Σ.
+  - Channels the agent finds unreliable (pitch, here) are down-
+    weighted by experience, and with no experience the metric is
+    internal-noise units.
+- **Clarifications** (unchanged intent):
+  - H1's "within 500 games" means the success window over games
+    401–500.
+  - In test games, each speaker's 20 tokens per object are rendered
+    once and heard by every hearer with independent channel and
+    internal noise.
+  - A speaker with no word for an object counts as a failure.
+  - In the control, the hearer stores the percept under a uniformly
+    random object and re-aligns that object's word.
+- Hypotheses and thresholds unchanged.
+
 ## E2: Does noise push words apart?
 **Status:** drafted.
 
