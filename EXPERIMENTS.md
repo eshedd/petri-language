@@ -832,6 +832,24 @@ of the test that failed are mostly not from data:
   human-calibrated ear supports K\* = 9.1. A grounded replacement for
   H0c's bar should come from vowel-identification-in-noise data.
 
+**Listening check, A2 vs original losses (2026-12-10, informal, one
+listener).**
+- v1 (8 kHz) is clearly worse. "Now" sounds **breathier** than
+  "original" on /i/.
+- Measured: aspiration noise is +2.4 dB relative to voicing (−30.4 vs
+  −32.8 dB); harmonics-to-noise in 0–1 kHz is 53 vs 57 dB. With
+  aspiration off, both are clean, so the breathiness comes entirely
+  from glottal aspiration. Mechanism not established.
+- **Ear limitation:** the auditory ear averages 31 ERB bands and does
+  not resolve harmonics, so it **cannot perceive breathiness**. That's
+  irrelevant while tenseness is fixed. It must be addressed before
+  voice quality is open to agents (it is contrastive in languages such
+  as Gujarati).
+- **To verify:** whether the pynktrombone port's aspiration (steady
+  noise, `pynktrombone/glottis.py:119`) matches the original Pink
+  Trombone, which modulates aspiration with the glottal cycle (from
+  memory; unchecked).
+
 **AS3 status: supported, with limits (A4).** The listener (σ_dB 4.02,
 L = 40) matches human vowel identification in quiet and at +5 dB SSN,
 and its JNDs are within the human range. It is pessimistic in heavier
