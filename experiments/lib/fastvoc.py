@@ -73,15 +73,35 @@ def _glottis_setup(freq, tenseness, st):
     st[7] = omega
 
 
+# Loss constants of the original Pink Trombone
+GLOTTAL_REFLECTION = 0.75
+LIP_REFLECTION = -0.85
+WALL_DAMPING = 0.999   # per half-sample step, applied to both waves
+
+
+def synthesize(targets, velum, freq, tense, noise, sr, source=None,
+               glottal_reflection=GLOTTAL_REFLECTION,
+               lip_reflection=LIP_REFLECTION, wall_damping=WALL_DAMPING):
+    '''
+    Render audio from per-block controls (see module docstring). If
+    `source` is given (length n_blocks*BLOCK), it replaces the glottal
+    source sample-for-sample. Used to measure the tract's impulse response.
+    '''
+    use_ext = source is not None
+    ext = np.asarray(source, dtype=np.float64) if use_ext else np.zeros(1)
+    return _synthesize(targets, velum, freq, tense, noise, float(sr), ext,
+                       use_ext, float(glottal_reflection),
+                       float(lip_reflection), float(wall_damping))
+
+
 @njit(cache=True)
-def synthesize(targets, velum, freq, tense, noise, sr):
+def _synthesize(targets, velum, freq, tense, noise, sr, ext, use_ext,
+                glottal_reflection, lip_reflection, wall_damping):
     n_blocks = targets.shape[0]
     out = np.zeros(n_blocks * BLOCK)
     T = 1.0 / sr
     block_time = BLOCK / sr
     movement_speed = 15.0
-    glottal_reflection = 0.75
-    lip_reflection = -0.85
 
     # ---- glottis state (initialized with defaults, as in Glottis.__init__)
     gst = np.zeros(8)
@@ -240,6 +260,8 @@ def synthesize(targets, velum, freq, tense, noise, sr):
                 glot = gst[5] * math.exp(gst[6] * t) * math.sin(gst[7] * t)
             u = noise[b * BLOCK + j]
             glot += (1 - math.sqrt(g_tense)) * 0.3 * (2.0 * u - 1) * 0.2
+            if use_ext:
+                glot = ext[b * BLOCK + j]
 
             vocal_output = 0.0
             for half in range(2):
@@ -290,8 +312,8 @@ def synthesize(targets, velum, freq, tense, noise, sr):
                 r = new_refl_nose * (1 - lmbd) + refl_nose * lmbd
                 njR[0] = r * noseL[0] + (1 + r) * (L[i] + R[i - 1])
                 for i in range(N):
-                    R[i] = jR[i] * 0.999
-                    L[i] = jL[i + 1] * 0.999
+                    R[i] = jR[i] * wall_damping
+                    L[i] = jL[i + 1] * wall_damping
                 lip_output = R[N - 1]
                 njL[NOSE_LEN] = noseR[NOSE_LEN - 1] * lip_reflection
                 for i in range(1, NOSE_LEN):

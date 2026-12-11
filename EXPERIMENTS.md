@@ -493,6 +493,45 @@ order of evidence:
    F1 and too poor at F2 compared with humans (see calibration table).
    That's a sign its spectral weighting differs from human hearing.
 
+**Diagnosis follow-up 1: Pink Trombone formant bandwidths (2026-12-10).**
+- Measured directly from the tract's impulse response
+  (`experiments/lib/tract_response.py`, validated on a known 60 Hz
+  resonator, which read back as 60.2 Hz).
+- 60 random articulations, velum closed. Median bandwidths:
+  **B1 154, B2 159, B3 256 Hz.**
+
+Human references (verified against the original pages):
+
+| source | B1 | B2 | B3 |
+|---|---|---|---|
+| Fant 1972, STL-QPSR 13(2-3):28–52, Table I-C-II (closed glottis, 2 men, 8 vowels) | 29–72 | 35–61 | 42–155 |
+| Fujimura & Lindqvist 1971, *JASA* 49:541 (closed glottis, B1) | 35 (semi-open) – 70 (close vowels) | | |
+| Klatt 1980, *JASA* 67:971, Table I defaults (meant to include glottal losses) | 50 | 70 | 110 |
+
+**The Pink Trombone is 2–3× too damped** even against Klatt's
+speech-realistic values. The E0c calibration vowels (60/90/150 Hz) were
+human-like, so the ear was tuned on sharper spectra than the synth
+produces. That plausibly explains most of H0c's failure.
+
+Loss decomposition (one loss switched off at a time):
+- Lip reflection sets B1: −0.85 → −0.99 takes B1 from 154 to 47 Hz.
+- Glottal reflection sets B2/B3: 0.75 → 0.99 takes B2 from 159 to 50 Hz
+  and B3 from 256 to 64 Hz.
+- Wall damping contributes moderately to all three.
+
+Physics (Fant 1972): wall loss scales roughly as 1/F² and dominates B1
+for low F1, while radiation scales as f². A frequency-independent lip
+reflection can't reproduce both.
+
+*Grid search* (40 articulations, target = Klatt defaults): glottal
+reflection **0.90**, lip reflection **−0.97**, wall damping **0.999**
+(unchanged) gives median **56 / 76 / 106 Hz**. Simple constants are
+enough to match the medians. Matching per-vowel patterns would need
+frequency-dependent losses.
+
+*Not yet adopted.* Changing the synth's losses is a design decision. It
+changes every sound, so E0b and E0c would be re-run.
+
 **AS3 status:** the ear is now calibrated to human JNDs on synthetic
 vowels. But combined with the Pink Trombone it gives implausibly low
 capacity, so it is **not yet a validated stand-in for human hearing**.
