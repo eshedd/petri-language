@@ -74,6 +74,24 @@ evidence (or experiment) that would support or refute it. Statuses:
   noise to the ear's features so its discrimination thresholds match
   these values.
 
+### AS4: Environmental (channel) noise, type and level
+- **What it is:** noise added to the *audio before it reaches the ear*
+  (`add_noise()`). It models the acoustic world: other talkers, wind,
+  distance. It is distinct from the ear's *internal* noise
+  (`perceive()`), which models neural/processing imprecision and was
+  calibrated in E0c.
+- **Claim built into E0, E0b and E0c:** "10 dB SNR white noise" is a
+  representative listening condition.
+- **Status: unsupported. It was a placeholder** chosen as "moderate
+  noise" when E0 was drafted, with no source. White noise is also an
+  unnatural spectrum for real backgrounds.
+- **Design note:** environmental noise is a property of the agents'
+  world, not a human constraint. It is still likely needed as the
+  pressure that pushes words apart (E2).
+- **Next:** literature check on the conditions behind the calibration
+  data, on vowel identification vs SNR and noise type, and on everyday
+  conversational SNRs (in progress).
+
 ## Roadmap
 ```
 E0 (channel capacity) ─┐
@@ -579,6 +597,25 @@ AS1 stays refuted (3.9% is outside 5–10%). **New default tract jitter:
   F2–F3 region where many vowel contrasts live, even at 20 dB SNR.
   Natural backgrounds (speech-shaped noise, babble) are tilted toward
   low frequencies.
+
+**Provenance of H0c's pass/fail bar (recorded 2026-12-10).** The parts
+of the test that failed are mostly not from data:
+- **"≥ 6"** is the mean *vowel inventory size* (WALS ch. 2). That's a
+  count of categories in language descriptions, not a perceptual
+  measurement. It says how many vowels languages *use* (with margins),
+  not how many listeners *can* tell apart. Using it as a perceptual
+  floor was a framing choice.
+- **"10 dB white noise"** and **"≥ 90% correct"** are ungrounded
+  placeholders from E0 (see AS4).
+- By contrast, the inputs the model was *calibrated to* (Kewley-Port &
+  Zheng 1999; Kewley-Port & Watson 1994; Klatt 1973; Whalen & Chen 2019)
+  were, as far as known so far, measured in quiet, controlled
+  conditions. That is being verified.
+- **So H0c's failure is best read as a mismatch** between quiet-condition
+  calibration data and an invented noisy test condition, not as
+  evidence that the ear or the synth is wrong. In quiet, the
+  human-calibrated ear supports K\* = 9.1. A grounded replacement for
+  H0c's bar should come from vowel-identification-in-noise data.
 
 **AS3 status:** the ear is calibrated to human JNDs on synthetic vowels
 and supports a typical inventory in quiet. In white noise it gives
