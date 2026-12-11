@@ -1121,10 +1121,26 @@ interpreting.)
    but one agent imitating 50 different random words picked 36 distinct
    babble sounds under it vs 37 under a learned metric.
    (`e1_early_metric.py`)
+6. *Game-by-game trace of the first 300 games (seed 16;
+   `e1_trace.py`).* **No bug found:** every game follows the design,
+   and no word is ever copied from one object to another.
+   - **In mouth-shape space, words don't collapse:** agents use 4–5
+     distinct babble items, as far apart as random pairs (0.67–0.80 vs
+     0.79).
+   - **Perceptually they converge.** Using the agents' self-model
+     percepts (5-hearing averages; distances corrected for an
+     estimated noise floor of about 3.6 d′, an approximation),
+     an agent's words go from ≈ 2.4 d′ apart at game 50 (random babble
+     ≈ 2.7) to ≈ 1.3 at game 300.
+   - The "clean pitch" idea is not supported: clean-pitch sounds make up
+     34/39/51/36% of words vs 38% of babble.
+   - *Note:* the first uncorrected reading of these distances repeated
+     the noise-floor error from the first diagnosis.
 - **How** the shared words merge is not established. It happens within
-  about 200 games, without memory mixing, imitation drift or a
-  collapsing starting metric. Untested: the very first games, when
-  memories hold 1–3 tokens.
+  about 200–300 games, without memory mixing, imitation drift, a
+  collapsing starting metric or a code bug. Agents end up with
+  *different mouth shapes that sound alike*. Diagnosis paused here,
+  with diminishing returns.
 
 **Methods check M1: faster rendering (registered 2026-12-11, before
 the outcome comparison).** Both changes are opt-in (`--fast`). They
