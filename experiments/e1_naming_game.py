@@ -172,8 +172,38 @@ def test(agents, channel, rng, n_objects):
     return succ
 
 
+def work_units(cond, quick=False):
+    '''Rough cost of one job in "game" units (one render + one hearing):
+    self-model setup, games, and test phase (a hearing ~ 0.3 game).'''
+    n_agents, n_objects, n_games = CONDITIONS[cond]
+    if quick:
+        n_games = min(n_games, 600)
+    setup = n_agents * REPERTOIRE * SELF_HEARINGS
+    test_ = n_agents * n_objects * TEST_TOKENS * (1 + 0.3 * (n_agents - 1))
+    return setup, n_games, test_
+
+
+class Progress:
+    '''Per-job progress file: "<done> <total>" work units (see progress.py).'''
+
+    def __init__(self, path, total):
+        self.path, self.total = path, total
+        self.write(0)
+
+    def write(self, done):
+        if self.path is None:
+            return
+        tmp = self.path.with_suffix('.tmp')
+        tmp.write_text(f'{done:.0f} {self.total:.0f}')
+        tmp.replace(self.path)
+
+
 def run(job):
-    cond, seed, control, psd, quick, design, p_reinvent, fast = job
+    cond, seed, control, psd, quick, design, p_reinvent, fast, prog_dir = job
+    setup_u, games_u, test_u = work_units(cond, quick)
+    prog = Progress(None if prog_dir is None else
+                    Path(prog_dir) / f'{cond}-p{p_reinvent:g}-s{seed}-{int(control)}.txt',
+                    setup_u + games_u + test_u)
     global DESIGN, P_REINVENT, FAST
     DESIGN, P_REINVENT, FAST = design, p_reinvent, fast
     n_agents, n_objects, n_games = CONDITIONS[cond]
@@ -181,9 +211,15 @@ def run(job):
         n_games = min(n_games, 600)
     rng = np.random.default_rng([seed, int(control), n_agents, n_objects])
     channel = Channel(psd)
-    agents = [Agent(rng, n_objects, channel) for _ in range(n_agents)]
+    agents = []
+    for i in range(n_agents):
+        agents.append(Agent(rng, n_objects, channel))
+        prog.write(setup_u * (i + 1) / n_agents)
     success = np.zeros(n_games, bool)
+    prog.write(setup_u)
     for g in range(n_games):
+        if g % 500 == 0:
+            prog.write(setup_u + g)
         s, h = rng.choice(n_agents, 2, replace=False)
         obj = int(rng.integers(n_objects))
         p = channel.hear(agents[s].token(agents[s].say(obj, rng), rng), rng)
@@ -193,6 +229,7 @@ def run(job):
         shown = int(rng.integers(n_objects)) if control else obj
         agents[h].store(shown, p)
     succ = test(agents, channel, rng, n_objects)
+    prog.write(setup_u + games_u + test_u)
     per_object = np.nanmean(succ, axis=(0, 1))
     words = [[None if w is None else asdict(agents[a].rep[w])
               for w in agents[a].word] for a in range(n_agents)]
@@ -250,8 +287,15 @@ def main():
     batches = [(c, args.p_reinvent) for c in args.conditions.split(',')]
     if args.sensitivity:
         batches += [(c, p) for p in SENSITIVITY[1] for c in SENSITIVITY[0]]
-    jobs = [(c, s, ctl, psd, args.quick, args.design, p, args.fast)
+    prog_dir = RESULTS_DIR / '_progress' / time.strftime('%Y%m%d-%H%M%S')
+    prog_dir.mkdir(parents=True, exist_ok=True)
+    jobs = [(c, s, ctl, psd, args.quick, args.design, p, args.fast, str(prog_dir))
             for c, p in batches for s in seeds for ctl in (False, True)]
+    (prog_dir / 'meta.json').write_text(json.dumps(dict(
+        start=time.time(), n_jobs=len(jobs), args=vars(args),
+        total_units=sum(sum(work_units(j[0], args.quick)) for j in jobs))))
+    print(f'progress: arch -arm64 .venv/bin/python -m experiments.progress  '
+          f'({prog_dir})', flush=True)
     jobs.sort(key=lambda j: -CONDITIONS[j[0]][2])     # longest first
     # progress: work is weighted by games (+ test phase) per job
     weight = lambda j: CONDITIONS[j[0]][2] + 300 * CONDITIONS[j[0]][0] * CONDITIONS[j[0]][1] / 10
@@ -261,7 +305,7 @@ def main():
     with Pool() as pool:                              # one queue for everything
         for r in pool.imap_unordered(run, jobs, chunksize=1):
             runs.append(r)
-            done += weight((r['cond'], 0, 0, 0, 0, 0, 0, 0))
+            done += weight((r['cond'],))
             el = time.time() - t_run
             print(f'  [{len(runs)}/{len(jobs)}] {r["cond"]} seed {r["seed"]}'
                   f'{" control" if r["control"] else ""} p={r["p_reinvent"]:g} '
