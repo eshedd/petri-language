@@ -43,8 +43,12 @@ PROTOCOLS = {
 CAL, TEST = 0, 1
 
 
-def _render_job(job):
-    '''Render one utterance; returns clean audio at the ear's sample rate.'''
+def _sound_job(job):
+    '''
+    Render one utterance and hear it at every SNR, in the same worker (no
+    audio shipped between processes). Noise for each SNR has its own
+    reproducible stream per (seed, phase, articulation, rep, SNR).
+    '''
     seed, art_idx, rep, phase, art, proto = job
     rng = np.random.default_rng([seed, phase, art_idx, rep])
     produced = art.jittered(rng, scale=proto['jitter'])
@@ -53,20 +57,17 @@ def _render_job(job):
     elif proto['pitch_is_nuisance']:
         produced = produced.with_(pitch=rng.uniform(100, 250),
                                   tenseness=rng.uniform(0.5, 0.8))
-    audio = render(produced, seed=int(rng.integers(2**31)),
-                   sample_rate=proto['render_sr'])
-    return (seed, art_idx, rep, phase), to_ear_rate(audio, proto['render_sr'],
-                                                    proto['ear_sr'])
-
-
-def _feature_job(job):
-    seed, snr, phase, reps, n_art, proto, audio = job
-    rng = np.random.default_rng([seed, 7, phase, 100 if snr is None else snr])
-    feats = np.stack([np.stack([
-        hear(add_noise(audio[a][r], snr, rng), proto['ear_sr'],
-             envelope=proto['envelope'], pitch=proto['pitch'])
-        for r in range(reps)]) for a in range(n_art)])
-    return (seed, snr, phase), feats
+    audio = to_ear_rate(render(produced, seed=int(rng.integers(2**31)),
+                               sample_rate=proto['render_sr']),
+                        proto['render_sr'], proto['ear_sr'])
+    feats = {}
+    for snr in SNRS:
+        nrng = np.random.default_rng(
+            [seed, 7, phase, art_idx, rep, 100 if snr is None else snr])
+        feats[snr] = hear(add_noise(audio, snr, nrng), proto['ear_sr'],
+                          envelope=proto['envelope'], pitch=proto['pitch'])
+    keep = audio if (seed == 0 and rep == 0 and phase == TEST) else None
+    return (seed, art_idx, rep, phase), feats, keep
 
 
 def greedy_nested_sets(centroids, spreads, k_max):
@@ -227,21 +228,20 @@ def main():
             for r in range(reps)]
 
     t0 = time.time()
-    print(f'[{args.protocol}] rendering {len(jobs)} sounds on {args.workers} workers...')
-    audio = {}
+    print(f'[{tag}] rendering + hearing {len(jobs)} sounds on {args.workers} workers...')
+    raw, audio = {}, {}
     with Pool(args.workers) as pool:
-        for key, a in pool.imap_unordered(_render_job, jobs, chunksize=32):
-            audio[key] = a
-        print(f'  rendered in {time.time() - t0:.0f}s; hearing...')
-
-        feat_jobs = []
-        for s in range(args.seeds):
-            for snr in SNRS:
-                for phase, reps in ((CAL, args.cal_reps), (TEST, args.test_reps)):
-                    clips = [[audio[(s, a, r, phase)] for r in range(reps)]
-                             for a in range(args.pool)]
-                    feat_jobs.append((s, snr, phase, reps, args.pool, proto, clips))
-        feats = dict(pool.imap_unordered(_feature_job, feat_jobs))
+        for key, f, keep in pool.imap_unordered(_sound_job, jobs, chunksize=32):
+            raw[key] = f
+            if keep is not None:
+                audio[key] = keep
+    feats = {}
+    for s in range(args.seeds):
+        for snr in SNRS:
+            for phase, reps in ((CAL, args.cal_reps), (TEST, args.test_reps)):
+                feats[(s, snr, phase)] = np.array(
+                    [[raw[(s, a, r, phase)][snr] for r in range(reps)]
+                     for a in range(args.pool)])
     print(f'  done in {time.time() - t0:.0f}s')
 
     per_seed = {}
