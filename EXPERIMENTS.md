@@ -806,6 +806,13 @@ L = 40, 10 seeds).* Mean K\*:
 - The E0 runner prints "[EXPLORATORY]" for any non-default flag. This
   run is the A4 confirmatory test.
 
+*Sensitivity (exploratory, registered in A4): L = 100.* With more
+learning, the fit needs more internal noise (σ_dB 4.50; JNDs F1
+0.131 bark, F2 0.173 bark). Identification at 0 dB: 69.8%. Agents' K\*:
+clean 40.4, 10 dB 12.3, **+5 dB 8.7 ± 1.3**, 0 dB 5.1. **The conclusion
+does not depend on L:** the learning amount and the fitted noise trade
+off, and K\* at +5 dB stays at about 9.
+
 **Provenance of H0c's pass/fail bar (recorded 2026-12-10).** The parts
 of the test that failed are mostly not from data:
 - **"≥ 6"** is the mean *vowel inventory size* (WALS ch. 2). That's a
