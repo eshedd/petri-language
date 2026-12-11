@@ -1,0 +1,109 @@
+# petri-language: Vision & Working Notes
+
+A living document. Edit freely as the thinking changes.
+
+## North star
+
+A machine-generated language with an **etymology I can study**: words with
+histories, sound changes, borrowings, and structure that nobody designed.
+
+Milestones beyond that I'm excited about:
+- **Talk to them.** Drop my own agent, with a microphone, into their world
+  and speak their language.
+- **Contact between tribes.** Grow languages in separate worlds, take down
+  the walls, and watch them merge or create a contact language.
+- **Writing.** See whether a script emerges, and what kind (abjad, alphabet,
+  syllabary, logographic), and watch it change.
+
+## The spirit: assert nothing but the constraints
+
+The goal is to produce something with the traits of language **without
+imposing linguistic structure**. The only things we impose are human-like
+constraints. If it's not on the list below, the agents have to invent it.
+
+### Imposed constraints (keep this list honest and short)
+| Constraint | Status | Notes |
+|---|---|---|
+| A vocal tract (Pink Trombone) | built | Sounds limited to what the tract can make |
+| An ear: hearing **audio only**, never the speaker's parameters | todo | Similar sounds are hard to tell apart for real acoustic reasons |
+| Imprecise motor control and perception | built | Motor jitter sets channel capacity (E0): ~5–10% of range gives human-sized inventories. Set from human data, not tuned |
+| Pitch and voice quality carry meaning | built | Tone and phonation contrasts are allowed; loudness is normalized away |
+| Limited memory, with decay | partial | `Mind` in `scripts/anthrop.py` |
+| Limited attention | partial | `Mind.set_focus` |
+| Noise in the channel | todo | Distance, overlapping speakers |
+| A learning rule | todo | Pick something generic, and write down what it is |
+| Generational turnover (birth, learn from elders, death) | later | Drives change and structure, not needed for a first lexicon |
+| Shared incentives (cooperation pays) | todo | Must exist, or there's no reason to talk |
+
+Anything added to the simulation should either appear in this table or be
+explainable as something the agents produced themselves.
+
+## Design principles
+1. **Listeners only hear the audio.** No reading the speaker's tract
+   settings. This keeps perception honest and lets a human voice enter the
+   world later.
+2. **Log everything.** Every utterance, with speaker, intended meaning,
+   context, listener interpretation, outcome, and timestamp. The etymology
+   gets built from these logs.
+3. **Communication must pay.** Use tasks with information asymmetry (one
+   agent knows, another must act), such as the "pitch-dark cave" idea.
+   Interests stay aligned, at least at first.
+4. **Interpretability lives in the language, not the agent.** The agent's
+   internals can be a cognitive model or a neural net. What must stay
+   inspectable is the language: what was said, what it meant, how it
+   changed.
+
+## Milestone ladder
+The concrete, falsifiable experiments for these milestones are in
+[EXPERIMENTS.md](EXPERIMENTS.md).
+
+Each rung should be a satisfying demo on its own.
+
+1. **First words.** Two agents and a few objects. The speaker names an
+   object and the listener picks it, through real audio.
+   *Success:* reliably above chance, with distinct, stable sound-object
+   pairings.
+2. **Drift.** Add generations. Children learn from a limited sample of
+   adult speech.
+   *Success:* words change measurably over generations, and the first
+   etymology tree can be drawn from the logs.
+3. **Talking helps.** A task where coordination through speech beats
+   acting alone (the cave).
+   *Success:* words emerge for things beyond objects, like directions,
+   actions, or warnings.
+4. **I join in.** A human-controlled agent with a microphone.
+   *Success:* I learn a few words and get understood.
+5. **Tribes.** Separate populations, then contact.
+   *Success:* a recognizable contact language, with borrowed or merged
+   words.
+6. **Writing.** A persistent visual channel with a reason to use it
+   (messages for absent or future readers).
+   *Success:* stable marks mapped to the spoken language.
+
+## Open questions
+- **Agent mind:** keep the psychology-inspired model, use a learned model,
+  or a hybrid? Not decided. Start with whatever is simplest that can learn.
+- **Learning rule for rung 1:** naming-game style updates (like Steels'
+  Talking Heads), evolutionary search over tract parameters, or gradients
+  through a differentiable tract?
+- **Sound comparison:** spectral features (MFCC) with DTW alignment is the
+  likely starting point. Waveform cross-correlation is probably too
+  sensitive to pitch.
+- **Sound over time:** utterances are currently one held tract shape.
+  Articulation over time (moving through several shapes) is probably
+  needed before anything syllable-like can appear.
+- **Meaning space:** what can agents talk *about*? Objects first, then what?
+- **Scale:** the Python synth runs about 4x faster than real time at 8 kHz.
+  Fine for small populations; revisit for tribes.
+
+## References & leads
+- Pink Trombone: https://github.com/zakaton/Pink-Trombone
+- Python port: https://github.com/dkadish/pynktrombone
+- Modular Pink Trombone: https://github.com/yonatanrozin/Modular-Pink-Trombone
+- Differentiable vocal tract: https://github.com/davidmarttila/vocal-tract-grad
+- samuel: https://vvolhejn.com/blog/2026-08-17-samuel, https://github.com/vvolhejn/samuel
+- Iterated learning (Simon Kirby et al.): how transmission bottlenecks
+  create linguistic structure
+- Luc Steels, Talking Heads / naming games: robots agreeing on a vocabulary
+  without generations
+- Pidgins & creoles: how real contact languages form

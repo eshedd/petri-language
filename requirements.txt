@@ -16,3 +16,4 @@ six==1.16.0
 websockets==14.1
 scipy
 soundfile
+numba==0.60.0
