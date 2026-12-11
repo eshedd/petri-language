@@ -1051,6 +1051,36 @@ the exploratory diagnosis above).**
 - Wall time: 43 min (confirmatory) + 13 + 12 min (sensitivity), on an
   M1 with 4 performance + 4 efficiency cores. No sleep.
 
+**E1-A2 diagnosis (exploratory, 2026-12-11; `experiments/e1_diagnose.py`).**
+Each agent's final words were rendered 20× through the channel. A
+reference listener measured cross-validated single-token d′ between
+words. (A first version used plain distances between 10-token means,
+which carry a noise floor of about 2.5 d′. It was corrected before
+interpreting.)
+
+| median d′ | H1 (2 agents) | H1b (10 agents) |
+|---|---|---|
+| same object, different agents (*disagreement*) | 1.4 | 1.5 |
+| same agent, different objects (*crowding*) | 3.6 | **2.0** |
+| random articulations (reference) | 4.1 | 4.0 |
+| different-object pairs with d′ < 2 (confusable) | 23% | **49%** |
+| per-object success vs nearest other word (Spearman ρ) | +0.74 | +0.38 |
+| per-object success vs disagreement (ρ) | −0.03 | +0.11 |
+
+- **Agents largely agree on each object's word.** Disagreement is
+  small, and it doesn't predict failures.
+- **The failure is crowding:** words for *different* objects end up
+  much closer together than random sounds. In populations, half of
+  the word pairs are confusable. Failures track how close an object's
+  word is to its nearest neighbour.
+- So the residual collapse persists in populations even with the
+  noise-matched self-model. "Try another word" can't counter it:
+  reinvention breaks agreement faster than it creates separation.
+- *Imitation precision is not the bottleneck* (exploratory, 30
+  targets): imitation error is about 1.3 d′ with 200 babble sounds and
+  about 1.0 with 2,000, after subtracting the noise floor (2.6
+  uncorrected).
+
 **Methods check M1: faster rendering (registered 2026-12-11, before
 the outcome comparison).** Both changes are opt-in (`--fast`). They
 become the default only if both checks pass.

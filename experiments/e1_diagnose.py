@@ -6,6 +6,9 @@ object is rendered TOKENS times through the E1 channel (+5 dB SSN, A4 ear).
 A reference listener (pooled within-word covariance of those tokens, shrunk
 toward internal noise as in E1-A1) gives d' between words.
 
+  Distances are cross-validated (split-half), so token noise does not
+  inflate them (an earlier version reported a ~2.5 d' noise floor).
+
   disagreement: d' between different agents' words for the SAME object
   crowding:     d' between one agent's words for DIFFERENT objects
   random:       d' between random repertoire-like articulations (reference)
@@ -25,7 +28,7 @@ import experiments.e1_naming_game as E
 from experiments.lib.noise import speech_ltas
 from experiments.lib.synth import Articulation
 
-TOKENS = 10
+TOKENS = 20     # split into two independent halves (cross-validated d')
 PRIOR = 32
 
 
@@ -78,8 +81,16 @@ def main():
             if r['cond'] != cond:
                 continue
             W = reference_metric(P)
-            mu = {k: v.mean(0) @ W for k, v in P.items()}
-            d = lambda a, b: float(np.linalg.norm(mu[a] - mu[b]))
+            h = TOKENS // 2
+            m1 = {k: v[:h].mean(0) @ W for k, v in P.items()}
+            m2 = {k: v[h:].mean(0) @ W for k, v in P.items()}
+
+            def d(a, b):
+                '''Cross-validated d': (Δ half 1)·(Δ half 2) is unbiased for
+                the squared distance between word means (single-token d').'''
+                x = float((m1[a] - m1[b]) @ (m2[a] - m2[b]))
+                return float(np.sign(x) * np.sqrt(abs(x)))
+            mu = m1
             agents = sorted({k[0] for k in mu if k[0] != 'rand'})
             objs = sorted({k[1] for k in mu if k[0] != 'rand'})
             R = [k for k in mu if k[0] == 'rand']
@@ -101,8 +112,8 @@ def main():
         print(f'  disagreement (same object, different agents): {q(dis)}')
         print(f'  crowding (same agent, different objects):     {q(crowd)}')
         print(f'  random articulations (reference):             {q(rand)}')
-        print(f'  same-object pairs with d\' < 2 (would be confused): {np.mean(np.array(dis) < 2):.0%}')
-        print(f'  different-object pairs with d\' < 2:               {np.mean(np.array(crowd) < 2):.0%}')
+        print(f'  same-object pairs with d\' < 2 (agents agree; good):      {np.mean(np.array(dis) < 2):.0%}')
+        print(f'  different-object pairs with d\' < 2 (confusable; bad):    {np.mean(np.array(crowd) < 2):.0%}')
         s = np.array(succ_obj)
         r1 = spearmanr(min_other, s, nan_policy='omit').correlation
         r2 = spearmanr(dis_obj, s).correlation
