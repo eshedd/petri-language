@@ -1003,9 +1003,12 @@ condition. Results in `experiments/results/e1/20261211-032900`.
      near-identical words, and nothing in the design ever separates
      them. This gap was flagged in the registration ("nothing pushes
      words apart").
-- **Compute:** the run took 5.2 h, not the estimated 30 min.
-  Recognition recomputes centroids and the metric on every call;
-  caching is needed.
+- **Compute:** the run took 5.2 h, not the estimated 30 min. The
+  cause was not the code. A profile gives 5.8 ms per game (render
+  3.5, hearing 0.8, agent bookkeeping ≈ 1). The `pmset` log shows the
+  Mac idle-slept 8 min into the run (25 sleep entries overnight) and
+  computed only in brief maintenance wakes. Long runs now use
+  `caffeinate -i`.
 
 ## E2: Does noise push words apart?
 **Status:** drafted.
