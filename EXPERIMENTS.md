@@ -1080,6 +1080,26 @@ become the default only if both checks pass.
     2·SE.
   - Wall time is reported.
 
+**M1 check 2 result (2026-12-11): FAILED.** `--fast` vs exact, seeds
+10–19, p = 0.2. Test success in pp:
+
+| | exact | fast | Δ | 2·SE | verdict |
+|---|---|---|---|---|---|
+| H1 real | 54.5 | 47.0 | −7.5 | 13.0 | **fail (> 5 pp)** |
+| H1 control | 19.6 | 19.4 | −0.3 | 2.9 | pass |
+| H1b real | 31.0 | 26.5 | −4.5 | 5.7 | pass |
+| H1b control | 18.0 | 18.2 | +0.2 | 0.7 | pass |
+| H1c real | 8.3 | 7.4 | −0.9 | 1.9 | pass (communicable 0.1 vs 0.0, pass) |
+| H1c control | 4.5 | 4.5 | −0.1 | 0.1 | pass |
+
+- H1 fails the 5-point limit, though it is within 2·SE, so it may be
+  noise.
+- **All three real-condition differences point the same way** (fast
+  lower). That is a hint of a real bias, but it isn't established.
+- **`--fast` stays opt-in and is not used for results.** Which part
+  (fast start or token reuse) causes the difference is unknown.
+- Wall time: 25 min fast vs 43 min exact for the same work.
+
 ## E2: Does noise push words apart?
 **Status:** drafted.
 
