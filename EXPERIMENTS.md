@@ -746,6 +746,28 @@ chance throughout.
   probably double-counts difficulty in identification. This is a
   hypothesis, not yet tested.
 
+**Amendment A4 (2026-12-10, registered before running): listener
+calibrated on vowel identification in noise.**
+- **Learning amount** is an explicit parameter: the listener learns
+  each category from **L = 40 examples** (a well-practised listener;
+  previously 4, unexamined). This applies to the E0d calibration and to
+  E0 (`--cal-reps 40`). L = 100 is run as an exploratory sensitivity
+  check.
+- **Ear calibration:** with L = 40, the internal noise σ_dB is fitted
+  (bisection, 20 seeds, common random numbers) so that E0d
+  identification accuracy at **+5 dB SSN = 90%** (Parikh & Loizou
+  2005). σ_st stays at 0.0342 (pitch JND, E0c).
+- **Out-of-fit checks, reported, not pass/fail:** accuracy in quiet
+  (human 98.5%) and at 0 dB (human ≈ 90%).
+- The JND targets of E0c are **no longer the calibration targets.**
+  The fitted ear's JNDs are reported for comparison.
+- **H0c″:** with the A4 listener, the A2 synth, tract jitter 3.9%,
+  voice fixed, and SSN from the agents' LTAS, **mean K\* at +5 dB ≥ 6**
+  (10 seeds, the same E0 v3 pipeline). Reference: 11 vowels at ≈ 90%
+  for humans.
+- Because the human benchmark is now used to *set* the ear, E0d can no
+  longer *validate* it. H0c″ tests the agents' sound space, not the ear.
+
 **Provenance of H0c's pass/fail bar (recorded 2026-12-10).** The parts
 of the test that failed are mostly not from data:
 - **"≥ 6"** is the mean *vowel inventory size* (WALS ch. 2). That's a
