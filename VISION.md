@@ -28,7 +28,7 @@ constraints. If it's not on the list below, the agents have to invent it.
 | An ear: hearing **audio only**, never the speaker's parameters | todo | Similar sounds are hard to tell apart for real acoustic reasons |
 | Imprecise motor control and perception | built | Motor jitter sets channel capacity (E0). Tract jitter calibrated to human formant variability: σ* = 3.9% with human-like tract losses (E0b, A2). Voice precision (AS2) and ear precision (AS3) are still open |
 | Pitch and voice quality carry meaning | built | Tone and phonation contrasts are allowed; loudness is normalized away |
-| Human-like hearing (auditory filters + internal noise) | partial | Ear calibrated to human vowel identification in noise (E0d, A4): matches humans in quiet and at +5 dB; learns each sound from 40 examples. With it, the agents' tract supports ~9.5 vowels at ≥ 90% in everyday noise (H0c″) |
+| Human-like hearing (auditory filters + internal noise) | partial | Partly. For held vowels, the ear matches human identification in quiet and at +5 dB (the fit point), but is pessimistic at 0 dB (71% vs ~90%). It learns each sound from 40 examples (a design choice). With it, the agents' tract supports ~9.5 vowels at ≥ 90% in everyday noise (H0c″). Not yet checked: pitch production (AS2), moving sounds. |
 | Limited memory, with decay | partial | `Mind` in `scripts/anthrop.py` |
 | Limited attention | partial | `Mind.set_focus` |
 | Noise in the channel | todo | Distance, overlapping speakers |
