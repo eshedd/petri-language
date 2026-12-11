@@ -11,9 +11,19 @@ from dataclasses import dataclass, asdict, replace
 
 import numpy as np
 
-from experiments.lib.fastvoc import BLOCK, synthesize, tract_targets
+from experiments.lib.fastvoc import (BLOCK, GLOTTAL_REFLECTION, LIP_REFLECTION,
+                                     WALL_DAMPING, synthesize, tract_targets)
 
 SAMPLE_RATE = 48000   # Pink Trombone's native design rate (see E0 findings)
+
+# Tract losses. The original Pink Trombone is 2-3x over-damped compared with
+# human formant bandwidths. Amendment A2 (EXPERIMENTS.md) retunes them to
+# median B1/B2/B3 of 56/76/106 Hz (Klatt 1980 defaults: 50/70/110).
+ORIGINAL_LOSSES = dict(glottal_reflection=GLOTTAL_REFLECTION,
+                       lip_reflection=LIP_REFLECTION, wall_damping=WALL_DAMPING)
+HUMAN_LOSSES = dict(glottal_reflection=0.90, lip_reflection=-0.97,
+                    wall_damping=0.999)
+LOSSES = HUMAN_LOSSES
 
 # (low, high, log-scaled?)
 ARTICULATION_RANGES = {
@@ -70,7 +80,8 @@ class Articulation:
 
 
 def render(art: Articulation, duration: float = 0.4, settle: float = 0.15,
-           seed: int = 0, sample_rate: int = SAMPLE_RATE) -> np.ndarray:
+           seed: int = 0, sample_rate: int = SAMPLE_RATE,
+           losses: dict = None) -> np.ndarray:
     '''
     Render a held articulation. The tract starts at rest and moves toward
     the target, so the first `settle` seconds are dropped.
@@ -82,7 +93,8 @@ def render(art: Articulation, duration: float = 0.4, settle: float = 0.15,
     full = lambda v: np.full(n_blocks, float(v))
     noise = np.random.default_rng(seed).random(n_blocks * BLOCK)
     audio = synthesize(targets, full(art.velum), full(art.pitch),
-                       full(art.tenseness), noise, float(sample_rate))
+                       full(art.tenseness), noise, float(sample_rate),
+                       **(LOSSES if losses is None else losses))
     return audio[int(sample_rate * settle):n_total]
 
 

@@ -24,7 +24,7 @@ import numpy as np
 import soundfile as sf
 
 from experiments.lib.ear import hear, hear_auditory, perceive, to_ear_rate
-from experiments.lib.synth import Articulation, add_noise, render
+from experiments.lib.synth import LOSSES, Articulation, add_noise, render
 
 SNRS = [None, 20, 10, 5, 0]   # None = clean
 CONFIRMATORY_SNR = 10
@@ -304,6 +304,7 @@ def main():
 
     out = {
         'protocol': args.protocol, 'exploratory': exploratory,
+        'synth_losses': LOSSES,
         'protocol_config': proto,
         'args': vars(args), 'verdict_H0': verdict, 'summary': summary,
         'seed0_selected_articulations': [pools[0][a].__dict__ for a in chosen],

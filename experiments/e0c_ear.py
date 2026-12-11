@@ -131,7 +131,9 @@ def calibrate(curves, targets):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawTextHelpFormatter)
-    ap.parse_args()
+    ap.add_argument('--tract-jitter', type=float, default=SIGMA_STAR_TRACT,
+                    help='speaker tract jitter (default: E0b sigma*)')
+    args = ap.parse_args()
     run_dir = RESULTS_DIR / f'{datetime.now():%Y%m%d-%H%M%S}'
     run_dir.mkdir(parents=True, exist_ok=True)
 
@@ -149,11 +151,11 @@ def main():
             print(f'  {d} JND: ear {fitted[d]:.3f} {u} vs human {v} {u}')
         print(f'  (F0 JND from spectral channel alone: {spec_only_f0:.3f}%)')
 
-        print(f'  Stage 2: E0 tract-only, jitter {SIGMA_STAR_TRACT}, this ear')
+        print(f'  Stage 2: E0 tract-only, jitter {args.tract_jitter}, this ear')
         out = subprocess.run(
             [sys.executable, '-m', 'experiments.e0_channel_capacity',
              '--protocol', 'v3', '--fix-voice', '--jitter',
-             str(SIGMA_STAR_TRACT), '--k-max', '100',
+             str(args.tract_jitter), '--k-max', '100',
              '--ear-noise-db', f'{sigma_db:.4f}',
              '--ear-noise-st', f'{sigma_st:.4f}'],
             capture_output=True, text=True, check=True).stdout

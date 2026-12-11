@@ -8,7 +8,7 @@ import numpy as np
 from scipy.signal import find_peaks
 
 from experiments.lib.fastvoc import BLOCK, synthesize, tract_targets
-from experiments.lib.synth import SAMPLE_RATE
+from experiments.lib.synth import LOSSES, SAMPLE_RATE
 
 
 def impulse_response(art, sr=SAMPLE_RATE, settle=0.15, length=0.25, **losses):
@@ -21,7 +21,8 @@ def impulse_response(art, sr=SAMPLE_RATE, settle=0.15, length=0.25, **losses):
     src = np.zeros(n_blocks * BLOCK)
     src[n0] = 1.0
     out = synthesize(targets, full(art.velum), full(140.0), full(0.6),
-                     np.zeros(n_blocks * BLOCK), sr, source=src, **losses)
+                     np.zeros(n_blocks * BLOCK), sr, source=src,
+                     **{**LOSSES, **losses})
     return out[n0:n_total]
 
 

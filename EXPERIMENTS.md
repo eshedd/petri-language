@@ -529,8 +529,23 @@ reflection **0.90**, lip reflection **−0.97**, wall damping **0.999**
 enough to match the medians. Matching per-vowel patterns would need
 frequency-dependent losses.
 
-*Not yet adopted.* Changing the synth's losses is a design decision. It
-changes every sound, so E0b and E0c would be re-run.
+**Amendment A2 (2026-12-10, registered before any re-run): human-like
+tract losses.**
+- The articulation renderer (`experiments/lib/synth.py`) now uses
+  glottal reflection 0.90, lip reflection −0.97 and wall damping 0.999
+  by default (median bandwidths 56/76/106 Hz, close to Klatt's
+  50/70/110).
+- `fastvoc` keeps the original Pink Trombone constants as *its*
+  defaults, so the sample-exact equivalence test stays meaningful.
+- Pass `losses=ORIGINAL_LOSSES` to `render()` to get the original
+  sound.
+- **Re-runs under A2, with the pre-registered hypotheses and thresholds
+  unchanged:**
+  - E0b: recalibrate σ\*_tract, then H0b-1 (K\* ≥ 6) and H0b-2 (≤ 56).
+  - E0c: the ear calibration uses Klatt stimuli, so σ_dB and σ_st don't
+    change. Re-run capacity at the new σ\*_tract and test H0c (K\* ≥ 6).
+- Earlier results (original losses) stay in the record as they are.
+- Stated expectation: sharper resonances should raise K\*.
 
 **AS3 status:** the ear is now calibrated to human JNDs on synthetic
 vowels. But combined with the Pink Trombone it gives implausibly low
