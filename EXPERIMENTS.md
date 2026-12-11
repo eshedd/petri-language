@@ -1305,6 +1305,29 @@ accumulate? (2026-12-11; `e1_continuous_imitation.py`).**
 - A smaller first run (12 pairs, evaluation noise not shared) showed
   the same pattern, with large noise.
 
+**Exploratory ceiling check (2026-12-11; `e1_ceiling.py`).**
+- **Setup:** 10 agents, 5 objects, +5 dB SSN, A4 ear, seeds 40–49.
+  "Separated" sets are greedy max-min picks from 150 random sounds
+  (closest pair median d′ 6.0); random sets have closest pair median
+  1.3.
+
+| setup | test success | seeds ≥ 80% |
+|---|---|---|
+| (a) separated words, shared, fixed | **96.6 ± 1.3%** | 10/10 |
+| (b) separated start, then full E1-A3 dynamics (10,000 games) | **90.0 ± 5.0%** | 9/10 |
+| (c) random words, shared, fixed | 74.0 ± 9.8% | 2/10 |
+| *E1-A3, invented from scratch (for reference)* | *42.8%* | *0/10* |
+
+- **The ear, memory and recognition are not the bottleneck.** With good
+  words, 10 agents reach 97% at +5 dB.
+- **E1-A3's dynamics mostly keep a good vocabulary good** (90%; mild
+  erosion).
+- **They don't find one.** From scratch they end well below even random
+  shared words (43% vs 74%).
+- **E1's failure is therefore a search problem.** Good vocabularies are
+  (nearly) stable, but nothing steers agents toward them while words
+  are being invented and spread.
+
 ## E2: Does noise push words apart?
 **Status:** drafted.
 
