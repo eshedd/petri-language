@@ -23,7 +23,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
-from experiments.lib.ear import hear, to_ear_rate
+from experiments.lib.ear import hear, hear_auditory, perceive, to_ear_rate
 from experiments.lib.synth import Articulation, add_noise, render
 
 SNRS = [None, 20, 10, 5, 0]   # None = clean
@@ -39,6 +39,10 @@ PROTOCOLS = {
     # Amendment A1 (confirmatory). Pitch/tenseness are part of the articulation.
     'v2': dict(render_sr=48000, ear_sr=16000, envelope='lpc', pitch=True,
                metric='mahalanobis', k_max=40, pitch_is_nuisance=False),
+    # E0c: auditory ear (ERB excitation + SIFT pitch) with internal noise.
+    'v3': dict(render_sr=48000, ear_sr=16000, envelope='auditory', pitch=True,
+               metric='mahalanobis', k_max=40, pitch_is_nuisance=False,
+               ear_noise_db=None, ear_noise_st=None),
 }
 CAL, TEST = 0, 1
 
@@ -64,8 +68,14 @@ def _sound_job(job):
     for snr in SNRS:
         nrng = np.random.default_rng(
             [seed, 7, phase, art_idx, rep, 100 if snr is None else snr])
-        feats[snr] = hear(add_noise(audio, snr, nrng), proto['ear_sr'],
-                          envelope=proto['envelope'], pitch=proto['pitch'])
+        heard = add_noise(audio, snr, nrng)
+        if proto['envelope'] == 'auditory':
+            p = hear_auditory(heard, proto['ear_sr'])
+            p = perceive(p, nrng, proto['ear_noise_db'], proto['ear_noise_st'])
+            feats[snr] = p if proto['pitch'] else p[:-1]
+        else:
+            feats[snr] = hear(heard, proto['ear_sr'],
+                              envelope=proto['envelope'], pitch=proto['pitch'])
     keep = audio if (seed == 0 and rep == 0 and phase == TEST) else None
     return (seed, art_idx, rep, phase), feats, keep
 
@@ -199,8 +209,17 @@ def main():
     ex.add_argument('--fix-voice', action='store_true',
                     help='hold pitch at 140 Hz / tenseness at 0.6 and drop the '
                          'pitch channel: tract-only capacity')
+    ap.add_argument('--ear-noise-db', type=float,
+                    help='v3: internal noise per excitation channel (dB)')
+    ap.add_argument('--ear-noise-st', type=float,
+                    help='v3: internal pitch noise (semitones)')
     args = ap.parse_args()
     proto = dict(PROTOCOLS[args.protocol], jitter=0.02, fix_voice=False)
+    if args.protocol == 'v3':
+        assert args.ear_noise_db and args.ear_noise_st, \
+            'v3 needs --ear-noise-db and --ear-noise-st (from E0c calibration)'
+        proto.update(ear_noise_db=args.ear_noise_db,
+                     ear_noise_st=args.ear_noise_st)
     tag = args.protocol
     if args.jitter is not None:
         proto['jitter'] = args.jitter

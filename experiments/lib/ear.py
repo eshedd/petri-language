@@ -211,3 +211,117 @@ def hear(audio: np.ndarray, sr: int, envelope: str = 'lpc',
         f0 = estimate_f0(audio, sr)
         feats.append([np.log2(f0) if np.isfinite(f0) else 0.0])
     return np.concatenate(feats)
+
+
+# ---------------------------------------------------------------------------
+# Auditory ear (v3): ERB-spaced excitation pattern + pitch + internal noise.
+# A psychoacoustic model rather than an engineering envelope. Its
+# discrimination thresholds are set by internal noise, calibrated to human
+# JNDs (see experiments/e0c_ear.py).
+# ---------------------------------------------------------------------------
+
+def erb_bandwidth(f):
+    '''Glasberg & Moore (1990) equivalent rectangular bandwidth, Hz.'''
+    return 24.7 * (4.37 * f / 1000 + 1)
+
+
+def erb_number(f):
+    return 21.4 * np.log10(4.37 * f / 1000 + 1)
+
+
+def erb_number_to_hz(e):
+    return (10 ** (e / 21.4) - 1) * 1000 / 4.37
+
+
+ERB_FMIN, ERB_FMAX = 50.0, 7500.0
+_ROEX_CACHE = {}
+
+
+def roex_filterbank(n_fft: int, sr: int, spacing: float = 1.0) -> tuple:
+    '''
+    Rounded-exponential (roex(p)) auditory filters (Patterson et al. 1982),
+    centers spaced `spacing` ERB apart from ERB_FMIN to ERB_FMAX.
+    Returns (weights (n_ch, n_fft//2+1), center frequencies).
+    '''
+    key = (n_fft, sr, spacing)
+    if key not in _ROEX_CACHE:
+        e = np.arange(erb_number(ERB_FMIN), erb_number(ERB_FMAX) + 1e-9, spacing)
+        fc = erb_number_to_hz(e)
+        f = np.fft.rfftfreq(n_fft, 1 / sr)
+        p = 4 * fc / erb_bandwidth(fc)
+        g = np.abs(f[None, :] - fc[:, None]) / fc[:, None]
+        W = (1 + p[:, None] * g) * np.exp(-p[:, None] * g)
+        _ROEX_CACHE[key] = (W, fc)
+    return _ROEX_CACHE[key]
+
+
+def excitation_pattern(audio: np.ndarray, sr: int, frame_ms: float = 25,
+                       hop_ms: float = 10) -> np.ndarray:
+    '''(n_frames, n_channels) excitation in dB, after RMS normalization.'''
+    audio = audio / (np.sqrt(np.mean(audio ** 2)) + 1e-12)
+    frames, frame = _frames(audio, sr, frame_ms, hop_ms)
+    n_fft = 1 << (frame - 1).bit_length()
+    power = np.abs(np.fft.rfft(frames * get_window('hann', frame), n_fft,
+                               axis=1)) ** 2
+    W, _ = roex_filterbank(n_fft, sr)
+    return 10 * np.log10(power @ W.T + 1e-12)
+
+
+def estimate_f0_sift(audio: np.ndarray, sr: int, fmin: float = 60,
+                     fmax: float = 500, frame_ms: float = 40,
+                     hop_ms: float = 10, dec_sr: int = 4000,
+                     order: int = 6) -> float:
+    '''
+    SIFT pitch tracker (Markel 1972): low-pass/decimate to `dec_sr`, LPC
+    inverse-filter each frame to remove formant structure, then
+    autocorrelate the residual (same peak picking as estimate_f0()).
+    Avoids plain autocorrelation's formant-pull bias (e.g. F1 near 2*F0).
+    4 kHz / order 6 was chosen on instrument tests (EXPERIMENTS.md, E0c
+    instrument notes): spurious pitch change from formant shifts <= 1.3
+    cents, no false unvoiced on Pink Trombone, 1.3% gross errors.
+    '''
+    x = to_ear_rate(audio - audio.mean(), sr, dec_sr)
+    frames, frame = _frames(x, dec_sr, frame_ms, hop_ms)
+    win = get_window('hann', frame)
+    wf = np.ascontiguousarray(frames * win)
+    A = lpc_batch(wf, order)
+    resid = np.empty_like(wf)
+    for t in range(len(wf)):
+        resid[t] = np.convolve(wf[t], A[t])[:frame]
+    resid *= win
+    lo, hi = int(dec_sr / fmax), int(dec_sr / fmin)
+    n_fft = 1 << (2 * frame - 1).bit_length()
+    spec = np.fft.rfft(resid, n_fft, axis=1)
+    R = np.ascontiguousarray(np.fft.irfft(np.abs(spec) ** 2, axis=1)[:, :hi + 2])
+    f0s = _pick_f0(R, lo, hi, float(dec_sr))
+    f0s = f0s[np.isfinite(f0s)]
+    return float(np.median(f0s)) if len(f0s) else float('nan')
+
+
+def hear_auditory(audio: np.ndarray, sr: int) -> np.ndarray:
+    '''
+    Noise-free percept of a held sound: mean excitation pattern (dB per ERB
+    channel), then pitch in semitones re 100 Hz (0 if unvoiced).
+    Internal noise is added separately by perceive().
+    '''
+    pattern = excitation_pattern(audio, sr).mean(axis=0)
+    f0 = estimate_f0_sift(audio, sr)
+    st = 12 * np.log2(f0 / 100.0) if np.isfinite(f0) else 0.0
+    return np.concatenate([pattern, [st]])
+
+
+def perceive(percept: np.ndarray, rng: np.random.Generator,
+             sigma_db: float, sigma_st: float) -> np.ndarray:
+    '''One noisy presentation: independent Gaussian internal noise on every
+    excitation channel (dB) and on pitch (semitones).'''
+    noise = np.concatenate([rng.normal(0, sigma_db, len(percept) - 1),
+                            rng.normal(0, sigma_st, 1)])
+    return percept + noise
+
+
+def noise_scaled(percept: np.ndarray, sigma_db: float,
+                 sigma_st: float) -> np.ndarray:
+    '''Percept in internal-noise units, where Euclidean distance is d'.'''
+    scale = np.concatenate([np.full(len(percept) - 1, 1 / sigma_db),
+                            [1 / sigma_st]])
+    return percept * scale

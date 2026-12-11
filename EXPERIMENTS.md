@@ -375,6 +375,73 @@ Outputs: `experiments/results/e0b/<run>/` (`results.json`,
 
 ---
 
+## E0c: Calibrate the ear to human discrimination (tests AS3)
+**Status:** pre-registered 2026-12-10. Targets were fixed before any
+calibration run.
+
+**Idea.** Replace the engineering ear (LPC envelope) with a
+psychoacoustic one, and set its *internal noise* so its just-noticeable
+differences (JNDs) match human ones. Then re-measure capacity.
+
+**The auditory ear (protocol v3).**
+- Excitation pattern: 31 roex auditory filters spaced 1 ERB apart,
+  50 Hz–7.5 kHz (Patterson 1982; ERB per Glasberg & Moore 1990), in dB,
+  averaged over the held sound. Loudness is normalized.
+- Pitch: SIFT tracker (Markel 1972), in semitones.
+- Independent Gaussian internal noise on every channel (σ_dB) and on
+  pitch (σ_st), drawn fresh on every hearing.
+
+**Measuring the ear's JNDs.**
+- Klatt-style synthetic vowels, as in the human studies. Five Peterson &
+  Barney (1952) male vowels at F0 = 120 Hz, with F1, F2 or F0 shifted up
+  by known amounts.
+- Ideal-observer 2AFC: the JND is the shift that gives 75% correct,
+  i.e. d′ = 0.954 in internal-noise units. It's computed analytically
+  from noise-free percepts.
+- Report the median over the five vowels.
+
+**Human targets (fixed; all verified against abstracts).**
+
+| | formants (F1, F2) | F0 |
+|---|---|---|
+| **Ordinary listening (confirmatory)** | **0.28 Bark** (Kewley-Port & Zheng 1999, *JASA* 106:2945, doi:10.1121/1.428134) | **provisional:** 0.25% (Klatt 1973 optimal steady-F0 value, doi:10.1121/1.1913333). No verified ordinary-condition value |
+| Optimal, trained (reference) | F1 14 Hz, F2 1.5% (Kewley-Port & Watson 1994, doi:10.1121/1.410024) | 0.25% (Klatt 1973) |
+
+Bark uses Traunmüller (1990): z = 26.81 f / (1960 + f) − 0.53.
+
+**Calibration.**
+1. Fit σ_dB to the F1 and F2 targets (summed squared log-ratio), with
+   the pitch channel off.
+2. Then fit σ_st to the F0 target, given σ_dB.
+3. Report the remaining mismatches, and the F0 JND from the spectral
+   channel alone. If that alone is already below the F0 target, the
+   pitch channel can't fix it, and that gets reported.
+
+**Hypothesis H0c.** With the ordinary-listening ear and E0b's tract
+jitter σ\* = 4.2%, tract-only mean K\* at 10 dB ≥ **6** (mean vowel
+inventory, WALS ch. 2). *Falsified* if lower: a human-like speaker and
+listener couldn't support a typical vowel system.
+- Also reported (not a test): K\* with the trained-listener ear, and the
+  comparison with E0b's engineering-ear K\* (11.2).
+- Expectation, stated for honesty: K\* will fall, because the ear gets
+  coarser.
+
+**Instrument notes (decided before calibration).**
+- *Pitch tracker.* The plain autocorrelation tracker is pulled by strong
+  formants: on /i/ (F1 ≈ 2·F0) it read 124.5 Hz for 120 Hz, and a 10%
+  F1 shift produced a fake 0.6-semitone pitch change. That would let
+  the ear "hear" formants through the pitch channel. SIFT at 4 kHz with
+  LPC order 6 was chosen on instrument tests:
+  - fake pitch change from formant shifts ≤ 1.3 cents
+  - no false "unvoiced" readings on Pink Trombone
+  - 1.3% gross errors
+- The E0/E0b ears are unchanged, so those results stay reproducible.
+
+**AS2 link.** Voice jitter is still uncalibrated, so H0c is tract-only
+and the F0 calibration is provisional.
+
+---
+
 ## E1: Do shared words form?
 **Status:** drafted.
 
