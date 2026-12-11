@@ -1615,6 +1615,42 @@ the saved logs).**
 - Not yet checked: how common such variant competition is across seeds
   and conditions.
 
+**E4 variant count (2026-12-11; `e4_variants.py`, exploratory,
+post hoc, from the saved logs).**
+- **Method:** each object's words at each generation are grouped into
+  variants by single-linkage clustering (main threshold 1.5 bark;
+  sensitivity 1.0 and 2.0). Variants are followed across generations by
+  nearest centroid.
+
+| at 1.5 bark | ≥ 2 variants (share of object-generations) | majority flips per step | gen-0 majority replaced by gen 6 | gradual drift of majority (median step) |
+|---|---|---|---|---|
+| bottleneck | 33% | 3.9% | 3 of 30 | 0.30 bark |
+| full | 32% | 3.3% | 7 of 30 | 0.30 bark |
+| none | 35% | 2.3% | 2 of 29 | 0.14 bark |
+
+- **Variation is everywhere:** about a third of words have competing
+  variants at any time, in every condition, including a closed
+  population. This doesn't depend on the threshold (30–46%).
+- **Replacements:** 7–23% of words over 6 generations at 1.5 bark,
+  strongly threshold-dependent (1.0 bark: 14–40%; 2.0 bark: 10–14%).
+  No reliable difference between conditions.
+  - Roughly 1–4% per generation, against 0.4–0.9% for human words
+    generally (Pagel et al. 2013). Faster than humans, but the right
+    order of magnitude.
+- **Gradual drift, with replacements separated out, is about doubled
+  by turnover:**
+  - bottleneck − none: +0.165 ± 0.019 bark/generation (6/6 seeds);
+    full − none: +0.179 ± 0.037 (6/6).
+  - bottleneck − full: −0.01 ± 0.04, so bottleneck size doesn't matter.
+  - Stable across thresholds (0.27–0.30 vs 0.13–0.14).
+  - **Post hoc:** this suggests E4's registered drift measure, which
+    mixed gradual drift with variant flips, hid a real turnover effect
+    on gradual drift. It is a hypothesis to register and test on fresh
+    seeds, not a result. It does not rescue H4a.
+- In absolute terms, turnover-driven gradual drift (~0.30 bark per
+  generation) sits at the low end of the human actively-shifting range
+  (0.3–0.6).
+
 ## E5: Does the task make talking pay off? (text track)
 **Status:** drafted.
 
