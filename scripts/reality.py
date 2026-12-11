@@ -1,7 +1,7 @@
 import numpy as np
+import soundfile as sf
+from pathlib import Path
 # import matplotlib.pyplot as plt
-
-# import seed_handler
 
 
 class World:
@@ -10,9 +10,6 @@ class World:
     '''
 
     def __init__(self, width: int, height: int):
-        # seed = seed_handler.load_seed()
-        # np.random.seed(seed)
-
         self.width = width
         self.height = height
         self.tiles = []
@@ -23,7 +20,7 @@ class World:
         self.objects = {}  # object id with coordinates
         self.population = []  # list of people created
 
-    def create_person(self, x: int, y: int, parent=None):
+    def create_person(self, x: int, y: int, name, parent=None):
         '''
         Initializes and places a new Person in World.
 
@@ -46,12 +43,39 @@ class World:
             return None
 
         from scripts.anthrop import Person
-        p = Person(parent)
+        person = Person(name, parent)
         # place person
-        self.tiles[x][y] = [p]
-        self.objects[id(p)] = (x, y)
-        self.population.append(p)
-        return p
+        self.tiles[x][y] = [person]
+        self.objects[id(person)] = (x, y)
+        self.population.append(person)
+        return person
+
+    def create_inanimate(self, x: int, y: int, name):
+        '''
+        Initializes and places a new Inanimate object in World.
+
+        Parameters:
+        x: x-coordinate of the Inanimate object
+        y: y-coordinate of the Inanimate object
+        '''
+        try:
+            assert x < self.width
+            assert y < self.height
+        except AssertionError:
+            print(f'OBJECT NOT CREATED: object out of bounds ({x},{y})')
+            return None
+        try:
+            assert len(self.tiles[x][y]) == 0
+        except AssertionError:
+            print(f'OBJECT NOT CREATED: object {self.tiles[x][y]} found at '
+                  f'({x},{y})')
+            return None
+
+        inanimate = Inanimate(name)
+        # place object
+        self.tiles[x][y] = [inanimate]
+        self.objects[id(inanimate)] = (x, y)
+        return inanimate
 
     def attribute_sound(self, source_obj, sound) -> None:
         '''
@@ -92,7 +116,7 @@ class World:
 
         x1, y1 = self.get_coords(obj1)
         x2, y2 = self.get_coords(obj2)
-        return self.euclidean_dist(x1, y1, x2, y2)
+        return np.linalg.norm([x1 - x2, y1 - y2])
 
     def get_nearby_from_object(self, obj, radius: float) -> list:
         '''
@@ -128,7 +152,6 @@ class World:
         y: y-coordinate from which to calculate distance
         radius: distance within which to find nearby objects
         '''
-        from scripts.anthrop import Sound
         nearby = []
         for i in range(len(self.tiles)):
             for j in range(len(self.tiles[i])):
@@ -136,7 +159,7 @@ class World:
                 if objs == []:
                     # no objects at this location
                     continue
-                dist = self.euclidean_dist(x, y, i, j)
+                dist = np.linalg.norm([x - i, y - j])
                 for obj in objs:
                     if type(obj) is Sound:
                         # inverse relative volume
@@ -144,9 +167,6 @@ class World:
                     elif dist <= radius:
                         nearby.append([obj, dist])
         return nearby
-
-    def euclidean_dist(self, x1: int, y1: int, x2: int, y2: int) -> float:
-        return np.linalg.norm([x1 - x2, y1 - y2])
 
     def show(self) -> None:
         for y in range(len(self.tiles[0])):
@@ -158,3 +178,51 @@ class World:
                 else:
                     row += '• '
             print(row)
+
+
+class Sound:
+    def __init__(self, save_path: Path, volume: float, sample_rate: int) -> None:
+        '''
+        Parameters:
+        filename: wave file path
+        properties: settings
+        '''
+        self.path = save_path
+        self.name = save_path.stem
+        self.volume = volume
+        self.sample_rate = sample_rate
+        self.read()
+
+    def read(self):
+        with open(self.path, 'r') as f:
+            wave = sf.read(f, samplerate=self.sample_rate, format="RAW", subtype="PCM_S8", channels=2)
+        # breakpoint()
+
+    def __str__(self):
+        return 's:' + self.name[:8]
+
+    def __repr__(self):
+        return str(self)
+
+    def compare(sound1: 'Sound', sound2: 'Sound') -> None:
+        '''
+        TODO:
+        This looks like an ideal application
+        for the cross correlation function,
+        which will show the correlation between the two waveforms
+        for every time offset between the two.
+        This is done by first removing the mean from each waveform,
+        and then multiplying the two resulting zero-mean waveforms
+        together element by element and summing the result,
+        repeating for each possible sample shift between the waveforms.
+        These results can be scaled by the product
+        of the standard deviation of the two waveforms,
+        which would normalize the result similar to what is done
+        in the Pearson correlation coefficient.
+        '''
+        pass
+
+
+class Inanimate:
+    def __init__(self, name: str):
+        self.name = name

@@ -1,5 +1,6 @@
 from math import exp, sin, log, sqrt
 from random import random
+import numpy as np
 
 from pynktrombone import voc
 
@@ -78,10 +79,10 @@ class Glottis:
         lower_integral = - (Te - Tp) / 2 + rhs_integral
         upper_integral = -lower_integral
 
-        omega = voc.M_PI / Tp
+        omega = np.pi / Tp
         s = sin(omega * Te)
 
-        y = -voc.M_PI * s * upper_integral / (Tp * 2)
+        y = -np.pi * s * upper_integral / (Tp * 2)
         z = log(y)
         alpha = z / (Tp / 2 - Te)
         E0 = -1 / (s * exp(alpha * Te))

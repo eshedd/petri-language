@@ -1,13 +1,10 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import networkx as nx
-import asyncio
-import websockets
-import pickle
+from pathlib import Path
 
-# import seed_handler
 from scripts.reality import World
-from pynktrombone import save_sound
+from pynktrombone.mouth import Mouth
 
 
 # Human eyes operate at 60fps -->
@@ -283,26 +280,20 @@ class Person:
     converses with other Persons.
     '''
     person_counter = 0
-    names = [
-        'grant', 'ethan', 'jennifer', 'brent', 'braun', 'kevin', 'claudia',
-        'brian', 'dane', 'hunter', 'clinton', 'ashley'
-    ]
 
-    def __init__(self, parent: 'Person' = None):
+    def __init__(self, name, parent: 'Person' = None):
         '''
         Constructs mind of Person and sets biophysiological facts.
 
         Parameters:
         parent: the Person(s) passing traits to this Person
         '''
-        # seed = seed_handler.load_seed()
-        # np.random.seed(seed)
 
         self.alive = True
         self.age = 0
         self.perceiving = []  # objects Person perceives
         self.horizon = 3  # distance Person can see
-        self.name = Person.names[Person.person_counter]
+        self.name = name
         Person.person_counter += 1
 
         # construct mind
@@ -321,8 +312,6 @@ class Person:
 
         # construct mouth
         self.mouth = Mouth()
-
-        # seed_handler.save_seed(seed+1)
 
     def perceive(self, world: World) -> None:
         '''
@@ -346,7 +335,6 @@ class Person:
         '''
         # self.mind.get_action()
         self.speak(world)
-        save_sound()
 
     def speak(self, world: World) -> None:
         '''
@@ -356,26 +344,36 @@ class Person:
         world: the World in which the Person exists
         '''
         # random speech, params by rohan
-        # seed = seed_handler.load_seed()
-        # np.random.seed(seed)
+        # sound = self.mouth.speak(
+        #     tongue={
+        #         "index": np.random.uniform(0, 35),
+        #         "diameter": np.random.uniform(0, 6)
+        #     },
+        #     constriction={
+        #         "index": np.random.uniform(2, 50),
+        #         "diameter": np.random.uniform(-1, 4)
+        #     },
+        #     timeout=np.random.uniform(0.2, 3),
+        #     intensity=np.random.uniform(0.3, 1),
+        #     tenseness=np.random.uniform(0, 1),
+        #     frequency=np.random.uniform(20, 1000)
+        # )
         sound = self.mouth.speak(
-            tongue={
-                "index": np.random.uniform(0, 35),
-                "diameter": np.random.uniform(0, 6)
-            },
-            constriction={
-                "index": np.random.uniform(2, 50),
-                "diameter": np.random.uniform(-1, 4)
-            },
-            timeout=np.random.uniform(0.2, 3),
-            intensity=np.random.uniform(0.3, 1),
+            save_path=Path("episode_sounds", self.name + ".wav"),
+            trachea=np.random.uniform(0, 1),
+            epiglottis=np.random.uniform(0, 1),
+            velum=np.random.uniform(0, 1),
+            tongue_index=np.random.randint(0, 35),
+            tongue_diameter=np.random.uniform(0, 6),
+            lips=np.random.uniform(0, 1),
+            glottis_enable=True,
+            glottis_frequency=np.random.randint(20, 1000),
             tenseness=np.random.uniform(0, 1),
-            frequency=np.random.uniform(20, 1000)
+            tract_size=1,
+            duration=1
         )
 
         world.attribute_sound(self, sound)
-
-        # seed_handler.save_seed(seed+1)
 
     def show_network(self) -> None:
         self.mind.show_network(self.name)
@@ -397,102 +395,57 @@ class Person:
         return str(self)
 
 
-class Sound:
-    def __init__(self, directory: str, properties: tuple) -> None:
-        '''
-        Parameters:
-        filename: wave file path
-        properties: settings
-        '''
-        self.directory = directory
-        self.name = directory.split('/')[1]
-        self.properties = properties
-        self.volume = properties[3]  # intensity used as volume for now
-        # get sound wave from pickle
-        with (open(f'{directory}/{self.name}.pickle', 'rb')) as openfile:
-            self.wave = np.asarray(pickle.load(openfile))
+# class Mouth:
+#     '''
+#     Capable of holding all parameters of a phone.
+#     '''
+#     def __init__(self):
+#         self.tongue = {"index": 0, "diameter": 0}
+#         self.constriction = {"index": 0, "diameter": 0}
+#         self.timeout = 0
+#         self.intensity = 0
+#         self.tenseness = 0
+#         self.frequency = 0
+#         self.duration = 1
 
-    def __str__(self):
-        return 's:' + self.name[:8]
+#     def speak(self, tongue: float, constriction: float, timeout: float,
+#               intensity: float, tenseness: float, frequency: float,
+#               human_audible: bool = False) -> Sound:
+#         '''
+#         Prepares the mouth to speak with provided parameters
+#         and returns file of sound location.
 
-    def __repr__(self):
-        return str(self)
+#         Parameters:
+#         human_audible: plays sound if True
+#         '''
+#         self.tongue = tongue
+#         self.constriction = constriction
+#         self.timeout = timeout
+#         self.intensity = intensity
+#         self.tenseness = tenseness
+#         self.frequency = frequency
 
-    def compare(sound1: 'Sound', sound2: 'Sound') -> None:
-        '''
-        TODO:
-        This looks like an ideal application
-        for the cross correlation function,
-        which will show the correlation between the two waveforms
-        for every time offset between the two.
-        This is done by first removing the mean from each waveform,
-        and then multiplying the two resulting zero-mean waveforms
-        together element by element and summing the result,
-        repeating for each possible sample shift between the waveforms.
-        These results can be scaled by the product
-        of the standard deviation of the two waveforms,
-        which would normalize the result similar to what is done
-        in the Pearson correlation coefficient.
-        '''
-        pass
+#         async def send_socket(mouth: Mouth):
+#             async with websockets.connect("ws://localhost:5678") as websocket:
+#                 await websocket.send(f"M:{mouth}")
+#                 new_message = await websocket.recv()
+#                 if new_message[0:2] != 'F:':
+#                     new_sound = await websocket.recv()
+#                 print(new_sound[2:])
+#                 return Sound(
+#                     new_sound[2:],
+#                     (self.tongue, self.constriction, self.timeout,
+#                         self.intensity, self.tenseness,
+#                         self.frequency, self.duration)
+#                 )
 
+#         loop = asyncio.get_event_loop()
+#         coroutine = send_socket(self)
+#         sound = loop.run_until_complete(coroutine)
+#         return sound
 
-class Mouth:
-    '''
-    Capable of holding all parameters of a phone.
-    '''
-    def __init__(self):
-        self.tongue = {"index": 0, "diameter": 0}
-        self.constriction = {"index": 0, "diameter": 0}
-        self.timeout = 0
-        self.intensity = 0
-        self.tenseness = 0
-        self.frequency = 0
-        self.duration = 1
-
-    def speak(self, tongue: float, constriction: float, timeout: float,
-              intensity: float, tenseness: float, frequency: float,
-              human_audible: bool = False) -> Sound:
-        '''
-        Prepares the mouth to speak with provided parameters
-        and returns file of sound location.
-
-        Parameters:
-        human_audible: plays sound if True
-        '''
-        self.tongue = tongue
-        self.constriction = constriction
-        self.timeout = timeout
-        self.intensity = intensity
-        self.tenseness = tenseness
-        self.frequency = frequency
-
-        async def send_socket(mouth: Mouth):
-            async with websockets.connect("ws://localhost:5678") as websocket:
-                await websocket.send(f"M:{mouth}")
-                new_message = await websocket.recv()
-                if new_message[0:2] != 'F:':
-                    new_sound = await websocket.recv()
-                print(new_sound[2:])
-                return Sound(
-                    new_sound[2:],
-                    (self.tongue, self.constriction, self.timeout,
-                        self.intensity, self.tenseness,
-                        self.frequency, self.duration)
-                )
-
-        loop = asyncio.get_event_loop()
-        coroutine = send_socket(self)
-        sound = loop.run_until_complete(coroutine)
-        return sound
-
-    def __str__(self):
-        return f'{self.tongue["index"]}|{self.tongue["diameter"]}| \
-                {self.constriction["index"]}|{self.constriction["diameter"]}|\
-                {self.duration}|{self.timeout}|{self.intensity}|\
-                {self.tenseness}|{self.frequency}'
-
-
-# dist = abs(np.random.normal(0, 0.5, size=100))
-# plt.hist(dist)
-# plt.show()
+#     def __str__(self):
+#         return f'{self.tongue["index"]}|{self.tongue["diameter"]}| \
+#                 {self.constriction["index"]}|{self.constriction["diameter"]}|\
+#                 {self.duration}|{self.timeout}|{self.intensity}|\
+#                 {self.tenseness}|{self.frequency}'

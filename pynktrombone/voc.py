@@ -1,7 +1,6 @@
 import random as rnd
 from enum import Enum
 from math import cos
-from typing import List
 
 import numpy as np
 
@@ -12,10 +11,7 @@ from pynktrombone.tract import Tract
 
 rnd.seed(a=42)
 
-M_PI = 3.14159265358979323846
-
 EPSILON = 1.0e-38
-
 MAX_TRANSIENTS = 4
 
 
@@ -67,6 +63,10 @@ class Voc:
     @property
     def tract_size(self) -> int:
         return self.tract.n
+
+    @tract_size.setter
+    def tract_size(self, t: int):
+        self.tract.n = t
 
     # int sp_voc_get_tract_size(Voc *self)
     # {
@@ -190,7 +190,7 @@ class Voc:
 
         # for(i = blade_start i < lip_start i++) {
         for i in range(blade_start, lip_start):
-            t = 1.1 * M_PI * float(tongue_index - i) / (tip_start - blade_start)
+            t = 1.1 * np.pi * float(tongue_index - i) / (tip_start - blade_start)
             fixed_tongue_diameter = 2 + (tongue_diameter - 2) / 1.5
             curve = (1.5 - fixed_tongue_diameter + grid_offset) * cos(t)
             if i == blade_start - 2 or i == lip_start - 1: curve *= 0.8

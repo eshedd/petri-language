@@ -1,9 +1,8 @@
-from timeit import timeit
 import numpy as np
 import soundfile as sf
 
 from pynktrombone.voc import Voc
-
+from scripts.reality import Sound
 
 CHUNK = 512
 # samplerate = 48000
@@ -20,13 +19,12 @@ class Mouth:
         self.vocal = Voc(self.sample_rate)
 
     def speak(self, save_path, trachea=0.5, epiglottis=0.5,
-              velum=0.5, tongue_index=0.5, tongue_diameter=0.5,
+              velum=0.5, tongue_index=1, tongue_diameter=0.5,
               lips=0.5, glottis_enable=True, glottis_frequency=300,
-              duration=1) -> None:
+              tenseness=0.6, tract_size=1, duration=1) -> Sound:
         """
         Generate a sound file from Pink Trombone parameters.
         """
-        assert save_path.endswith('.wav'), 'Save path must end with .wav'
 
         output = []
         while len(output)*CHUNK < self.sample_rate * duration:
@@ -42,10 +40,13 @@ class Mouth:
                 enable=glottis_enable,
                 frequency=glottis_frequency
             )
-
+            self.vocal.tenseness = tenseness
+            self.vocal.tract_size = tract_size
+ 
             out = [self.vocal.compute()]
             while self.vocal.counter != 0:
                 out.append(self.vocal.compute())
             output.append(out)
 
         sf.write(save_path, np.concatenate(output), self.sample_rate)
+        return Sound(save_path, 1.0, self.sample_rate)
