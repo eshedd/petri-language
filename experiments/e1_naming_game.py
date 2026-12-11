@@ -34,6 +34,9 @@ MEMORY = 40                   # L, A4
 REPERTOIRE = 200
 PRIOR_WEIGHT = 32             # E1-A1
 TEST_TOKENS = 20
+SELF_HEARINGS = 5             # E1-A2: self-model heard through the channel
+P_REINVENT = 0.2              # E1-A2: drop word after a failure (--p-reinvent)
+DESIGN = 'a2'                 # 'a1' reproduces the original registered run
 SUCCESS_BAR = 0.80
 WINDOW = 100
 
@@ -67,12 +70,18 @@ class Channel:
 
 
 class Agent:
-    def __init__(self, rng, n_objects):
+    def __init__(self, rng, n_objects, channel):
         self.rep = [voiced(Articulation.random(rng)) for _ in range(REPERTOIRE)]
-        self.rep_percepts = np.array([
-            hear_auditory(to_ear_rate(render(a, seed=int(rng.integers(2**31))),
-                                      SAMPLE_RATE, EAR_SR), EAR_SR)
-            for a in self.rep])                       # self-heard, clean
+        if DESIGN == 'a1':                            # self-heard, clean
+            self.rep_percepts = np.array([
+                hear_auditory(to_ear_rate(render(a, seed=int(rng.integers(2**31))),
+                                          SAMPLE_RATE, EAR_SR), EAR_SR)
+                for a in self.rep])
+        else:                                         # E1-A2: heard in the world
+            self.rep_percepts = np.array([
+                np.mean([channel.hear(channel.produce(a, rng), rng)
+                         for _ in range(SELF_HEARINGS)], 0)
+                for a in self.rep])
         F = self.rep_percepts.shape[1]
         self.prior = np.diag([SIGMA_DB ** 2] * (F - 1) + [SIGMA_ST ** 2])
         self.word = [None] * n_objects                # repertoire index
@@ -113,6 +122,11 @@ class Agent:
         self.word[obj] = int(np.argmin(np.linalg.norm(
             (self.rep_percepts - c) @ W, axis=1)))
 
+    def failed(self, obj, rng):
+        '''E1-A2 repair: after a failure, maybe try another word next time.'''
+        if DESIGN != 'a1' and rng.random() < P_REINVENT:
+            self.word[obj] = None
+
     def say(self, obj, rng):
         if self.word[obj] is None:                    # invent
             self.word[obj] = int(rng.integers(REPERTOIRE))
@@ -142,26 +156,31 @@ def test(agents, channel, rng, n_objects):
 
 
 def run(job):
-    cond, seed, control, psd, quick = job
+    cond, seed, control, psd, quick, design, p_reinvent = job
+    global DESIGN, P_REINVENT
+    DESIGN, P_REINVENT = design, p_reinvent
     n_agents, n_objects, n_games = CONDITIONS[cond]
     if quick:
         n_games = min(n_games, 600)
     rng = np.random.default_rng([seed, int(control), n_agents, n_objects])
     channel = Channel(psd)
-    agents = [Agent(rng, n_objects) for _ in range(n_agents)]
+    agents = [Agent(rng, n_objects, channel) for _ in range(n_agents)]
     success = np.zeros(n_games, bool)
     for g in range(n_games):
         s, h = rng.choice(n_agents, 2, replace=False)
         obj = int(rng.integers(n_objects))
         p = channel.hear(channel.produce(agents[s].say(obj, rng), rng), rng)
         success[g] = agents[h].recognize(p, rng) == obj
+        if not success[g]:
+            agents[s].failed(obj, rng)
         shown = int(rng.integers(n_objects)) if control else obj
         agents[h].store(shown, p)
     succ = test(agents, channel, rng, n_objects)
     per_object = np.nanmean(succ, axis=(0, 1))
     words = [[None if w is None else asdict(agents[a].rep[w])
               for w in agents[a].word] for a in range(n_agents)]
-    return dict(cond=cond, seed=seed, control=control,
+    return dict(cond=cond, seed=seed, control=control, design=design,
+                p_reinvent=p_reinvent,
                 success=success.tolist(),
                 test_success=float(np.nanmean(succ)),
                 per_object=per_object.tolist(),
@@ -177,6 +196,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--seeds', type=int, default=10)
     ap.add_argument('--conditions', default='H1,H1b,H1c')
+    ap.add_argument('--seed-offset', type=int, default=10,
+                    help='first seed (E1-A2: fresh seeds 10-19)')
+    ap.add_argument('--design', choices=['a1', 'a2'], default='a2')
+    ap.add_argument('--p-reinvent', type=float, default=P_REINVENT)
     ap.add_argument('--quick', action='store_true',
                     help='smoke test: at most 600 games, not a result')
     args = ap.parse_args()
@@ -184,8 +207,11 @@ def main():
     t0 = time.time()
     print('computing speech-shaped noise spectrum...')
     psd = speech_ltas()
-    jobs = [(c, s, ctl, psd, args.quick) for c in conds
-            for s in range(args.seeds) for ctl in (False, True)]
+    seeds = range(args.seed_offset, args.seed_offset + args.seeds)
+    jobs = [(c, s, ctl, psd, args.quick, args.design, args.p_reinvent)
+            for c in conds for s in seeds for ctl in (False, True)]
+    exploratory = args.design != 'a2' or args.p_reinvent != 0.2 \
+        or args.seed_offset != 10
     jobs.sort(key=lambda j: -CONDITIONS[j[0]][2])     # longest first
     with Pool() as pool:
         runs = pool.map(run, jobs, chunksize=1)
@@ -217,6 +243,8 @@ def main():
             ('' if ctl_ok else ' (control not at chance)')
         if args.quick:
             verdict += ' [QUICK SMOKE TEST: NOT A RESULT]'
+        elif exploratory:
+            verdict += ' [EXPLORATORY]'
         out['verdict'] = verdict
         summary[c] = out
         print(f'\n{c} ({n_agents} agents, {n_objects} objects, '
@@ -228,10 +256,13 @@ def main():
                   f'communicable objects {m(d["n_communicable"]):.1f}  '
                   f'(chance {chance:.0%})')
 
-    out = RESULTS_DIR / (time.strftime('%Y%m%d-%H%M%S') + ('-quick' if args.quick else ''))
+    tag = f'-{args.design}-p{args.p_reinvent:g}' + ('-quick' if args.quick else '')
+    out = RESULTS_DIR / (time.strftime('%Y%m%d-%H%M%S') + tag)
     out.mkdir(parents=True, exist_ok=True)
     (out / 'results.json').write_text(json.dumps(dict(
-        summary=summary, runs=runs, seeds=args.seeds, quick=args.quick), indent=1))
+        summary=summary, runs=runs, seeds=list(seeds), quick=args.quick,
+        design=args.design, p_reinvent=args.p_reinvent,
+        exploratory=exploratory), indent=1))
     print(f'\nOutputs in {out}')
 
 
