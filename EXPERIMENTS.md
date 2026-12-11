@@ -1404,6 +1404,39 @@ away from the confused word (option B).**
   limit of single held sounds and don't concentrate on a reliable
   subset.
 
+**Exploratory: are E1-A4 vocabularies over-dispersed compared with a
+human vowel system? (2026-12-11; `e1_vowel_compare.py`).** Prompted by
+the concern that the shift rule just spreads words as far apart as
+possible.
+- **Human reference:** Peterson & Barney male /i ɛ ɑ ɔ u/. PB has no
+  pure /e o/, so this is the closest five-way set. 100 agent
+  vocabularies per design (H1b, every agent).
+
+| 5-word set | closest pair (bark) | mean pair (bark) | words at a range limit | closest pair heard (d′) | median pair heard (d′) |
+|---|---|---|---|---|---|
+| human /i ɛ ɑ ɔ u/ | 1.97 | 4.47 | — | 6.2* | 10.0* |
+| agents, E1-A4 (shift) | 1.59 | 5.71† | 35% | 3.7 | 6.5 |
+| agents, E1-A3 (screening only) | 0.00 | 2.15 | 18% | −0.6 | 2.0 |
+| random 5 sounds | 0.59 | 3.33 | 26% | 0.9 | 4.5 |
+
+\* Human tokens are Klatt-synthesized with human jitter, so the d′
+comparison mixes synthesizers. Formants are the primary measure.
+† Inflated by formant-tracker misreads (F1 > 9 bark in some renders,
+including 6% of random sounds).
+- **Over-dispersion is not supported.** The agents' closest pair is
+  *less* separated than the human system's (1.59 vs 1.97 bark), and far
+  below the maximally dispersed sets of the ceiling check (closest pair
+  ≈ 6.0 d′ vs 3.7 here).
+- The vocabularies sit in the same range as a human system: "clear
+  enough", not "as far apart as possible".
+- There is a mild pull to the synthesizer's limits (35% of words vs 26%
+  for random sounds).
+- Visually (listening page), A4 vocabularies span front/back and
+  high/mid. The PT reachable space has few low-back vowels, so no agent
+  word sits near /ɑ/.
+- The missing effort cost (H&H's hypo side) remains a real gap in
+  realism. It just isn't producing extreme vocabularies at 5 words.
+
 ## E2: Does noise push words apart?
 **Status:** drafted.
 
