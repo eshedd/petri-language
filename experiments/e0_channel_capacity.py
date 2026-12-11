@@ -185,7 +185,8 @@ def plot(summary, path, protocol, k_max):
             'chance', fontsize=8, color=ink_muted)
     ax.axhline(THRESHOLD, color=ink_muted, lw=1, ls='--')
     ax.axvline(H0_MIN_K, color=ink_muted, lw=1, ls='--')
-    ax.text(H0_MIN_K + 0.3, 0.03, 'H0: K* ≥ 8', fontsize=8, color=ink_muted)
+    ax.text(H0_MIN_K + 0.3, 0.03, f'H0: K* ≥ {H0_MIN_K}', fontsize=8,
+            color=ink_muted)
     ax.text(2.1, THRESHOLD + 0.015, '90% threshold', fontsize=8,
             color=ink_muted)
     ax.set_xlabel('number of articulations to tell apart (k)', color=ink)
@@ -211,6 +212,7 @@ def plot(summary, path, protocol, k_max):
 
 
 def main():
+    global H0_MIN_K
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument('--protocol', choices=PROTOCOLS, default='v2')
@@ -238,7 +240,10 @@ def main():
                          "(default: clean,20,10,5,0)")
     ap.add_argument('--confirm-snr', type=float, default=CONFIRMATORY_SNR,
                     help='SNR at which the verdict line is evaluated')
+    ap.add_argument('--h0-min', type=int, default=8,
+                    help='K* needed for the verdict line (E0: 8; H0c: 6)')
     args = ap.parse_args()
+    H0_MIN_K = args.h0_min
     proto = dict(PROTOCOLS[args.protocol], jitter=0.02, fix_voice=False)
     if args.protocol == 'v3':
         assert args.ear_noise_db and args.ear_noise_st, \

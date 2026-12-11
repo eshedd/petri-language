@@ -55,13 +55,13 @@ def stimulus_ltas(names, n_per=50, seed=99):
     return psd / (len(names) * n_per)
 
 
-def run_seed(seed, names, psd, sigma_db, cal_reps, test_reps):
+def run_seed(seed, names, psd, sigma_db, cal_reps, test_reps, snrs=SNRS):
     '''Accuracy (and shuffled control) per SNR for one seed.'''
     rng = np.random.default_rng([seed, 1])
     reps = cal_reps + test_reps
     clean = [[token(PB_MALE[n], rng) for _ in range(reps)] for n in names]
     out = {}
-    for snr in SNRS:
+    for snr in snrs:
         nrng = np.random.default_rng([seed, 2, 100 if snr is None else snr + 50])
         feats = np.array([[perceive(hear_auditory(
             add_noise(x, snr, nrng, psd=psd), EAR_SR), nrng, sigma_db, SIGMA_ST)

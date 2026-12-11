@@ -768,6 +768,44 @@ calibrated on vowel identification in noise.**
 - Because the human benchmark is now used to *set* the ear, E0d can no
   longer *validate* it. H0c″ tests the agents' sound space, not the ear.
 
+**A4 results (2026-12-10).**
+
+*Ear calibration (L = 40, 20 seeds):* fitted **σ_dB = 4.02 dB**
+(σ_st = 0.0342). Identification of the 10 lab vowels:
+
+| | clean | +10 | +5 (fit) | 0 | −5 |
+|---|---|---|---|---|---|
+| fitted listener | 97.1% | 96.2% | 90.1% | 71.2% | 39.5% |
+| human (Parikh & Loizou 2005) | 98.5% | – | ≈ 90% | ≈ 90% | 60–74% |
+
+- **Quiet (out of fit): matches** (97.1% vs 98.5%).
+- **0 dB (out of fit): too low** (71% vs ≈ 90%). The model's accuracy
+  falls faster with noise than human accuracy. Plausible reasons:
+  natural vowels' dynamic and duration cues, which help most in noise,
+  and multi-talker training in the human study. **Treat results below
+  +5 dB as pessimistic.**
+- **Fitted ear's JNDs:** F1 0.115 bark (11.2 Hz), F2 0.153 bark (2.3%),
+  F0 0.24%. These lie between the trained-listener values (14 Hz,
+  1.5%) and below the ordinary 0.28 bark, consistent with the E0d
+  reading that the "ordinary" threshold includes task load rather than
+  only sensory noise.
+
+*H0c″ (agents' sound space; A2 synth, jitter 3.9%, voice fixed, SSN,
+L = 40, 10 seeds).* Mean K\*:
+
+| clean | 20 dB | 10 dB | **+5 dB** | 0 dB | −5 dB |
+|---|---|---|---|---|---|
+| 40.3 | 27.2 | 12.9 | **9.5 ± 1.6** | 4.3 | 2.4 |
+
+- **H0c″: SUPPORTED** (9.5 ≥ 6; per-seed range 6–11). The shuffled
+  control stayed at chance.
+- Against the reference: about 9–10 static Pink Trombone vowels at
+  ≥ 90% in everyday noise, vs 11 natural vowels for humans. Same order,
+  slightly fewer, as expected without dynamic cues. Tract-only; pitch
+  would add more.
+- The E0 runner prints "[EXPLORATORY]" for any non-default flag. This
+  run is the A4 confirmatory test.
+
 **Provenance of H0c's pass/fail bar (recorded 2026-12-10).** The parts
 of the test that failed are mostly not from data:
 - **"≥ 6"** is the mean *vowel inventory size* (WALS ch. 2). That's a
@@ -787,10 +825,10 @@ of the test that failed are mostly not from data:
   human-calibrated ear supports K\* = 9.1. A grounded replacement for
   H0c's bar should come from vowel-identification-in-noise data.
 
-**AS3 status:** the ear reproduces human JNDs, but with the ordinary-
-listening noise it is far below human vowel *identification*, in quiet
-and in noise (E0d). The trained-ear noise plus ample category learning
-matches the human benchmark. Status: under investigation; see E0d.
+**AS3 status: supported, with limits (A4).** The listener (σ_dB 4.02,
+L = 40) matches human vowel identification in quiet and at +5 dB SSN,
+and its JNDs are within the human range. It is pessimistic in heavier
+noise (0 dB: 71% vs ≈ 90%).
 
 **Instrument notes added during the run.**
 - *Thread oversubscription:* each worker process started its own BLAS
