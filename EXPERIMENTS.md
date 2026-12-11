@@ -1380,6 +1380,30 @@ away from the confused word (option B).**
   (adaptive dispersion), which is not yet inspected. Possible
   follow-ups: listening to them, and checking a step-size sensitivity.
 
+**E1-A4 H1c result (2026-12-11).** Run after H1b was supported
+(E1-A3b gating). Seeds 30–39 (controls 30–32). 51 min.
+- **Objects communicable at ≥ 80%: 2.1** (per seed 1, 2, 2, 2, 1, 2,
+  3, 4, 3, 1). Registered range 5–15: **H1c FALSIFIED** (secondary; E1
+  stands on H1 and H1b).
+- Overall test success **45.1 ± 2.2%** (chance 5%). Final window 46.0%,
+  so success is stable at the end. Control 5.1%.
+- **Interpretation (unregistered):**
+  - 45% over 20 objects is roughly what ~9 reliably named objects
+    would give. That is similar to E0's ~9.5 distinguishable sounds.
+  - The group doesn't name ~9 objects well and drop the rest. Instead
+    it spreads partial recognizability over all 20.
+  - H1c's "objects at ≥ 80%" count therefore understates what gets
+    through. A transmitted-information measure (bits per word, from a
+    confusion matrix) would be the right metric. Not computed;
+    suggested for future registrations.
+  - Mean accumulated offset 25.8 whitened units: words get pushed a lot
+    with 20 competitors, though success doesn't oscillate.
+- **E1 conclusion:** with a contrast-shift pressure (E1-A4), agents
+  build a shared vocabulary of held sounds that works reliably for 5
+  objects (pairs 82%, populations 91%). With 20 objects they hit the
+  limit of single held sounds and don't concentrate on a reliable
+  subset.
+
 ## E2: Does noise push words apart?
 **Status:** drafted.
 
