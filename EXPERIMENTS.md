@@ -672,6 +672,36 @@ LTAS, tract jitter 3.9%, A2 synth, 10 seeds. Mean K\*:
   the ear is fine and the problem is on the speaker/task side. If not,
   the ear's noise model is wrong.
 
+**E0d: Ear-only benchmark (registered 2026-12-10, before running).**
+Isolates the listener from the speaker, using human-like stimuli and a
+direct human comparison.
+- **Stimuli:** Klatt cascade vowels (`experiments/lib/klatt.py`) for
+  the 10 Peterson & Barney (1952) male vowels (i ɪ ɛ æ ɑ ɔ ʊ u ʌ ɝ;
+  F1–F3 as widely reproduced from their table, *not re-checked against
+  the original*). Held for 0.4 s, F0 = 120 Hz.
+  - Token-to-token variability: F1 × (1 + N(0, 5%)), F2 and F3 ×
+    (1 + N(0, 3%)). These are the human within-speaker values (Whalen
+    & Chen 2019; F3 assumed equal to F2).
+- **Noise:** speech-shaped noise from the LTAS of this stimulus set (as
+  in Parikh & Loizou 2005). SNRs: clean, 10, 5, 0, −5 dB.
+- **Listener:** exactly the E0 v3 pipeline: auditory ear with internal
+  noise, a Mahalanobis whitener and centroids learned from 4
+  calibration presentations per vowel, nearest-centroid identification
+  of 6 fresh test presentations per vowel. 10 seeds (600 test trials per
+  SNR). Ordinary ear (σ_dB 8.169) is confirmatory; the trained ear
+  (3.601) is a reference.
+- **Human reference:** Parikh & Loizou 2005: 98.5% in quiet, ≈ 90% at
+  0 and +5 dB (11 natural /hVd/ vowels, 43 talkers). Our stimuli are
+  *easier* in one way (a single talker) and *harder* in another (no
+  formant movement or duration cues).
+- **H-ear:** ordinary-ear identification accuracy at +5 dB SSN
+  ≥ **75%** (the human ≈ 90% minus an allowance for missing dynamic
+  cues).
+  - *Supported* → the ear is roughly human in noise, and H0c′'s
+    shortfall comes from the speaker or task side.
+  - *Falsified* → the ear's noise handling is too pessimistic.
+- Chance is 10%. Shuffled-label control as before.
+
 **Provenance of H0c's pass/fail bar (recorded 2026-12-10).** The parts
 of the test that failed are mostly not from data:
 - **"≥ 6"** is the mean *vowel inventory size* (WALS ch. 2). That's a

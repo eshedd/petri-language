@@ -11,14 +11,22 @@ Source: impulse train at F0 shaped by a 2-pole lowpass (glottal roll-off,
 import numpy as np
 from scipy.signal import lfilter
 
-# Peterson & Barney (1952) adult-male averages (F1, F2, F3), Hz
-VOWELS = {
+# Peterson & Barney (1952) adult-male averages (F1, F2, F3), Hz, as widely
+# reproduced from their table (not re-checked against the original).
+PB_MALE = {
     'i': (270, 2290, 3010),
+    'I': (390, 1990, 2550),
+    'E': (530, 1840, 2480),
     'ae': (660, 1720, 2410),
     'a': (730, 1090, 2440),
+    'c': (570, 840, 2410),
+    'U': (440, 1020, 2240),
     'u': (300, 870, 2240),
     'uh': (640, 1190, 2390),
+    'er': (490, 1350, 1690),
 }
+# The five-vowel subset used for the E0c JND calibration.
+VOWELS = {k: PB_MALE[k] for k in ('i', 'ae', 'a', 'u', 'uh')}
 F4, F5 = 3300.0, 3750.0
 BANDWIDTHS = (60.0, 90.0, 150.0, 200.0, 200.0)
 
