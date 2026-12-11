@@ -79,13 +79,20 @@ class Articulation:
         return np.array([_to_unit(k, v) for k, v in asdict(self).items()])
 
 
+FAST_SETTLE = 0.03   # with fast_start: lets the waveguide reach steady state
+
+
 def render(art: Articulation, duration: float = 0.4, settle: float = 0.15,
            seed: int = 0, sample_rate: int = SAMPLE_RATE,
-           losses: dict = None) -> np.ndarray:
+           losses: dict = None, fast_start: bool = False) -> np.ndarray:
     '''
     Render a held articulation. The tract starts at rest and moves toward
-    the target, so the first `settle` seconds are dropped.
+    the target, so the first `settle` seconds are dropped. With
+    `fast_start`, the tract starts at the target and only FAST_SETTLE
+    seconds are dropped (speedup; see E1 methods check).
     '''
+    if fast_start:
+        settle = FAST_SETTLE
     n_total = int(sample_rate * (duration + settle))
     n_blocks = -(-n_total // BLOCK)
     targets = np.tile(tract_targets(art.tongue_index, art.tongue_diameter,
@@ -94,7 +101,8 @@ def render(art: Articulation, duration: float = 0.4, settle: float = 0.15,
     noise = np.random.default_rng(seed).random(n_blocks * BLOCK)
     audio = synthesize(targets, full(art.velum), full(art.pitch),
                        full(art.tenseness), noise, float(sample_rate),
-                       **(LOSSES if losses is None else losses))
+                       **(LOSSES if losses is None else losses),
+                       init_at_target=fast_start)
     return audio[int(sample_rate * settle):n_total]
 
 

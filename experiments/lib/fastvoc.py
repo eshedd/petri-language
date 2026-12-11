@@ -81,22 +81,27 @@ WALL_DAMPING = 0.999   # per half-sample step, applied to both waves
 
 def synthesize(targets, velum, freq, tense, noise, sr, source=None,
                glottal_reflection=GLOTTAL_REFLECTION,
-               lip_reflection=LIP_REFLECTION, wall_damping=WALL_DAMPING):
+               lip_reflection=LIP_REFLECTION, wall_damping=WALL_DAMPING,
+               init_at_target=False):
     '''
     Render audio from per-block controls (see module docstring). If
     `source` is given (length n_blocks*BLOCK), it replaces the glottal
     source sample-for-sample. Used to measure the tract's impulse response.
+    If `init_at_target`, the tract and velum start at the first block's
+    targets instead of the original's rest shape (no movement transient).
     '''
     use_ext = source is not None
     ext = np.asarray(source, dtype=np.float64) if use_ext else np.zeros(1)
     return _synthesize(targets, velum, freq, tense, noise, float(sr), ext,
                        use_ext, float(glottal_reflection),
-                       float(lip_reflection), float(wall_damping))
+                       float(lip_reflection), float(wall_damping),
+                       bool(init_at_target))
 
 
 @njit(cache=True)
 def _synthesize(targets, velum, freq, tense, noise, sr, ext, use_ext,
-                glottal_reflection, lip_reflection, wall_damping):
+                glottal_reflection, lip_reflection, wall_damping,
+                init_at_target):
     n_blocks = targets.shape[0]
     out = np.zeros(n_blocks * BLOCK)
     T = 1.0 / sr
@@ -117,6 +122,9 @@ def _synthesize(targets, velum, freq, tense, noise, sr, ext, use_ext,
             diameter[i] = 1.1
         else:
             diameter[i] = 1.5
+    if init_at_target:
+        for i in range(N):
+            diameter[i] = targets[0, i]
     R = np.zeros(N)
     L = np.zeros(N)
     A = np.zeros(N)
@@ -180,7 +188,7 @@ def _synthesize(targets, velum, freq, tense, noise, sr, ext, use_ext,
         noseA[i] = nose_diameter[i] * nose_diameter[i]
     for i in range(1, NOSE_LEN):
         nose_reflection[i] = (noseA[i - 1] - noseA[i]) / (noseA[i - 1] + noseA[i])
-    nose_diameter[0] = 0.01
+    nose_diameter[0] = velum[0] if init_at_target else 0.01
 
     g_freq = 140.0
     g_tense = 0.6

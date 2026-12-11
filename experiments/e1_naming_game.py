@@ -37,6 +37,8 @@ TEST_TOKENS = 20
 SELF_HEARINGS = 5             # E1-A2: self-model heard through the channel
 P_REINVENT = 0.2              # E1-A2: drop word after a failure (--p-reinvent)
 DESIGN = 'a2'                 # 'a1' reproduces the original registered run
+FAST = False                  # --fast: token reuse + fast start (methods check)
+BANK_SIZE = 50
 SUCCESS_BAR = 0.80
 WINDOW = 100
 
@@ -59,9 +61,10 @@ class Channel:
         self.psd = psd
 
     @staticmethod
-    def produce(art, rng):
+    def produce(art, rng, fast_start=False):
         produced = voiced(art.jittered(rng, scale=TRACT_JITTER))
-        return to_ear_rate(render(produced, seed=int(rng.integers(2**31))),
+        return to_ear_rate(render(produced, seed=int(rng.integers(2**31)),
+                                  fast_start=fast_start),
                            SAMPLE_RATE, EAR_SR)
 
     def hear(self, audio, rng):
@@ -71,7 +74,9 @@ class Channel:
 
 class Agent:
     def __init__(self, rng, n_objects, channel):
+        self.channel = channel
         self.rep = [voiced(Articulation.random(rng)) for _ in range(REPERTOIRE)]
+        self.bank = [[] for _ in range(REPERTOIRE)]   # --fast token reuse
         if DESIGN == 'a1':                            # self-heard, clean
             self.rep_percepts = np.array([
                 hear_auditory(to_ear_rate(render(a, seed=int(rng.integers(2**31))),
@@ -79,48 +84,60 @@ class Agent:
                 for a in self.rep])
         else:                                         # E1-A2: heard in the world
             self.rep_percepts = np.array([
-                np.mean([channel.hear(channel.produce(a, rng), rng)
+                np.mean([channel.hear(self.token(i, rng), rng)
                          for _ in range(SELF_HEARINGS)], 0)
-                for a in self.rep])
+                for i in range(REPERTOIRE)])
         F = self.rep_percepts.shape[1]
         self.prior = np.diag([SIGMA_DB ** 2] * (F - 1) + [SIGMA_ST ** 2])
         self.word = [None] * n_objects                # repertoire index
         self.mem = [deque(maxlen=MEMORY) for _ in range(n_objects)]
+        # per-object memory statistics, kept current on every store
+        self.n = np.zeros(n_objects, int)
+        self.mu = np.zeros((n_objects, F))
+        self.scatter = np.zeros((n_objects, F, F))
         self._W = None
+
+    def token(self, item, rng):
+        '''Audio of one production of repertoire item `item`. With FAST, up to
+        BANK_SIZE jittered renders per item are kept and reused.'''
+        if not FAST:
+            return self.channel.produce(self.rep[item], rng)
+        bank = self.bank[item]
+        if len(bank) < BANK_SIZE:
+            bank.append(self.channel.produce(self.rep[item], rng, fast_start=True))
+            return bank[-1]
+        return bank[int(rng.integers(BANK_SIZE))]
 
     # -- learned metric (E1-A1)
     def metric(self):
         if self._W is None:
-            S, dof = np.zeros_like(self.prior), 0
-            for m in self.mem:
-                if len(m) >= 2:
-                    x = np.array(m)
-                    r = x - x.mean(0)
-                    S += r.T @ r
-                    dof += len(m) - 1
+            dof = int(np.sum(np.maximum(self.n - 1, 0)))
+            S = np.zeros_like(self.prior)
+            for o in np.flatnonzero(self.n >= 2):
+                S += self.scatter[o]
             cov = (S + PRIOR_WEIGHT * self.prior) / (dof + PRIOR_WEIGHT)
             vals, vecs = np.linalg.eigh(cov)
             self._W = vecs @ np.diag(1 / np.sqrt(np.maximum(vals, 1e-12))) @ vecs.T
         return self._W
 
-    def centroids(self):
-        known = [o for o, m in enumerate(self.mem) if m]
-        return known, np.array([np.mean(self.mem[o], 0) for o in known])
-
     def recognize(self, p, rng):
-        known, C = self.centroids()
-        if not known:
+        known = np.flatnonzero(self.n)
+        if not len(known):
             return int(rng.integers(len(self.mem)))
         W = self.metric()
-        return known[int(np.argmin(np.linalg.norm((C - p) @ W, axis=1)))]
+        return int(known[np.argmin(np.linalg.norm((self.mu[known] - p) @ W, axis=1))])
 
     def store(self, obj, p):
         self.mem[obj].append(p)
+        x = np.array(self.mem[obj])
+        self.n[obj] = len(x)
+        self.mu[obj] = x.mean(0)
+        r = x - self.mu[obj]
+        self.scatter[obj] = r.T @ r
         self._W = None
         W = self.metric()
-        c = np.mean(self.mem[obj], 0)
         self.word[obj] = int(np.argmin(np.linalg.norm(
-            (self.rep_percepts - c) @ W, axis=1)))
+            (self.rep_percepts - self.mu[obj]) @ W, axis=1)))
 
     def failed(self, obj, rng):
         '''E1-A2 repair: after a failure, maybe try another word next time.'''
@@ -128,9 +145,10 @@ class Agent:
             self.word[obj] = None
 
     def say(self, obj, rng):
+        '''Repertoire item used for `obj` (inventing one if needed).'''
         if self.word[obj] is None:                    # invent
             self.word[obj] = int(rng.integers(REPERTOIRE))
-        return self.rep[self.word[obj]]
+        return self.word[obj]
 
 
 def test(agents, channel, rng, n_objects):
@@ -145,8 +163,7 @@ def test(agents, channel, rng, n_objects):
                     if h != s:
                         succ[s, h, o] = 0.0
                 continue
-            tokens = [channel.produce(sp.rep[sp.word[o]], rng)
-                      for _ in range(TEST_TOKENS)]
+            tokens = [sp.token(sp.word[o], rng) for _ in range(TEST_TOKENS)]
             for h, hr in enumerate(agents):
                 if h == s:
                     continue
@@ -156,9 +173,9 @@ def test(agents, channel, rng, n_objects):
 
 
 def run(job):
-    cond, seed, control, psd, quick, design, p_reinvent = job
-    global DESIGN, P_REINVENT
-    DESIGN, P_REINVENT = design, p_reinvent
+    cond, seed, control, psd, quick, design, p_reinvent, fast = job
+    global DESIGN, P_REINVENT, FAST
+    DESIGN, P_REINVENT, FAST = design, p_reinvent, fast
     n_agents, n_objects, n_games = CONDITIONS[cond]
     if quick:
         n_games = min(n_games, 600)
@@ -169,7 +186,7 @@ def run(job):
     for g in range(n_games):
         s, h = rng.choice(n_agents, 2, replace=False)
         obj = int(rng.integers(n_objects))
-        p = channel.hear(channel.produce(agents[s].say(obj, rng), rng), rng)
+        p = channel.hear(agents[s].token(agents[s].say(obj, rng), rng), rng)
         success[g] = agents[h].recognize(p, rng) == obj
         if not success[g]:
             agents[s].failed(obj, rng)
@@ -180,7 +197,7 @@ def run(job):
     words = [[None if w is None else asdict(agents[a].rep[w])
               for w in agents[a].word] for a in range(n_agents)]
     return dict(cond=cond, seed=seed, control=control, design=design,
-                p_reinvent=p_reinvent,
+                p_reinvent=p_reinvent, fast=fast,
                 success=success.tolist(),
                 test_success=float(np.nanmean(succ)),
                 per_object=per_object.tolist(),
@@ -192,6 +209,24 @@ def window(success, end):
     return float(np.mean(success[max(0, end - WINDOW):end]))
 
 
+SENSITIVITY = (('H1', 'H1b'), (0.05, 0.5))    # E1-A2 exploratory sensitivity
+
+
+def verdict_for(c, real, ctl):
+    n_agents, n_objects, n_games = CONDITIONS[c]
+    m = lambda v: float(np.mean(v))
+    ctl_ok = abs(m(ctl['test_success']) - 1 / n_objects) <= 0.10
+    if c == 'H1':
+        ok = m(real['final_window']) >= SUCCESS_BAR and \
+            m(real['test_success']) >= SUCCESS_BAR
+    elif c == 'H1b':
+        ok = m(real['test_success']) >= SUCCESS_BAR
+    else:
+        ok = 5 <= m(real['n_communicable']) <= 15
+    return ('SUPPORTED' if ok and ctl_ok else 'FALSIFIED') + \
+        ('' if ctl_ok else ' (control not at chance)')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--seeds', type=int, default=10)
@@ -200,69 +235,78 @@ def main():
                     help='first seed (E1-A2: fresh seeds 10-19)')
     ap.add_argument('--design', choices=['a1', 'a2'], default='a2')
     ap.add_argument('--p-reinvent', type=float, default=P_REINVENT)
+    ap.add_argument('--sensitivity', action='store_true',
+                    help='also run the E1-A2 sensitivity batch (same pool)')
+    ap.add_argument('--fast', action='store_true',
+                    help='token reuse + fast start (methods check pending)')
     ap.add_argument('--quick', action='store_true',
                     help='smoke test: at most 600 games, not a result')
     args = ap.parse_args()
-    conds = args.conditions.split(',')
     t0 = time.time()
     print('computing speech-shaped noise spectrum...')
     psd = speech_ltas()
     seeds = range(args.seed_offset, args.seed_offset + args.seeds)
-    jobs = [(c, s, ctl, psd, args.quick, args.design, args.p_reinvent)
-            for c in conds for s in seeds for ctl in (False, True)]
-    exploratory = args.design != 'a2' or args.p_reinvent != 0.2 \
-        or args.seed_offset != 10
+
+    batches = [(c, args.p_reinvent) for c in args.conditions.split(',')]
+    if args.sensitivity:
+        batches += [(c, p) for p in SENSITIVITY[1] for c in SENSITIVITY[0]]
+    jobs = [(c, s, ctl, psd, args.quick, args.design, p, args.fast)
+            for c, p in batches for s in seeds for ctl in (False, True)]
     jobs.sort(key=lambda j: -CONDITIONS[j[0]][2])     # longest first
-    with Pool() as pool:
-        runs = pool.map(run, jobs, chunksize=1)
+    # progress: work is weighted by games (+ test phase) per job
+    weight = lambda j: CONDITIONS[j[0]][2] + 300 * CONDITIONS[j[0]][0] * CONDITIONS[j[0]][1] / 10
+    total, done = sum(map(weight, jobs)), 0.0
+    t_run = time.time()
+    runs = []
+    with Pool() as pool:                              # one queue for everything
+        for r in pool.imap_unordered(run, jobs, chunksize=1):
+            runs.append(r)
+            done += weight((r['cond'], 0, 0, 0, 0, 0, 0, 0))
+            el = time.time() - t_run
+            print(f'  [{len(runs)}/{len(jobs)}] {r["cond"]} seed {r["seed"]}'
+                  f'{" control" if r["control"] else ""} p={r["p_reinvent"]:g} '
+                  f'done; {el / 60:.0f} min elapsed, '
+                  f'~{el * (total - done) / done / 60:.0f} min left (rough)', flush=True)
     print(f'done in {time.time() - t0:.0f}s')
 
+    base_exploratory = args.design != 'a2' or args.seed_offset != 10 or args.fast
     summary = {}
-    for c in conds:
+    for c, p in batches:
         n_agents, n_objects, n_games = CONDITIONS[c]
-        chance = 1 / n_objects
         out = {}
         for ctl in (False, True):
-            rs = [r for r in runs if r['cond'] == c and r['control'] == ctl]
+            rs = [r for r in runs if r['cond'] == c and r['control'] == ctl
+                  and r['p_reinvent'] == p]
             ng = len(rs[0]['success'])
             out['control' if ctl else 'real'] = dict(
                 final_window=[window(r['success'], ng) for r in rs],
                 test_success=[r['test_success'] for r in rs],
                 n_communicable=[r['n_communicable'] for r in rs])
-        real, ctl = out['real'], out['control']
-        m = lambda v: float(np.mean(v))
-        ctl_ok = abs(m(ctl['test_success']) - chance) <= 0.10
-        if c == 'H1':
-            ok = m(real['final_window']) >= SUCCESS_BAR and \
-                m(real['test_success']) >= SUCCESS_BAR
-        elif c == 'H1b':
-            ok = m(real['test_success']) >= SUCCESS_BAR
-        else:
-            ok = 5 <= m(real['n_communicable']) <= 15
-        verdict = ('SUPPORTED' if ok and ctl_ok else 'FALSIFIED') + \
-            ('' if ctl_ok else ' (control not at chance)')
+        verdict = verdict_for(c, out['real'], out['control'])
         if args.quick:
             verdict += ' [QUICK SMOKE TEST: NOT A RESULT]'
-        elif exploratory:
+        elif base_exploratory or p != 0.2:
             verdict += ' [EXPLORATORY]'
         out['verdict'] = verdict
-        summary[c] = out
-        print(f'\n{c} ({n_agents} agents, {n_objects} objects, '
-              f'{len(rs[0]["success"])} games): {verdict}')
+        key = f'{c} p={p:g}'
+        summary[key] = out
+        m = lambda v: float(np.mean(v))
+        print(f'\n{key} ({n_agents} agents, {n_objects} objects, {ng} games): {verdict}')
         for k in ('real', 'control'):
             d = out[k]
             print(f'  {k:7s}: final window {m(d["final_window"]):.1%}  '
                   f'test {m(d["test_success"]):.1%} ± {np.std(d["test_success"]):.1%}  '
                   f'communicable objects {m(d["n_communicable"]):.1f}  '
-                  f'(chance {chance:.0%})')
+                  f'(chance {1 / n_objects:.0%})')
 
-    tag = f'-{args.design}-p{args.p_reinvent:g}' + ('-quick' if args.quick else '')
+    tag = f'-{args.design}-p{args.p_reinvent:g}' + ('-sens' if args.sensitivity else '') \
+        + ('-fast' if args.fast else '') + ('-quick' if args.quick else '')
     out = RESULTS_DIR / (time.strftime('%Y%m%d-%H%M%S') + tag)
     out.mkdir(parents=True, exist_ok=True)
     (out / 'results.json').write_text(json.dumps(dict(
         summary=summary, runs=runs, seeds=list(seeds), quick=args.quick,
-        design=args.design, p_reinvent=args.p_reinvent,
-        exploratory=exploratory), indent=1))
+        design=args.design, fast=args.fast, batches=batches,
+        elapsed_s=time.time() - t0), indent=1))
     print(f'\nOutputs in {out}')
 
 
