@@ -1593,6 +1593,28 @@ estimated at ~45 min on the M1, so 6 generations stay.
   of discrete repertoire items; formant tracker). Its size is not
   estimated.
 
+**E4 family-tree view (2026-12-11; `e4_tree.py`, exploratory, from
+the saved logs).**
+- The tree page shows each object's population word across generations,
+  and each newborn placed at its own version of the word, linked to the
+  speaker it heard most.
+- **Observation: competing variants and replacement.**
+  - In bottleneck seed 50, object 3 starts with two variants: a back
+    /u/-like form (F2 ≈ 7 bark, 7 agents) and a front /i/-like form
+    (F2 ≈ 14, 3 agents).
+  - Over generations the front form takes over: 7 → 4 → 3 → 3 → 1 → 1
+    → 1 agents keep the back form. In this seed, success stays 75–85%
+    throughout.
+  - This is variant competition ending in a near-replacement, not
+    gradual drift.
+- **Consequence for E4's drift measure:** the median over agents jumps
+  when the majority flips (here 7.1 → 13.1 bark F2 in one generation).
+  E4's drift numbers therefore mix gradual drift with variant
+  replacement. A future measure should track variants separately, e.g.
+  by clustering agents' words per object.
+- Not yet checked: how common such variant competition is across seeds
+  and conditions.
+
 ## E5: Does the task make talking pay off? (text track)
 **Status:** drafted.
 
