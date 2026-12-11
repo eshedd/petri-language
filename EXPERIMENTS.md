@@ -1236,6 +1236,19 @@ confusable productions" (B′).**
 - **Expected cost:** about 1.7–2.2 renders per game (estimate 75–95
   min); `caffeinate`; progress via `experiments.progress`.
 
+**Amendment E1-A3b (2026-12-11, before any E1-A3 result): staged
+testing.** The first E1-A3 launch was stopped at 0% progress, with no
+results seen, because the estimated 95–115 min was too long.
+- **H1c is gated:** it runs only if H1b is supported. That's about 75%
+  of the compute. H1c is secondary, and naming 20 objects can't succeed
+  where 5 fail.
+- **Controls use 3 seeds** (20–22) instead of 10. All 7 earlier control
+  batches were within ~3 points of chance. The control criterion is
+  unchanged: within 10 points of chance.
+- Real conditions keep 10 seeds (20–29). Thresholds unchanged.
+- **Default from now on:** secondary hypotheses are gated on the
+  primary ones.
+
 ## E2: Does noise push words apart?
 **Status:** drafted.
 

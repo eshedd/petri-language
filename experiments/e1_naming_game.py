@@ -298,7 +298,10 @@ def verdict_for(c, real, ctl):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--seeds', type=int, default=10)
-    ap.add_argument('--conditions', default='H1,H1b,H1c')
+    ap.add_argument('--conditions', default='H1,H1b',
+                    help='E1-A3b: H1c runs only after H1b is supported')
+    ap.add_argument('--control-seeds', type=int, default=3,
+                    help='E1-A3b: controls use the first N seeds')
     ap.add_argument('--seed-offset', type=int, default=20,
                     help='first seed (E1-A2: 10-19; E1-A3: fresh seeds 20-29)')
     ap.add_argument('--design', choices=['a1', 'a2', 'a3'], default='a3')
@@ -323,8 +326,10 @@ def main():
         batches += [(c, p) for p in SENSITIVITY[1] for c in SENSITIVITY[0]]
     prog_dir = RESULTS_DIR / '_progress' / time.strftime('%Y%m%d-%H%M%S')
     prog_dir.mkdir(parents=True, exist_ok=True)
+    ctl_seeds = set(list(seeds)[:args.control_seeds])
     jobs = [(c, s, ctl, psd, args.quick, args.design, p, args.fast, str(prog_dir))
-            for c, p in batches for s in seeds for ctl in (False, True)]
+            for c, p in batches for s in seeds for ctl in (False, True)
+            if not ctl or s in ctl_seeds]
     (prog_dir / 'meta.json').write_text(json.dumps(dict(
         start=time.time(), n_jobs=len(jobs), args=vars(args),
         total_units=sum(sum(work_units(j[0], args.quick)) for j in jobs))))
