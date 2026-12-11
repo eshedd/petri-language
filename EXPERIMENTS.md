@@ -1277,6 +1277,34 @@ results seen, because the estimated 95–115 min was too long.
   - The 200-item repertoire was our design choice, not a human
     constraint.
 
+**Exploratory check: does continuous imitation let screening
+accumulate? (2026-12-11; `e1_continuous_imitation.py`).**
+- **Setup:** 48 pairs of close words (A, B), B fixed. A is passed down
+  10 imitations. The speaker either screens tokens it would hear as B
+  (E1-A3 rule, competitor marked) or doesn't. Imitation is discrete
+  (nearest of 200 babble) or continuous (8 hill-climbing trials, each
+  heard 4× in the channel). Evaluation noise is shared across
+  conditions.
+
+| imitation | screening | d′(A,B) gen 0 → 5 → 10 | change |
+|---|---|---|---|
+| discrete | off | 1.0 → 2.9 → 2.5 | +1.45 ± 0.26 |
+| discrete | on | 1.0 → 2.6 → 3.1 | +1.87 ± 0.26 |
+| continuous | off | 1.0 → 2.5 → 2.7 | +1.81 ± 0.27 |
+| continuous | on | 1.0 → 2.4 → 2.9 | +1.92 ± 0.28 |
+
+- Paired effects: screening, discrete **+0.42 ± 0.29**; screening,
+  continuous **+0.11 ± 0.28**; continuous vs discrete without
+  screening +0.36 ± 0.25. None is clearly different from zero.
+- **The "discrete imitation erases small shifts" hypothesis is not
+  supported.** Continuous imitation doesn't make screening more
+  effective.
+- In chains, close words drift apart mostly through imitation error,
+  whether or not anyone screens. Screening's directed push is at most
+  small (≲ 0.4 d′ over 10 generations).
+- A smaller first run (12 pairs, evaluation noise not shared) showed
+  the same pattern, with large noise.
+
 ## E2: Does noise push words apart?
 **Status:** drafted.
 
