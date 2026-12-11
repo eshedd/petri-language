@@ -1,5 +1,5 @@
 """
-Progress of the latest (or a given) E1 run: elapsed, % done, time left.
+Progress of the latest (or a given) experiment run: elapsed, % done, time left.
 
     arch -arm64 .venv/bin/python -m experiments.progress [PROGRESS_DIR]
 
@@ -17,7 +17,10 @@ ROOT = Path('experiments/results/e1/_progress')
 
 
 def main():
-    d = Path(sys.argv[1]) if len(sys.argv) > 1 else max(ROOT.iterdir())
+    if len(sys.argv) > 1:
+        d = Path(sys.argv[1])
+    else:   # newest run of any experiment
+        d = max(Path('experiments/results').glob('*/_progress/*'), key=lambda p: p.stat().st_mtime)
     meta = json.loads((d / 'meta.json').read_text())
     done = started = finished = 0
     for f in d.glob('*.txt'):

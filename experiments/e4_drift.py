@@ -235,6 +235,11 @@ def main():
     prog_dir = RESULTS_DIR / '_progress' / stamp
     prog_dir.mkdir(parents=True, exist_ok=True)
     print(f'progress: arch -arm64 .venv/bin/python -m experiments.progress  ({prog_dir})', flush=True)
+    n_jobs = len(seeds) * (1 + len(CONDITIONS))
+    (prog_dir / 'meta.json').write_text(json.dumps(dict(
+        start=time.time(), n_jobs=n_jobs,
+        total_units=len(seeds) * ((gen0 + N_AGENTS * 100)
+                                  + len(CONDITIONS) * gens * (N_AGENTS * R + 600)))))
     psd = speech_ltas()
     with Pool() as pool:
         worlds = dict(pool.map(build_gen0, [(s, psd, gen0, prog_dir / f'gen0-s{s}.txt')
