@@ -1328,6 +1328,33 @@ accumulate? (2026-12-11; `e1_continuous_imitation.py`).**
   (nearly) stable, but nothing steers agents toward them while words
   are being invented and spread.
 
+**Amendment E1-A4 (2026-12-11, registered before running): shift
+away from the confused word (option B).**
+- **Motivation:** the ceiling check showed E1 is a search problem. Good
+  vocabularies work (97%) and are mostly stable (90%), but nothing
+  steers agents toward them.
+- **Evidence and its limits:** short-term experiments show speakers
+  enhancing the contrast with a just-confused competitor (Buz et al.
+  2016; Seyfarth et al. 2016; direction = whichever increases distance),
+  but as trimming of confusable tokens, not a moved target. A lasting
+  shift of the word itself is supported only by historical/model work
+  (Blevins & Wedel 2009; Wedel, Kaplan & Jackson 2013). **This is the
+  less-grounded part of the design.**
+- **Mechanism (on top of E1-A3 screening):**
+  - Each agent keeps a persistent per-object *contrast offset* in
+    percept space, initially zero. Its word for an object is the babble
+    item nearest to (memory centroid + offset), under its own metric.
+  - After a failed game where the hearer guessed o′ for o, the speaker
+    adds a step of **0.5** whitened units (half a token's spread) to
+    o's offset, pointing away from its own percept of o′ (memory
+    centroids if it has memories of both, else self-model percepts of
+    its words; no step if they coincide).
+  - Offsets never decay (no decay data; assumption).
+- "Try another word" off. **Fresh seeds 30–39** (controls 30–32).
+  H1c gated on H1b. Hypotheses and thresholds unchanged.
+- **Reported:** results, plus crowding and confusable-pair share
+  (`e1_diagnose`) and mean offset size.
+
 ## E2: Does noise push words apart?
 **Status:** drafted.
 

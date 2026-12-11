@@ -36,7 +36,8 @@ PRIOR_WEIGHT = 32             # E1-A1
 TEST_TOKENS = 20
 SELF_HEARINGS = 5             # E1-A2: self-model heard through the channel
 P_REINVENT = 0.2              # E1-A2: drop word after a failure (--p-reinvent)
-DESIGN = 'a3'                 # 'a1'/'a2' reproduce earlier registered runs
+DESIGN = 'a4'                 # 'a1'/'a2'/'a3' reproduce earlier registered runs
+SHIFT = 0.5                   # E1-A4: offset step after a misunderstanding (whitened units)
 REDRAW_BASE = 1               # E1-A3: re-productions when a competitor is present
 REDRAW_TROUBLE = 3            # E1-A3: after a misunderstanding with that competitor
 FAST = False                  # --fast: token reuse + fast start (methods check)
@@ -94,6 +95,7 @@ class Agent:
         self.word = [None] * n_objects                # repertoire index
         self.mem = [deque(maxlen=MEMORY) for _ in range(n_objects)]
         self.trouble = set()                          # E1-A3: (object, competitor)
+        self.offset = {}                              # E1-A4: object -> percept offset
         self.stats = dict(tokens=0, redraws=0)
         # per-object memory statistics, kept current on every store
         self.n = np.zeros(n_objects, int)
@@ -140,15 +142,41 @@ class Agent:
         self.scatter[obj] = r.T @ r
         self._W = None
         W = self.metric()
+        target = self.mu[obj] + self.offset.get(obj, 0.0)
         self.word[obj] = int(np.argmin(np.linalg.norm(
-            (self.rep_percepts - self.mu[obj]) @ W, axis=1)))
+            (self.rep_percepts - target) @ W, axis=1)))
+
+    def _percept(self, obj):
+        if self.n[obj] > 0:
+            return self.mu[obj]
+        if self.word[obj] is not None:
+            return self.rep_percepts[self.word[obj]]
+        return None
+
+    def shift_away(self, obj, other):
+        '''E1-A4: move this object's target away from the confused competitor.'''
+        a, b = self._percept(obj), self._percept(other)
+        if a is None or b is None:
+            return
+        W = self.metric()
+        d = a - b
+        n = float(np.linalg.norm(d @ W))
+        if n < 1e-9:
+            return
+        self.offset[obj] = self.offset.get(obj, 0.0) + SHIFT * d / n
+        base = self.mu[obj] if self.n[obj] > 0 else self.rep_percepts[self.word[obj]]
+        target = base + self.offset[obj]
+        self.word[obj] = int(np.argmin(np.linalg.norm(
+            (self.rep_percepts - target) @ W, axis=1)))
 
     def failed(self, obj, rng, guess=None):
         '''After a failure. E1-A2: maybe try another word next time.
         E1-A3: remember which competitor the hearer confused it with.'''
-        if DESIGN == 'a3':
+        if DESIGN in ('a3', 'a4'):
             if guess is not None and guess != obj:
                 self.trouble.add((obj, guess))
+                if DESIGN == 'a4':
+                    self.shift_away(obj, guess)
         elif DESIGN != 'a1' and rng.random() < P_REINVENT:
             self.word[obj] = None
 
@@ -156,7 +184,7 @@ class Agent:
         '''Audio for one utterance of `obj`. E1-A3: self-monitor and re-produce
         tokens the speaker itself would recognize as another object.'''
         audio = self.token(self.say(obj, rng), rng)
-        if DESIGN != 'a3' or self.n[obj] == 0:
+        if DESIGN not in ('a3', 'a4') or self.n[obj] == 0:
             return audio
         self.stats['tokens'] += 1
         heard_as = self.recognize(self.channel.hear(audio, rng), rng)
@@ -266,6 +294,8 @@ def run(job):
                 redraws_per_checked_token=(sum(a.stats['redraws'] for a in agents)
                                            / tokens if tokens else 0.0),
                 trouble_pairs=float(np.mean([len(a.trouble) for a in agents])),
+                mean_offset=float(np.mean([np.linalg.norm(v @ a.metric()) for a in agents
+                                           for v in a.offset.values()] or [0.0])),
                 success=success.tolist(),
                 test_success=float(np.nanmean(succ)),
                 per_object=per_object.tolist(),
@@ -302,9 +332,9 @@ def main():
                     help='E1-A3b: H1c runs only after H1b is supported')
     ap.add_argument('--control-seeds', type=int, default=3,
                     help='E1-A3b: controls use the first N seeds')
-    ap.add_argument('--seed-offset', type=int, default=20,
-                    help='first seed (E1-A2: 10-19; E1-A3: fresh seeds 20-29)')
-    ap.add_argument('--design', choices=['a1', 'a2', 'a3'], default='a3')
+    ap.add_argument('--seed-offset', type=int, default=30,
+                    help='first seed (E1-A2: 10-19; E1-A3: 20-29; E1-A4: 30-39)')
+    ap.add_argument('--design', choices=['a1', 'a2', 'a3', 'a4'], default='a4')
     ap.add_argument('--p-reinvent', type=float, default=None,
                     help='default: 0.2 for a2, 0 for a3')
     ap.add_argument('--sensitivity', action='store_true',
@@ -315,7 +345,7 @@ def main():
                     help='smoke test: at most 600 games, not a result')
     args = ap.parse_args()
     if args.p_reinvent is None:
-        args.p_reinvent = 0.0 if args.design == 'a3' else 0.2
+        args.p_reinvent = 0.0 if args.design in ('a3', 'a4') else 0.2
     t0 = time.time()
     print('computing speech-shaped noise spectrum...')
     psd = speech_ltas()
@@ -352,7 +382,7 @@ def main():
                   f'~{el * (total - done) / done / 60:.0f} min left (rough)', flush=True)
     print(f'done in {time.time() - t0:.0f}s')
 
-    registered = {'a2': (10, 0.2), 'a3': (20, 0.0)}.get(args.design)
+    registered = {'a2': (10, 0.2), 'a3': (20, 0.0), 'a4': (30, 0.0)}.get(args.design)
     base_exploratory = registered is None or args.seed_offset != registered[0] \
         or args.fast
     summary = {}
@@ -385,7 +415,7 @@ def main():
                   f'communicable objects {m(d["n_communicable"]):.1f}  '
                   f'(chance {1 / n_objects:.0%})'
                   + (f'  re-productions/token {m(d["redraws"]):.2f}'
-                     if args.design == 'a3' else ''))
+                     if args.design in ('a3', 'a4') else ''))
 
     tag = f'-{args.design}-p{args.p_reinvent:g}' + ('-sens' if args.sensitivity else '') \
         + ('-fast' if args.fast else '') + ('-quick' if args.quick else '')
