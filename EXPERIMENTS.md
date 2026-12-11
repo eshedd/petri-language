@@ -1249,6 +1249,34 @@ results seen, because the estimated 95–115 min was too long.
 - **Default from now on:** secondary hypotheses are gated on the
   primary ones.
 
+**E1-A3 results (2026-12-11).** Seeds 20–29 (controls 20–22). 13 min.
+
+| | H1 (2 agents) | H1b (10 agents) |
+|---|---|---|
+| test success, E1-A3 | **63.4 ± 12.3%** | **42.8 ± 10.7%** |
+| (E1-A2 for comparison) | 54.5% | 31.0% |
+| control | 21.3% | 19.9% |
+| re-productions per checked token | 0.82 | 1.27 |
+| confusable different-object word pairs (d′ < 2) | 20% (A2: 23%) | 44% (A2: 49%) |
+| crowding, median d′ (random ≈ 4.1) | 4.0 (A2: 3.6) | 2.3 (A2: 2.0) |
+
+- **H1, H1b: FALSIFIED** (bar 80%). H1c not run (gated, E1-A3b).
+  Controls at chance.
+- Self-monitoring raised success substantially (+9 and +12 points), but
+  **words barely spread apart** (confusable pairs 49% → 44% in
+  populations). The gain comes mostly from trimming confusable tokens
+  at the moment of speaking, not from emergent separation of the words.
+- **Hypothesis for the missing separation (untested): discrete
+  imitation erases small shifts.**
+  - Trimming moves a hearer's memory centroid only a fraction of the
+    token spread.
+  - Imitation then snaps to the nearest of 200 babble sounds, and
+    imitation error is about 1 d′. Small shifts are lost at every
+    imitation, so they can't accumulate.
+  - Blevins & Wedel's mechanism assumes continuous production targets.
+  - The 200-item repertoire was our design choice, not a human
+    constraint.
+
 ## E2: Does noise push words apart?
 **Status:** drafted.
 

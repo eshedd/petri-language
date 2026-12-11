@@ -57,6 +57,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('results')
     ap.add_argument('--conditions', default='H1,H1b')
+    ap.add_argument('--p', type=float, default=0.2, help='p_reinvent of the runs to use')
     args = ap.parse_args()
     data = json.load(open(args.results))
     psd = speech_ltas()
@@ -64,7 +65,7 @@ def main():
 
     jobs, meta = [], []
     for r in data['runs']:
-        if r['control'] or r['cond'] not in conds or r['p_reinvent'] != 0.2:
+        if r['control'] or r['cond'] not in conds or r['p_reinvent'] != args.p:
             continue
         words = {(a, o): Articulation(**w) for a, ws in enumerate(r['words'])
                  for o, w in enumerate(ws) if w is not None}
