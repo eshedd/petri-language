@@ -1,0 +1,239 @@
+"""
+E1: Do shared words form? (see EXPERIMENTS.md, E1 and amendment E1-A1)
+
+Naming game over the calibrated channel: A2 synth, tract jitter 3.9%, voice
+fixed, speech-shaped noise at +5 dB, auditory ear with A4 internal noise,
+FIFO memory of 40 percepts per object, imitation through a private babble
+repertoire (de Boer 2000), learned Mahalanobis metric (E1-A1).
+
+Run:  arch -arm64 .venv/bin/python -u -m experiments.e1_naming_game
+      (--quick for a smoke test)
+"""
+import experiments  # noqa: F401  (pins BLAS threads)
+
+import argparse
+import json
+import time
+from collections import deque
+from dataclasses import asdict
+from multiprocessing import Pool
+from pathlib import Path
+
+import numpy as np
+
+from experiments.lib.ear import EAR_SR, hear_auditory, perceive, to_ear_rate
+from experiments.lib.noise import add_noise, speech_ltas
+from experiments.lib.synth import SAMPLE_RATE, Articulation, render
+
+# ---- registered world parameters
+TRACT_JITTER = 0.039          # E0b under A2
+PITCH, TENSENESS = 140.0, 0.6  # voice fixed
+SNR_DB = 5                    # A3
+SIGMA_DB, SIGMA_ST = 4.022, 0.0342   # A4
+MEMORY = 40                   # L, A4
+REPERTOIRE = 200
+PRIOR_WEIGHT = 32             # E1-A1
+TEST_TOKENS = 20
+SUCCESS_BAR = 0.80
+WINDOW = 100
+
+CONDITIONS = {                # name: (agents, objects, games)
+    'H1': (2, 5, 500),
+    'H1b': (10, 5, 10_000),
+    'H1c': (10, 20, 40_000),
+}
+RESULTS_DIR = Path('experiments/results/e1')
+
+
+def voiced(art):
+    return art.with_(pitch=PITCH, tenseness=TENSENESS)
+
+
+class Channel:
+    '''Render a production and deliver it to an ear through +5 dB SSN.'''
+
+    def __init__(self, psd):
+        self.psd = psd
+
+    @staticmethod
+    def produce(art, rng):
+        produced = voiced(art.jittered(rng, scale=TRACT_JITTER))
+        return to_ear_rate(render(produced, seed=int(rng.integers(2**31))),
+                           SAMPLE_RATE, EAR_SR)
+
+    def hear(self, audio, rng):
+        noisy = add_noise(audio, SNR_DB, rng, psd=self.psd)
+        return perceive(hear_auditory(noisy, EAR_SR), rng, SIGMA_DB, SIGMA_ST)
+
+
+class Agent:
+    def __init__(self, rng, n_objects):
+        self.rep = [voiced(Articulation.random(rng)) for _ in range(REPERTOIRE)]
+        self.rep_percepts = np.array([
+            hear_auditory(to_ear_rate(render(a, seed=int(rng.integers(2**31))),
+                                      SAMPLE_RATE, EAR_SR), EAR_SR)
+            for a in self.rep])                       # self-heard, clean
+        F = self.rep_percepts.shape[1]
+        self.prior = np.diag([SIGMA_DB ** 2] * (F - 1) + [SIGMA_ST ** 2])
+        self.word = [None] * n_objects                # repertoire index
+        self.mem = [deque(maxlen=MEMORY) for _ in range(n_objects)]
+        self._W = None
+
+    # -- learned metric (E1-A1)
+    def metric(self):
+        if self._W is None:
+            S, dof = np.zeros_like(self.prior), 0
+            for m in self.mem:
+                if len(m) >= 2:
+                    x = np.array(m)
+                    r = x - x.mean(0)
+                    S += r.T @ r
+                    dof += len(m) - 1
+            cov = (S + PRIOR_WEIGHT * self.prior) / (dof + PRIOR_WEIGHT)
+            vals, vecs = np.linalg.eigh(cov)
+            self._W = vecs @ np.diag(1 / np.sqrt(np.maximum(vals, 1e-12))) @ vecs.T
+        return self._W
+
+    def centroids(self):
+        known = [o for o, m in enumerate(self.mem) if m]
+        return known, np.array([np.mean(self.mem[o], 0) for o in known])
+
+    def recognize(self, p, rng):
+        known, C = self.centroids()
+        if not known:
+            return int(rng.integers(len(self.mem)))
+        W = self.metric()
+        return known[int(np.argmin(np.linalg.norm((C - p) @ W, axis=1)))]
+
+    def store(self, obj, p):
+        self.mem[obj].append(p)
+        self._W = None
+        W = self.metric()
+        c = np.mean(self.mem[obj], 0)
+        self.word[obj] = int(np.argmin(np.linalg.norm(
+            (self.rep_percepts - c) @ W, axis=1)))
+
+    def say(self, obj, rng):
+        if self.word[obj] is None:                    # invent
+            self.word[obj] = int(rng.integers(REPERTOIRE))
+        return self.rep[self.word[obj]]
+
+
+def test(agents, channel, rng, n_objects):
+    '''Frozen learning: every ordered pair, TEST_TOKENS tokens per object.
+    Returns success[speaker, hearer, object].'''
+    n = len(agents)
+    succ = np.full((n, n, n_objects), np.nan)
+    for s, sp in enumerate(agents):
+        for o in range(n_objects):
+            if sp.word[o] is None:
+                for h in range(n):
+                    if h != s:
+                        succ[s, h, o] = 0.0
+                continue
+            tokens = [channel.produce(sp.rep[sp.word[o]], rng)
+                      for _ in range(TEST_TOKENS)]
+            for h, hr in enumerate(agents):
+                if h == s:
+                    continue
+                succ[s, h, o] = np.mean([hr.recognize(channel.hear(a, rng), rng) == o
+                                         for a in tokens])
+    return succ
+
+
+def run(job):
+    cond, seed, control, psd, quick = job
+    n_agents, n_objects, n_games = CONDITIONS[cond]
+    if quick:
+        n_games = min(n_games, 600)
+    rng = np.random.default_rng([seed, int(control), n_agents, n_objects])
+    channel = Channel(psd)
+    agents = [Agent(rng, n_objects) for _ in range(n_agents)]
+    success = np.zeros(n_games, bool)
+    for g in range(n_games):
+        s, h = rng.choice(n_agents, 2, replace=False)
+        obj = int(rng.integers(n_objects))
+        p = channel.hear(channel.produce(agents[s].say(obj, rng), rng), rng)
+        success[g] = agents[h].recognize(p, rng) == obj
+        shown = int(rng.integers(n_objects)) if control else obj
+        agents[h].store(shown, p)
+    succ = test(agents, channel, rng, n_objects)
+    per_object = np.nanmean(succ, axis=(0, 1))
+    words = [[None if w is None else asdict(agents[a].rep[w])
+              for w in agents[a].word] for a in range(n_agents)]
+    return dict(cond=cond, seed=seed, control=control,
+                success=success.tolist(),
+                test_success=float(np.nanmean(succ)),
+                per_object=per_object.tolist(),
+                n_communicable=int(np.sum(per_object >= SUCCESS_BAR)),
+                words=words)
+
+
+def window(success, end):
+    return float(np.mean(success[max(0, end - WINDOW):end]))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--seeds', type=int, default=10)
+    ap.add_argument('--conditions', default='H1,H1b,H1c')
+    ap.add_argument('--quick', action='store_true',
+                    help='smoke test: at most 600 games, not a result')
+    args = ap.parse_args()
+    conds = args.conditions.split(',')
+    t0 = time.time()
+    print('computing speech-shaped noise spectrum...')
+    psd = speech_ltas()
+    jobs = [(c, s, ctl, psd, args.quick) for c in conds
+            for s in range(args.seeds) for ctl in (False, True)]
+    jobs.sort(key=lambda j: -CONDITIONS[j[0]][2])     # longest first
+    with Pool() as pool:
+        runs = pool.map(run, jobs, chunksize=1)
+    print(f'done in {time.time() - t0:.0f}s')
+
+    summary = {}
+    for c in conds:
+        n_agents, n_objects, n_games = CONDITIONS[c]
+        chance = 1 / n_objects
+        out = {}
+        for ctl in (False, True):
+            rs = [r for r in runs if r['cond'] == c and r['control'] == ctl]
+            ng = len(rs[0]['success'])
+            out['control' if ctl else 'real'] = dict(
+                final_window=[window(r['success'], ng) for r in rs],
+                test_success=[r['test_success'] for r in rs],
+                n_communicable=[r['n_communicable'] for r in rs])
+        real, ctl = out['real'], out['control']
+        m = lambda v: float(np.mean(v))
+        ctl_ok = abs(m(ctl['test_success']) - chance) <= 0.10
+        if c == 'H1':
+            ok = m(real['final_window']) >= SUCCESS_BAR and \
+                m(real['test_success']) >= SUCCESS_BAR
+        elif c == 'H1b':
+            ok = m(real['test_success']) >= SUCCESS_BAR
+        else:
+            ok = 5 <= m(real['n_communicable']) <= 15
+        verdict = ('SUPPORTED' if ok and ctl_ok else 'FALSIFIED') + \
+            ('' if ctl_ok else ' (control not at chance)')
+        if args.quick:
+            verdict += ' [QUICK SMOKE TEST: NOT A RESULT]'
+        out['verdict'] = verdict
+        summary[c] = out
+        print(f'\n{c} ({n_agents} agents, {n_objects} objects, '
+              f'{len(rs[0]["success"])} games): {verdict}')
+        for k in ('real', 'control'):
+            d = out[k]
+            print(f'  {k:7s}: final window {m(d["final_window"]):.1%}  '
+                  f'test {m(d["test_success"]):.1%} ± {np.std(d["test_success"]):.1%}  '
+                  f'communicable objects {m(d["n_communicable"]):.1f}  '
+                  f'(chance {chance:.0%})')
+
+    out = RESULTS_DIR / (time.strftime('%Y%m%d-%H%M%S') + ('-quick' if args.quick else ''))
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'results.json').write_text(json.dumps(dict(
+        summary=summary, runs=runs, seeds=args.seeds, quick=args.quick), indent=1))
+    print(f'\nOutputs in {out}')
+
+
+if __name__ == '__main__':
+    main()

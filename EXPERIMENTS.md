@@ -973,6 +973,40 @@ shared word for each object.
     random object and re-aligns that object's word.
 - Hypotheses and thresholds unchanged.
 
+**E1 results, as registered with E1-A1 (2026-12-11).** 10 seeds per
+condition. Results in `experiments/results/e1/20261211-032900`.
+
+| condition | final window | test success | communicable objects | chance |
+|---|---|---|---|---|
+| H1 (2 agents, 5 obj, 500 games) | 30.1% | 26.8% ± 9.5% | 0.3 / 5 | 20% |
+| H1b (10 agents, 5 obj, 10k games) | 28.4% | 26.1% ± 7.4% | 0.1 / 5 | 20% |
+| H1c (10 agents, 20 obj, 40k games) | 7.9% | 8.4% ± 1.5% | 0.1 / 20 | 5% |
+| controls | 18–21% / 6% | 19–20% / 5% | 0 | |
+
+- **H1, H1b: FALSIFIED. H1c** (secondary): outside 5–15. Controls at
+  chance. Real feedback beats the control only slightly.
+- **Diagnosis** (exploratory, 2 agents, 4 seeds, run before the full
+  results arrived):
+  1. **Imitation collapses words.** Hearers imitate the centroid of
+     *noisy* memories by matching against *clean* self-heard babble.
+     Noise fills spectral valleys, so one bland central vowel becomes
+     nearest to everything, and all words drift to it. In one seed,
+     all 5 objects shared one word (F1/F2 495/2114). This is a design
+     flaw: a person imitates the vowel, not the noise.
+     - With **re-alignment off**, words stay spread and success is
+       51–81%.
+     - With the **self-model heard through the same channel** (5 noisy
+       hearings averaged), collapse disappears (spread ≈ random) but
+       success is 49–78% (2 agents) and 33–48% (10 agents, 3000
+       games).
+  2. **No repair after failure.** Two objects sometimes end up with
+     near-identical words, and nothing in the design ever separates
+     them. This gap was flagged in the registration ("nothing pushes
+     words apart").
+- **Compute:** the run took 5.2 h, not the estimated 30 min.
+  Recognition recomputes centroids and the metric on every call;
+  caching is needed.
+
 ## E2: Does noise push words apart?
 **Status:** drafted.
 
