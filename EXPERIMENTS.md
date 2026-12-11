@@ -848,15 +848,82 @@ noise (0 dB: 71% vs ≈ 90%).
 ---
 
 ## E1: Do shared words form?
-**Status:** drafted.
+**Status:** pre-registered 2026-12-10, before any code was written.
 
-- **H1:** Two agents playing a naming game over 5 objects reach ≥ 80%
-  communicative success within 500 games.
-- **H1b:** In a population of 10, each object converges to one dominant
-  word.
-- **Control:** random success/failure feedback, which should stay near
-  chance (20%).
-- **Falsified if** real feedback does not clearly beat the control.
+**Question.** Can agents with the calibrated mouth, ear, noise and memory
+(E0b, A2–A4) agree on names for things, with nothing but a shared
+situation and success/failure feedback?
+
+**World (held fixed for E1):**
+- A2 synth, tract jitter 3.9%, voice fixed (pitch 140 Hz, tenseness
+  0.6). Pitch waits for AS2.
+- A word is **one held articulation** (tongue index, tongue diameter,
+  lips, velum). There are no sequences yet (that's Phase 3).
+- Channel: speech-shaped noise at **+5 dB** (A3).
+- Listener: auditory ear with σ_dB 4.02, σ_st 0.0342 (A4).
+
+**Agents.** Each agent has:
+- **Babble repertoire.** 200 random articulations of its own, each
+  rendered once and heard by its own ear (clean). This is how it maps
+  sound to movement for imitation (de Boer 2000): to imitate a sound,
+  pick the repertoire item whose self-heard percept is nearest. It is
+  private and differs per agent.
+- **Lexicon.** Object → its current articulation for it (or none).
+- **Perceptual memory.** Per object, the most recent **L = 40** percepts
+  heard for it (FIFO). That's the memory limit, consistent with A4.
+- **Recognition.** Nearest centroid of its memories, in internal-noise
+  units (Euclidean distance on `noise_scaled` percepts, i.e. d′). Only
+  objects with at least 1 memory are candidates. If it has none, it
+  guesses at random.
+
+**One game:**
+1. A random speaker, hearer and object are drawn.
+2. If the speaker has no word for the object, it **invents** one: a
+   random item from its repertoire.
+3. The speaker produces it with motor jitter. The audio is rendered,
+   noise added, and the hearer perceives it with internal noise.
+4. The hearer guesses an object. Success = correct guess. Both learn
+   the outcome, and **the object is then revealed** (joint attention).
+5. The hearer stores the percept under the revealed object.
+6. The hearer **re-aligns its own word** for that object: it imitates
+   the centroid of its memory for that object (nearest repertoire
+   item). Speakers don't change their word.
+
+**Design choices this imposes** (recorded, to be revisited): discrete
+objects; joint attention after each game; imitation through
+self-babbling; production follows perception memory; FIFO memory of
+40. Nothing pushes words for *different* objects apart. Whether that
+happens anyway is left to observe (E2 asks directly).
+
+**Measures:**
+- *Communicative success:* fraction of successful games in a sliding
+  window of 100 games.
+- *Test success:* after training, learning is frozen and every ordered
+  speaker–hearer pair plays 20 games per object, with the usual noise.
+- *Per-object communicability:* the fraction of objects with test
+  success ≥ 80%.
+
+**Hypotheses** (10 seeds each; means over seeds):
+- **H1 (2 agents, 5 objects):** windowed success ≥ **80%** within
+  **500 games**, and test success ≥ 80%.
+- **H1b (10 agents, 5 objects, 10,000 games):** population test success
+  ≥ **80%** over all ordered pairs. That means one shared word per
+  object, not a private dialect per pair.
+- **H1c (capacity, 10 agents, 20 objects, 40,000 games):** the number of
+  objects communicable at ≥ 80% lies between **5 and 15**. E0 predicts
+  about 9.5 distinguishable held sounds at +5 dB. Agents choose their
+  words and have no explicit pressure to disperse them, so somewhat
+  fewer is plausible.
+- **Control (all three):** the revealed object is replaced with a random
+  one (joint attention broken). Test success must stay within 10
+  points of chance (20% for 5 objects, 5% for 20).
+- **Falsified if** H1 or H1b misses its threshold, or the control does
+  not stay near chance. H1c is secondary: a miss is reported but does
+  not falsify E1.
+
+**Outputs:** success curves; for each seed, a map of each agent's words
+in formant space (F1/F2 via `formants.py`); and audio of the final
+shared word for each object.
 
 ## E2: Does noise push words apart?
 **Status:** drafted.
