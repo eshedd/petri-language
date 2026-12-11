@@ -24,6 +24,7 @@ import numpy as np
 import soundfile as sf
 
 from experiments.lib.ear import hear, hear_auditory, perceive, to_ear_rate
+from experiments.lib.noise import add_noise as add_env_noise, speech_ltas
 from experiments.lib.synth import LOSSES, Articulation, add_noise, render
 
 SNRS = [None, 20, 10, 5, 0]   # None = clean
@@ -65,10 +66,13 @@ def _sound_job(job):
                                sample_rate=proto['render_sr']),
                         proto['render_sr'], proto['ear_sr'])
     feats = {}
-    for snr in SNRS:
+    for snr in proto['snrs']:
         nrng = np.random.default_rng(
-            [seed, 7, phase, art_idx, rep, 100 if snr is None else snr])
-        heard = add_noise(audio, snr, nrng)
+            [seed, 7, phase, art_idx, rep, _snr_key(snr)])
+        if proto['noise'] == 'ssn':
+            heard = add_env_noise(audio, snr, nrng, psd=proto['ssn_psd'])
+        else:
+            heard = add_noise(audio, snr, nrng)
         if proto['envelope'] == 'auditory':
             p = hear_auditory(heard, proto['ear_sr'])
             p = perceive(p, nrng, proto['ear_noise_db'], proto['ear_noise_st'])
@@ -78,6 +82,13 @@ def _sound_job(job):
                               envelope=proto['envelope'], pitch=proto['pitch'])
     keep = audio if (seed == 0 and rep == 0 and phase == TEST) else None
     return (seed, art_idx, rep, phase), feats, keep
+
+
+def _snr_key(snr):
+    '''Non-negative RNG key per SNR (unchanged for the original SNRs).'''
+    if snr is None:
+        return 100
+    return int(snr) if snr >= 0 else 1000 - int(snr)
 
 
 def greedy_nested_sets(centroids, spreads, k_max):
@@ -151,7 +162,12 @@ def plot(summary, path, protocol, k_max):
     import matplotlib.pyplot as plt
 
     # Ordinal one-hue ramp: cleaner channel = darker (validated, light mode)
+    # validated ordinal ramp; the blue ramp only fits 5 distinguishable steps
     ramp = ['#0f4a96', '#1b64be', '#257de0', '#519ced', '#84b9f3']
+    dropped = []
+    if len(summary) > len(ramp):
+        dropped = [k for k in ('20 dB',) if k in summary][:len(summary) - len(ramp)]
+        summary = {k: v for k, v in summary.items() if k not in dropped}
     ink, ink_muted, grid = '#1f1f1f', '#6b6b6b', '#e7e7e7'
 
     fig, ax = plt.subplots(figsize=(8, 4.8), dpi=150)
@@ -174,8 +190,10 @@ def plot(summary, path, protocol, k_max):
             color=ink_muted)
     ax.set_xlabel('number of articulations to tell apart (k)', color=ink)
     ax.set_ylabel('accuracy on fresh renders', color=ink)
+    note = f' ({", ".join(dropped)} omitted; see results.json)' if dropped else ''
     ax.set_title(f'E0 (protocol {protocol}): how many held articulations can a '
-                 f'fixed ear tell apart?\nmean ± 1 sd over seeds, by channel SNR',
+                 f'fixed ear tell apart?\nmean ± 1 sd over seeds, by channel SNR'
+                 + note,
                  fontsize=10, color=ink, loc='left')
     ax.set_ylim(0, 1.02)
     ax.set_xlim(2, k_max)
@@ -213,6 +231,13 @@ def main():
                     help='v3: internal noise per excitation channel (dB)')
     ap.add_argument('--ear-noise-st', type=float,
                     help='v3: internal pitch noise (semitones)')
+    ap.add_argument('--noise', choices=['white', 'ssn'], default='white',
+                    help='environmental noise: white, or speech-shaped (A3)')
+    ap.add_argument('--snrs', type=str, default=None,
+                    help="comma-separated SNRs in dB, 'clean' for none "
+                         "(default: clean,20,10,5,0)")
+    ap.add_argument('--confirm-snr', type=float, default=CONFIRMATORY_SNR,
+                    help='SNR at which the verdict line is evaluated')
     args = ap.parse_args()
     proto = dict(PROTOCOLS[args.protocol], jitter=0.02, fix_voice=False)
     if args.protocol == 'v3':
@@ -230,6 +255,13 @@ def main():
     if args.fix_voice:
         proto.update(fix_voice=True, pitch=False)
         tag += '-fixvoice'
+    snrs = SNRS if args.snrs is None else [
+        None if v.strip() == 'clean' else float(v) for v in args.snrs.split(',')]
+    proto.update(snrs=snrs, noise=args.noise, ssn_psd=None)
+    if args.noise == 'ssn':
+        print('computing speech-shaped noise spectrum (LTAS of agent speech)...')
+        proto['ssn_psd'] = speech_ltas()
+        tag += '-ssn'
     exploratory = tag != args.protocol
     k_max = proto['k_max']
 
@@ -256,7 +288,7 @@ def main():
                 audio[key] = keep
     feats = {}
     for s in range(args.seeds):
-        for snr in SNRS:
+        for snr in snrs:
             for phase, reps in ((CAL, args.cal_reps), (TEST, args.test_reps)):
                 feats[(s, snr, phase)] = np.array(
                     [[raw[(s, a, r, phase)][snr] for r in range(reps)]
@@ -266,15 +298,15 @@ def main():
     per_seed = {}
     for s in range(args.seeds):
         per_seed[s] = {}
-        for snr in SNRS:
-            rng = np.random.default_rng([s, 11, 100 if snr is None else snr])
+        for snr in snrs:
+            rng = np.random.default_rng([s, 11, _snr_key(snr)])
             per_seed[s][str(snr)] = evaluate(
                 feats[(s, snr, CAL)], feats[(s, snr, TEST)], k_max,
                 proto['metric'], rng)
 
     summary = {}
-    for snr in SNRS:
-        label = 'clean' if snr is None else f'{snr} dB'
+    for snr in snrs:
+        label = 'clean' if snr is None else f'{snr:g} dB'
         runs = [per_seed[s][str(snr)] for s in range(args.seeds)]
         ks = sorted(runs[0]['accuracy'])
         stars = [r['k_star'] for r in runs]
@@ -288,11 +320,13 @@ def main():
             'control_mean': {str(k): float(np.mean([r['control'][k] for r in runs])) for k in ks},
         }
 
-    conf = summary[f'{CONFIRMATORY_SNR} dB']
+    conf = summary[f'{args.confirm_snr:g} dB']
     verdict = 'SUPPORTED' if conf['k_star_mean'] >= H0_MIN_K else 'FALSIFIED'
 
     # Listening sample: seed 0's selected set at the confirmatory SNR, clean audio
-    r0 = per_seed[0][str(CONFIRMATORY_SNR)]
+    conf_snr = next((x for x in snrs if x is not None
+                     and float(x) == args.confirm_snr), snrs[-1])
+    r0 = per_seed[0][str(conf_snr)]
     chosen = r0['order'][:max(r0['k_star'], 2)]
     gap = np.zeros(int(0.25 * proto['ear_sr']))
     clips = []
@@ -305,14 +339,15 @@ def main():
     out = {
         'protocol': args.protocol, 'exploratory': exploratory,
         'synth_losses': LOSSES,
-        'protocol_config': proto,
+        'protocol_config': {k: (v.tolist() if isinstance(v, np.ndarray) else v)
+                            for k, v in proto.items()},
         'args': vars(args), 'verdict_H0': verdict, 'summary': summary,
         'seed0_selected_articulations': [pools[0][a].__dict__ for a in chosen],
     }
     (run_dir / 'results.json').write_text(json.dumps(out, indent=2))
     plot(summary, run_dir / 'accuracy_vs_k.png', tag, k_max)
 
-    print(f'\nH0 (mean K* >= {H0_MIN_K} at {CONFIRMATORY_SNR} dB), '
+    print(f'\nH0 (mean K* >= {H0_MIN_K} at {args.confirm_snr:g} dB), '
           f'{tag}: {verdict}' + ('  [EXPLORATORY]' if exploratory else ''))
     for label, s in summary.items():
         ge = '>=' if s['k_star_capped'] else ''

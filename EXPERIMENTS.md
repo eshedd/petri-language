@@ -643,6 +643,35 @@ H0c′.**
   *expected* to fall below 11.
 - The original H0c (10 dB white noise) stays falsified, as recorded.
 
+**H0c′ results (A3, 2026-12-10).** Speech-shaped noise from the agents'
+LTAS, tract jitter 3.9%, A2 synth, 10 seeds. Mean K\*:
+
+| ear | clean | 20 dB | 10 dB | **+5 dB** | 0 dB | −5 dB |
+|---|---|---|---|---|---|---|
+| ordinary (confirmatory) | 9.1 | 5.9 | 3.2 | **1.8** | 1.3 | 1.0 |
+| trained (reference) | 28.6 | 17.9 | 9.2 | 6.3 | 3.1 | 2.0 |
+
+- **H0c′ (K\* ≥ 6 at +5 dB SSN): FALSIFIED** (K\* = 1.8). The
+  shuffled control stayed at chance.
+- Speech-shaped noise is only slightly kinder than white noise
+  (ordinary ear at 10 dB: 3.2 vs 2.4). **The noise type was not the
+  main cause.**
+- Against the human benchmark (11 natural vowels at ≈ 90% at 0 to
+  +5 dB; Parikh & Loizou 2005), the ordinary-ear model is about 5× too
+  pessimistic in noise. Missing dynamic and duration cues can't
+  plausibly explain all of that.
+- **Where the problem could be:** (a) the ear's behaviour *in noise*
+  (it was calibrated only in quiet); (b) the speaker side (Pink
+  Trombone vowels plus jitter); (c) the task (a greedy set of static
+  articulations drawn from a random pool vs a language's dispersed
+  vowel system).
+- **Next diagnostic (proposed):** run the ear alone on human-like
+  stimuli, i.e. Klatt vowels with Peterson & Barney formants, in the
+  same speech-shaped noise. Measure identification accuracy and compare
+  directly with Parikh & Loizou. If the ear reaches about 90% at +5 dB,
+  the ear is fine and the problem is on the speaker/task side. If not,
+  the ear's noise model is wrong.
+
 **Provenance of H0c's pass/fail bar (recorded 2026-12-10).** The parts
 of the test that failed are mostly not from data:
 - **"≥ 6"** is the mean *vowel inventory size* (WALS ch. 2). That's a
