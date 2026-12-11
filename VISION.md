@@ -81,6 +81,46 @@ Each rung should be a satisfying demo on its own.
    (messages for absent or future readers).
    *Success:* stable marks mapped to the spoken language.
 
+## Compute roadmap
+*Written 2026-12-11; numbers are order-of-magnitude guesses.*
+
+**Today.** Nearly every game renders one 0.4 s held vowel (about 60% of
+the cost) and passes it through the ear (about 15%). A full E1 run
+takes 25–45 min on an M1 (4 performance + 4 efficiency cores).
+
+**Ahead, the work grows:**
+
+| step | what changes | rough cost vs E1 |
+|---|---|---|
+| pitch calibration, E0-style checks | small sweeps | lighter |
+| E2 (noise pushes words apart) | same kind of game | about the same |
+| moving sounds (words as sequences) | longer audio; an ear for sounds that change over time | 2–5× per game |
+| imitating whole words (E3) | searching a space of movements, not 200 held sounds | 10–100× per imitation |
+| generations and etymology (E4+) | full populations learning anew, many times | × tens–hundreds of generations |
+| tribes and contact | several populations, then merged | × number of tribes |
+| live conversation (microphone) | one render at a time | fine (faster than real time) |
+
+Stacked together, the etymology goal is roughly 100–10,000× today's
+compute.
+
+**Levers, in order:**
+1. **Batch rendering** (exact): many independent utterances side by
+   side using vector instructions or a GPU. Expected 5–20×. Do this
+   before moving sounds.
+2. **A validated stand-in for synth + ear:** a fast model of what the
+   ear perceives (with jitter and noise) for an articulation or
+   movement. Expected 100–1,000×.
+   - This is the biggest lever and the biggest risk. A simple
+     token-reuse shortcut already shifted E1 results by several points
+     (methods check M1).
+   - It needs a registered check against the real pipeline, held to a
+     stricter standard than M1. Real renders stay for spot checks,
+     listening and validation.
+3. **More hardware:** cloud machines with many fast cores, about 10×.
+
+**Not a priority:** further speeding up E1-style runs, which are
+usable as they are.
+
 ## Open questions
 - **Agent mind:** keep the psychology-inspired model, use a learned model,
   or a hybrid? Not decided. Start with whatever is simplest that can learn.
