@@ -1081,6 +1081,33 @@ interpreting.)
   about 1.0 with 2,000, after subtracting the noise floor (2.6
   uncorrected).
 
+**Why do words crowd together? Three exploratory checks (2026-12-11).**
+1. *Pull toward the centre of the sound space?* **Mostly no.** Final
+   words lie only slightly closer to the centre of random sounds than
+   random sounds do (median cross-validated d′ 2.4 vs 2.7, H1b), yet
+   much closer to each other (2.0 vs 4.1). They clump somewhere, not
+   at the middle. (`e1_diagnose.py`)
+2. *Does imitation itself pull words together?* **No.** 24 independent
+   chains of pure imitation (no population, averaging or reinvention)
+   stay spread out over 30 imitations: median d′ between chains 4.5 →
+   4.3; pairs < 2: 12% → 17%. (`e1_imitation_chain.py`)
+3. *Are memories blurred mixtures of different words?* **No, not at
+   the end.** Replaying all 10 seeds (replays verified identical):
+   - Each memory's spread is 1.05× (H1) / 1.07× (H1b) that of repeated
+     tokens of one word.
+   - But an agent's memories for different objects are close: median
+     d′ 2.9 (H1) and **0.9 (H1b)**; 38% and **66%** of pairs < 2.
+   (`e1_memory_blur.py`)
+- **Conclusion so far:** groups settle on near-identical words for
+  most objects, and memories faithfully hold that shared vocabulary.
+  The crowding is in the agreed words themselves, not in imitation
+  error or listener blur.
+- When and how the shared words merge is not established. The leading
+  remaining idea: during early agreement, each object's word forms
+  from a mix of many speakers' random first words. Those mixes resemble
+  each other, and once agreed, memory inertia locks them in (a
+  reinvented word is outvoted by 40 remembered tokens of the old one).
+
 **Methods check M1: faster rendering (registered 2026-12-11, before
 the outcome comparison).** Both changes are opt-in (`--fast`). They
 become the default only if both checks pass.

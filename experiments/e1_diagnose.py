@@ -28,6 +28,7 @@ import experiments.e1_naming_game as E
 from experiments.lib.noise import speech_ltas
 from experiments.lib.synth import Articulation
 
+N_RANDOM = 40   # random reference sounds (also define the centre)
 TOKENS = 20     # split into two independent halves (cross-validated d')
 PRIOR = 32
 
@@ -68,7 +69,7 @@ def main():
         words = {(a, o): Articulation(**w) for a, ws in enumerate(r['words'])
                  for o, w in enumerate(ws) if w is not None}
         rng = np.random.default_rng([r['seed'], 6])
-        for i in range(10):          # random reference articulations
+        for i in range(N_RANDOM):    # random reference articulations
             words[('rand', i)] = E.voiced(Articulation.random(rng))
         jobs.append((words, psd, r['seed']))
         meta.append(r)
@@ -77,6 +78,7 @@ def main():
 
     for cond in conds:
         dis, crowd, rand, succ_obj, min_other, dis_obj = [], [], [], [], [], []
+        cen_word, cen_rand = [], []
         for r, P in zip(meta, percepts):
             if r['cond'] != cond:
                 continue
@@ -107,6 +109,16 @@ def main():
             for a in agents:
                 ks = [(a, o) for o in objs if (a, o) in mu]
                 crowd += [d(x, y) for i, x in enumerate(ks) for y in ks[i + 1:]]
+            # centrality: cross-validated distance to the centre of random sounds,
+            # centre estimated from the OTHER random sounds (leave-one-out for refs)
+            c1 = {k: np.mean([m1[r] for r in R if r != k], 0) for k in R + [None]}
+            c2 = {k: np.mean([m2[r] for r in R if r != k], 0) for k in R + [None]}
+
+            def dc(k, ref=None):
+                x = float((m1[k] - c1[ref]) @ (m2[k] - c2[ref]))
+                return float(np.sign(x) * np.sqrt(abs(x)))
+            cen_word += [dc(k) for k in mu if k[0] != 'rand']
+            cen_rand += [dc(k, k) for k in R]
         q = lambda v: f'median {np.median(v):4.1f}  (25–75%: {np.percentile(v, 25):.1f}–{np.percentile(v, 75):.1f})'
         print(f'\n{cond}: d\' between words under the reference listener')
         print(f'  disagreement (same object, different agents): {q(dis)}')
@@ -114,6 +126,8 @@ def main():
         print(f'  random articulations (reference):             {q(rand)}')
         print(f'  same-object pairs with d\' < 2 (agents agree; good):      {np.mean(np.array(dis) < 2):.0%}')
         print(f'  different-object pairs with d\' < 2 (confusable; bad):    {np.mean(np.array(crowd) < 2):.0%}')
+        print(f'  distance to centre of sound space: words {q(cen_word)}')
+        print(f'                                     random {q(cen_rand)}')
         s = np.array(succ_obj)
         r1 = spearmanr(min_other, s, nan_policy='omit').correlation
         r2 = spearmanr(dis_obj, s).correlation
