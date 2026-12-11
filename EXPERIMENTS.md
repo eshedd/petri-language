@@ -1465,8 +1465,9 @@ start was not compared; reopen only if a later experiment needs it.
   own words.
 
 ## E4: Do words drift without communication breaking?
-**Status:** DRAFT for review (2026-12-11). Not registered. Nothing has
-been implemented or run.
+**Status:** pre-registered 2026-12-11, after review by the user and a
+timing smoke test (1 seed, 1 generation, 1,000-game gen 0; not a
+result). Code: `experiments/e4_drift.py`.
 
 **Question:** when agents are replaced by newborns who learn from a
 limited sample of adult speech, do words change across generations
@@ -1537,9 +1538,19 @@ while communication keeps working?
 **Falsified if** H4a, H4b or H4c fails. H4d is secondary: reported, but
 it doesn't falsify E4.
 
-**Cost:** the estimate is to be measured in a smoke test before
-registration. The target is ≤ 1 h (18 jobs). If it is over, the number
-of generations is cut before registering, not after.
+**Cost:** the smoke test gave about 2 min per generation per turnover
+job, and about 4 min to build each generation 0. The full run is
+estimated at ~45 min on the M1, so 6 generations stay.
+
+**Implementation details fixed at registration:**
+- The next newborn is created R games after the previous one was
+  created, or when it joins, if later.
+- A newborn overhears through its own ear (an independent noise draw).
+- 'none' plays 6 × 3,000 games.
+- Test success is measured at the end of every generation, with
+  learning frozen (E1 `test`).
+- Generation 0 is built once per seed and shared exactly by all three
+  conditions.
 
 ## E5: Does the task make talking pay off? (text track)
 **Status:** drafted.
