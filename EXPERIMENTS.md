@@ -1045,10 +1045,17 @@ become the default only if both checks pass.
   percepts differ by a mean d′ of 0.17 (max excess 0.5), below the
   0.29 between two normal renders and far below the JND (0.95). Caveat:
   the fast and normal renders shared an aspiration seed. *Passed.*
-- **Check 2, outcome level:** E1 H1 and H1b at p = 0.2, seeds 10–19,
-  `--fast` vs the exact E1-A2 run.
-  - **Pass if,** for test success (real and control), |Δ mean| ≤
-    2·SE of the difference **and** ≤ 5 percentage points.
+- **Check 2, outcome level:** E1 **H1, H1b and H1c** at p = 0.2, seeds
+  10–19, `--fast` vs the exact E1-A2 run. H1c was added (2026-12-11,
+  before running) because it reuses cached tokens most.
+  - The comparison is between sets of runs, not seed by seed: token
+    reuse changes how random numbers are consumed, so trajectories
+    diverge. With 10 seeds, it detects differences of about 5 points or
+    more, not smaller biases.
+  - **Pass if,** for test success (real and control, each condition),
+    |Δ mean| ≤ 2·SE of the difference **and** ≤ 5 percentage points.
+    For H1c, the number of communicable objects must also agree within
+    2·SE.
   - Wall time is reported.
 
 ## E2: Does noise push words apart?
