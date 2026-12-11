@@ -1029,6 +1029,28 @@ the exploratory diagnosis above).**
 - Nothing yet pushes words apart directly: separation can only come
   from failures that trigger reinvention.
 
+**Methods check M1: faster rendering (registered 2026-12-11, before
+the outcome comparison).** Both changes are opt-in (`--fast`). They
+become the default only if both checks pass.
+- **Changes:**
+  - (a) *Fast start:* the tract starts at the target shape instead of
+    rest, so 0.03 s is discarded instead of 0.15 s.
+  - (b) *Token reuse:* up to 50 jittered renders are kept per
+    repertoire item and drawn at random afterwards. Channel and internal
+    noise stay fresh for every hearing.
+- **Exact changes, no check needed:** incremental per-object memory
+  statistics (game outcomes verified identical on two runs), and a
+  single job queue.
+- **Check 1, ear level (done, 200 articulations):** normal vs fast-start
+  percepts differ by a mean d′ of 0.17 (max excess 0.5), below the
+  0.29 between two normal renders and far below the JND (0.95). Caveat:
+  the fast and normal renders shared an aspiration seed. *Passed.*
+- **Check 2, outcome level:** E1 H1 and H1b at p = 0.2, seeds 10–19,
+  `--fast` vs the exact E1-A2 run.
+  - **Pass if,** for test success (real and control), |Δ mean| ≤
+    2·SE of the difference **and** ≤ 5 percentage points.
+  - Wall time is reported.
+
 ## E2: Does noise push words apart?
 **Status:** drafted.
 
