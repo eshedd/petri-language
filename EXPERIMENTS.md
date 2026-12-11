@@ -867,6 +867,9 @@ noise (0 dB: 71% vs ≈ 90%).
 
 ## E1: Do shared words form?
 **Status:** pre-registered 2026-12-10, before any code was written.
+**Concluded 2026-12-11: supported under E1-A4** (H1 82%, H1b 91%; H1c
+falsified, secondary). See the E1-A4 results and the summary at the end
+of this section.
 
 **Question.** Can agents with the calibrated mouth, ear, noise and memory
 (E0b, A2–A4) agree on names for things, with nothing but a shared
@@ -1438,7 +1441,10 @@ including 6% of random sounds).
   realism. It just isn't producing extreme vocabularies at 5 words.
 
 ## E2: Does noise push words apart?
-**Status:** drafted.
+**Status:** absorbed into E1 (2026-12-11), not to be run separately.
+In E1, noise alone did *not* push words apart (E1-A2, E1-A3; the
+imitation-chain and continuous-imitation checks). A shift away from
+confused words after misunderstandings did (E1-A4).
 
 - **H2:** With channel noise, and with failing words being replaced, the
   acoustic separation between words for *different* objects grows over
@@ -1447,7 +1453,10 @@ including 6% of random sounds).
   level of the random initial words.
 
 ## E3: Can agents imitate, and does imitation spread words?
-**Status:** drafted.
+**Status:** largely absorbed into E1 (2026-12-11). Babble-based
+imitation is part of every E1 design, and its accuracy was measured
+(about 1 d′ error with 200 items; chains stable over 30 steps). A warm
+start was not compared; reopen only if a later experiment needs it.
 
 - **H3a:** Imitation accuracy rises with the amount of babbling. Compare
   self-babbling against a Samuel warm start.

@@ -25,14 +25,14 @@ constraints. If it's not on the list below, the agents have to invent it.
 | Constraint | Status | Notes |
 |---|---|---|
 | A vocal tract (Pink Trombone) | built | Sounds limited to what the tract can make |
-| An ear: hearing **audio only**, never the speaker's parameters | todo | Similar sounds are hard to tell apart for real acoustic reasons |
+| An ear: hearing **audio only**, never the speaker's parameters | built | Listeners get only audio through the auditory model (E0d, A4), so similar sounds are hard to tell apart for real acoustic reasons |
 | Imprecise motor control and perception | built | Motor jitter sets channel capacity (E0). Tract jitter calibrated to human formant variability: σ* = 3.9% with human-like tract losses (E0b, A2). Voice precision (AS2) and ear precision (AS3) are still open |
 | Pitch and voice quality carry meaning | built | Tone and phonation contrasts are allowed; loudness is normalized away |
 | Human-like hearing (auditory filters + internal noise) | partial | Partly. For held vowels, the ear matches human identification in quiet and at +5 dB (the fit point), but is pessimistic at 0 dB (71% vs ~90%). It learns each sound from 40 examples (a design choice). With it, the agents' tract supports ~9.5 vowels at ≥ 90% in everyday noise (H0c″). Not yet checked: pitch production (AS2), moving sounds. |
 | Limited memory, with decay | partial | `Mind` in `scripts/anthrop.py` |
 | Limited attention | partial | `Mind.set_focus` |
-| Noise in the channel | todo | Distance, overlapping speakers |
-| A learning rule | todo | Pick something generic, and write down what it is |
+| Noise in the channel | built | Speech-shaped noise at +5 dB SNR, everyday listening (A3; Smeds 2015, Wu 2018). Distance and overlapping speakers not modelled |
+| A learning rule | built | E1-A4: memory of heard tokens (40 per object), learned listening metric, babble-based imitation, screening of confusable tokens (Buz et al. 2016), and a shift away from a just-confused word (less grounded: Blevins & Wedel 2009) |
 | Generational turnover (birth, learn from elders, death) | later | Drives change and structure, not needed for a first lexicon |
 | Shared incentives (cooperation pays) | todo | Must exist, or there's no reason to talk |
 
@@ -60,7 +60,7 @@ The concrete, falsifiable experiments for these milestones are in
 
 Each rung should be a satisfying demo on its own.
 
-1. **First words.** Two agents and a few objects. The speaker names an
+1. **First words.** *Reached 2026-12-11 (E1-A4).* Two agents and a few objects. The speaker names an
    object and the listener picks it, through real audio.
    *Success:* reliably above chance, with distinct, stable sound-object
    pairings.
