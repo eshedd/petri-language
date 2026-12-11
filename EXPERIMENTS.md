@@ -1191,6 +1191,51 @@ become the default only if both checks pass.
   (fast start or token reuse) causes the difference is unknown.
 - Wall time: 25 min fast vs 43 min exact for the same work.
 
+**Amendment E1-A3 (2026-12-11, registered before running): "avoid
+confusable productions" (B′).**
+- **Evidence** (literature check, 2026-12-11):
+  - Buz, Tanenhaus & Jaeger 2016, *J Mem Lang* 89:68,
+    doi:10.1016/j.jml.2015.12.009. Speakers hyperarticulate when a
+    competitor is present, and "the size of the hyper-articulation
+    effect was nearly doubled when partners occasionally misunderstood"
+    (VOT +4.9 ms → +12.8 ms, about 5–14%). This "did not change the
+    target of production, but rather reduced the probability of …
+    confusable productions". It is specific to the competitor that
+    caused trouble and persists across trials.
+  - Schertz 2013 (via Buz et al.): the effect is targeted at the
+    contrast; amplitude and duration are not raised overall.
+  - Seyfarth, Buz & Jaeger 2016, *JASA* 139:EL31: the direction is
+    whichever increases distance from the competitor.
+  - *Counter-evidence:* Ohala 1995: no contrastive exaggeration after
+    feedback in a repetition task.
+  - *Population level:* Wedel, Kaplan & Jackson 2013 (*Cognition*
+    128:179) and Blevins & Wedel 2009 (*Diachronica* 26:2):
+    correlational and model-based.
+  - Vowel evidence is thin: one F1-only effect (LabPhon19 abstract).
+- **Mechanism:**
+  - Speakers do not move their word. Instead they **self-monitor**:
+    each token is heard by its speaker through the same channel (+5 dB
+    SSN, internal noise) and recognized with the speaker's own memory
+    and metric. The check is skipped if the speaker has no memory of
+    the object.
+  - *Competitor present (always on):* if the speaker would itself
+    recognize its token as another object, it re-produces once.
+  - *After a misunderstanding:* when a hearer guesses o′ for o, the
+    speaker marks (o, o′) as trouble. It then re-produces up to **3**
+    times when a token of o is self-recognized as o′. This is
+    persistent: no decay data exist, which is recorded as an assumption.
+  - After the allowed re-productions, the last token is said. The same
+    rule applies in test games.
+  - Separation, if any, must **emerge**: hearers store the trimmed
+    tokens, their memory centroids shift, and imitation follows
+    (Blevins & Wedel's mechanism).
+- **"Try another word" off** (p = 0; it hurt populations). Imitation
+  and self-model as in E1-A2.
+- **Fresh seeds 20–29.** Hypotheses, thresholds and control unchanged.
+  The re-production rate is reported.
+- **Expected cost:** about 1.7–2.2 renders per game (estimate 75–95
+  min); `caffeinate`; progress via `experiments.progress`.
+
 ## E2: Does noise push words apart?
 **Status:** drafted.
 
