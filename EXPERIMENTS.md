@@ -702,6 +702,50 @@ direct human comparison.
   - *Falsified* → the ear's noise handling is too pessimistic.
 - Chance is 10%. Shuffled-label control as before.
 
+**E0d results (2026-12-10).** Identification accuracy over 10 vowels
+(chance 10%), 10 seeds × 60 test trials. The shuffled control was at
+chance throughout.
+
+| ear | clean | +10 | **+5 dB** | 0 | −5 |
+|---|---|---|---|---|---|
+| ordinary (confirmatory) | 66.2% | 47.2% | **34.7%** | 20.7% | 14.7% |
+| trained (reference) | 91.7% | 86.5% | 71.0% | 46.8% | 22.8% |
+| human (Parikh & Loizou 2005) | 98.5% | – | ≈ 90% | ≈ 90% | 60–74% |
+
+- **H-ear: FALSIFIED** (34.7% < 75%). The listener pipeline is far too
+  pessimistic, **even in quiet**. So H0c′'s shortfall is at least
+  partly in the listener, not only the speaker or task.
+- Top confusions at +5 dB: ɛ→æ, ɑ→ʌ, ʊ→u, æ→ɛ, u→ʊ, ɪ→ɛ. These are
+  neighbouring vowels, as in human confusion data.
+
+*Exploratory follow-ups (not registered).* Accuracy at clean / +5 dB:
+
+| condition | ordinary ear | trained ear |
+|---|---|---|
+| as registered (4 learning examples per vowel, human jitter) | 66 / 35% | 92 / 71% |
+| 40 learning examples per vowel | 88 / 61% | 96.5 / **91%** |
+| no production jitter | 74 / 37% | 98.5 / 81% |
+| 40 examples, no jitter | 95 / 66% | 100 / 98% |
+
+- **The amount of learning matters a lot.** Learning each category from
+  4 examples is a severe handicap: ordinary ear in quiet goes 66% →
+  88% with 40 examples. Humans have heard their vowels thousands of
+  times. **This affects E0 too**: E0 learns each sound from 4 examples
+  (`--cal-reps 4`), so every K\* so far is likely an underestimate for
+  a well-practised listener. How much learning the listener gets is an
+  unregistered design parameter, and it belongs with the memory
+  constraint, not the ear.
+- **The "ordinary" internal noise is too large for identification in
+  noise,** even with ample learning (61% vs human ≈ 90% at +5 dB). The
+  **trained-ear noise with ample learning matches the human benchmark**
+  (96.5% vs 98.5% clean; 91% vs 90% at +5 dB).
+- *Interpretation:* Kewley-Port & Zheng's "ordinary" threshold reflects
+  higher task uncertainty and context load (memory, attention). That
+  raises a discrimination threshold without being per-presentation
+  sensory noise. Modelling it as Gaussian noise added to every percept
+  probably double-counts difficulty in identification. This is a
+  hypothesis, not yet tested.
+
 **Provenance of H0c's pass/fail bar (recorded 2026-12-10).** The parts
 of the test that failed are mostly not from data:
 - **"≥ 6"** is the mean *vowel inventory size* (WALS ch. 2). That's a
@@ -721,10 +765,10 @@ of the test that failed are mostly not from data:
   human-calibrated ear supports K\* = 9.1. A grounded replacement for
   H0c's bar should come from vowel-identification-in-noise data.
 
-**AS3 status:** the ear is calibrated to human JNDs on synthetic vowels
-and supports a typical inventory in quiet. In white noise it gives
-implausibly low capacity, now suspected to come from the channel noise
-model rather than the ear. Status: under investigation.
+**AS3 status:** the ear reproduces human JNDs, but with the ordinary-
+listening noise it is far below human vowel *identification*, in quiet
+and in noise (E0d). The trained-ear noise plus ample category learning
+matches the human benchmark. Status: under investigation; see E0d.
 
 **Instrument notes added during the run.**
 - *Thread oversubscription:* each worker process started its own BLAS
