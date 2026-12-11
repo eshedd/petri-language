@@ -1355,6 +1355,31 @@ away from the confused word (option B).**
 - **Reported:** results, plus crowding and confusable-pair share
   (`e1_diagnose`) and mean offset size.
 
+**E1-A4 results (2026-12-11).** Seeds 30–39 (controls 30–32). About
+11 min.
+
+| | H1 (2 agents) | H1b (10 agents) |
+|---|---|---|
+| test success | **82.2 ± 9.3%** | **91.1 ± 4.7%** |
+| seeds ≥ 80% | 6/10 | 10/10 |
+| control | 16.8% | 20.3% |
+| confusable different-object pairs (d′ < 2) | 2% (A3: 20%) | **0%** (A3: 44%) |
+| crowding, median d′ (random ≈ 4.0) | 5.1 | 6.2 |
+| disagreement, median d′ | 1.5 | 1.4 |
+| mean accumulated offset (whitened units) | 4.6 | 13.1 |
+
+- **H1: SUPPORTED. H1b: SUPPORTED.** Controls at chance. H1c now runs,
+  per E1-A3b.
+- The words now spread apart: an agent's words are *further apart than
+  random sounds* (6.2 vs 4.0 d′). Agreement between agents is about the
+  same as before (~1.4).
+- H1 passes with a thin margin (mean 82%, 6/10 seeds ≥ 80%; pairs get
+  only 500 games).
+- **Note:** offsets in populations grow large (~26 steps on average).
+  Words are likely pushed toward the edges of the reachable sound space
+  (adaptive dispersion), which is not yet inspected. Possible
+  follow-ups: listening to them, and checking a step-size sensitivity.
+
 ## E2: Does noise push words apart?
 **Status:** drafted.
 
