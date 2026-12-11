@@ -440,6 +440,72 @@ listener couldn't support a typical vowel system.
 **AS2 link.** Voice jitter is still uncalibrated, so H0c is tract-only
 and the F0 calibration is provisional.
 
+**Status:** run 2026-12-10 (`python -m experiments.e0c_ear`).
+
+**Results.**
+
+*Calibration.* One σ_dB can't match F1 and F2 exactly. The ear is
+relatively better at F1 and worse at F2 than humans.
+
+| ear | σ_dB | σ_st | F1 JND (ear / human) | F2 JND (ear / human) | F0 JND (ear / human) |
+|---|---|---|---|---|---|
+| ordinary (confirmatory) | 8.17 dB | 0.034 st | 0.24 / 0.28 Bark | 0.31 / 0.28 Bark | 0.25% / 0.25% |
+| trained (reference) | 3.60 dB | 0.034 st | 10.0 / 14 Hz | 2.05% / 1.5% | 0.24% / 0.25% |
+
+The spectral channel alone gives an F0 JND of 5.2% (ordinary) and 2.1%
+(trained), so pitch discrimination comes almost entirely from the pitch
+channel, as intended.
+
+*Capacity* (tract only, jitter 4.2%, 10 seeds), mean K\*:
+
+| ear | clean | 20 dB | **10 dB** | 5 dB | 0 dB |
+|---|---|---|---|---|---|
+| ordinary | 7.8 | 2.6 | **2.1** | 1.3 | 1.4 |
+| trained | 21.6 | 5.6 | 3.8 | 3.4 | 2.6 |
+| *(E0b engineering ear, for comparison)* | 57.3 | 31.2 | 11.2 | 7.6 | 6.5 |
+
+- **H0c (K\* ≥ 6 at 10 dB): FALSIFIED** (K\* = 2.1). The shuffled
+  control stayed at chance.
+
+**Interpretation: the combined model is implausibly pessimistic.** Taken
+at face value, a human-precision speaker and listener couldn't keep
+more than about 2 held vowels apart at 10 dB SNR. That conflicts with
+ordinary experience of understanding vowels in moderate noise, so at
+least one component is probably mis-modelled. Candidates, roughly in
+order of evidence:
+1. **Synth realism: Pink Trombone's resonances are broad.** LPC-measured
+   bandwidths are 138 Hz (lowest resonance) and 174 Hz (second) for
+   Pink Trombone, against 74 / 102 Hz for the Klatt calibration vowels
+   (synthesized at 60 / 90 Hz). Flatter spectra mean less contrast per
+   formant shift than in the stimuli the ear was calibrated on. *To do:*
+   compare against published human formant bandwidths (not yet
+   verified), and check whether the Pink Trombone's loss parameters
+   (wall/lip reflection) are physically reasonable.
+2. **Double-counted uncertainty.** "Ordinary listening" thresholds
+   already include costs from stimulus uncertainty and context. E0 adds
+   its own uncertainty on top (many candidate categories, channel
+   noise). The trained-ear numbers bound this effect: even that ear only
+   reaches 3.8.
+3. **Channel noise type.** White noise at 10 dB SNR puts a lot of noise
+   power in the high-frequency channels, where vowels have little
+   energy. Speech-shaped or babble noise would be more realistic.
+4. **Frequency weighting of the ear.** The ear is relatively too good at
+   F1 and too poor at F2 compared with humans (see calibration table).
+   That's a sign its spectral weighting differs from human hearing.
+
+**AS3 status:** the ear is now calibrated to human JNDs on synthetic
+vowels. But combined with the Pink Trombone it gives implausibly low
+capacity, so it is **not yet a validated stand-in for human hearing**.
+Status: under investigation.
+
+**Instrument notes added during the run.**
+- *Thread oversubscription:* each worker process started its own BLAS
+  thread pool, which made the ear ~100× slower. `experiments/__init__.py`
+  now pins numerical libraries to one thread. Speed only; no change to
+  results.
+- *Denormals:* far-tail roex weights were zeroed below 1e-10 (−100 dB).
+  Inaudible, and avoids slow float handling.
+
 ---
 
 ## E1: Do shared words form?

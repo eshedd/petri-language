@@ -251,6 +251,9 @@ def roex_filterbank(n_fft: int, sr: int, spacing: float = 1.0) -> tuple:
         p = 4 * fc / erb_bandwidth(fc)
         g = np.abs(f[None, :] - fc[:, None]) / fc[:, None]
         W = (1 + p[:, None] * g) * np.exp(-p[:, None] * g)
+        # zero weights below -100 dB: inaudible, and the tiny tail values are
+        # denormal floats that make the matmul ~1000x slower
+        W[W < 1e-10] = 0.0
         _ROEX_CACHE[key] = (W, fc)
     return _ROEX_CACHE[key]
 
