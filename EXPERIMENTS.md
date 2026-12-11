@@ -47,7 +47,26 @@ evidence (or experiment) that would support or refute it. Statuses:
      and F0 (semitones).
   3. *Our ear isn't a human ear.* LPC + nearest-centroid is not human
      perception, so ear precision is a separate assumption from speaker
-     precision.
+     precision (AS3).
+
+### AS2: Voice (pitch / tenseness) motor precision
+- **Claim:** Pitch and tenseness jitter can use the same % as the tract.
+- **Status:** unsupported. **Data gap:** no published within-speaker F0
+  token-to-token variability was found for held vowels or lexical tones.
+  Candidate route: compute it from Xu 1997 (Mandarin tones, 8 speakers ×
+  6 tokens).
+- Until resolved, experiments that need human-calibrated precision use
+  tract-only capacity, or report results across a range of voice jitter.
+
+### AS3: The fixed ear is roughly as discriminating as humans
+- **Claim:** LPC envelope + pitch tracker + nearest centroid is not
+  much more precise than human perception.
+- **Status:** unsupported. Reference points: F1 discrimination ≈ 14 Hz
+  for trained listeners (Kewley-Port & Watson 1994); F0 differences
+  under ≈ 1.5–3 semitones matter little in speech ('t Hart 1981).
+- **Test:** not yet designed. One approach: add calibrated perceptual
+  noise to the ear's features so its discrimination thresholds match
+  these values.
 
 ## Roadmap
 ```
@@ -222,8 +241,8 @@ move to E1.
 ---
 
 ## E0b: Calibrate precision to humans (tests AS1)
-**Status:** drafted. Human reference values are being collected (see
-below), and they get fixed *before* any calibration run.
+**Status:** pre-registered 2026-12-10. Human reference values below were
+fixed before any calibration code was written.
 
 **Idea.** Calibrate in **acoustic space**, not control space. Pick the
 jitter that makes the synth's token-to-token *acoustic* variability
@@ -244,18 +263,53 @@ becomes a real prediction instead of a curve fit.
    humans may be more precise in one than the other.
 4. Run the E0 v2 protocol at σ\*.
 
+**Human reference values (fixed).** "Verified" means the number was
+checked against the primary source text.
+
+| quantity | value | source | status |
+|---|---|---|---|
+| Within-speaker F1 token-to-token variability | SD ÷ mean ≈ 4.6–5.8% (SD 11–21 Hz) | Whalen & Chen 2019, *Front. Commun.* 4:49, doi:10.3389/fcomm.2019.00049, Table 1 and text | verified |
+| Within-speaker F2 token-to-token variability | SD ÷ mean ≈ 2.3–3.8% (SD 27–62 Hz) | same | verified |
+| Vowel-quality inventory size | 564 languages: 2–4 in 93, 5–6 in 287, 7–14 in 184; mean "just below 6"; range 2–14 | Maddieson, WALS ch. 2, wals.info/chapter/2 | verified |
+| Tone | 527 languages: none 307, simple 132, complex 88 | Maddieson, WALS ch. 13 | verified (table; the prose says 526/306) |
+| Contrastive nasal vowels | 64 of 244 languages (26%) | Hajek, WALS ch. 10 | not verified against source |
+| F1 discrimination threshold (trained listeners) | ≈ 14 Hz | Kewley-Port & Watson 1994, *JASA* 95:485, via author's 1995 abstract | partly verified |
+| F0 discrimination in speech | ≈ 1.5–3 semitones to matter communicatively | 't Hart 1981, *JASA* 69:811 | not verified against source |
+| **Within-speaker F0 production variability** | **no usable published value found** | candidate: Xu 1997, *J. Phonetics* 25:61 (would need computing) | **gap** |
+
+Caveats on the key source: Whalen & Chen is **one speaker**, with vowels
+inside words (not held vowels), 100 tokens per word per day over 3 days.
+Their percentages pool two words per vowel. It's the best direct
+measurement found, but it is thin. A second source would strengthen
+E0b.
+
+**Calibration targets (fixed).**
+- F1 variability (SD ÷ mean) = **5%**; F2 = **3%**. These are the
+  midpoints of the Whalen & Chen ranges. Using percentages makes the
+  targets independent of the synth's absolute formant scale.
+- Synth formants are measured the same way for every render: LPC
+  (order 18 at 16 kHz) root-finding on clean renders, F1 and F2 = the
+  lowest two resonances above 200 Hz with bandwidth < 400 Hz.
+  Variability is the median over 100 random articulations × 20 tokens
+  each.
+- σ\*_tract = the tract jitter minimizing the summed squared log-ratio
+  between synth and target variability over F1 and F2. The remaining
+  F1/F2 mismatch is reported.
+- **Voice jitter is not calibrated** because of the F0 data gap, which
+  is logged as AS2. E0b therefore uses **tract-only** K\* (voice fixed,
+  as in the exploratory `--fix-voice` runs).
+
 **Hypotheses.**
-- **H0b-1 (capacity bounds inventory):** at σ\*, tract-only K\* at
-  10 dB ≥ the typical human vowel-quality inventory (median to be fixed
-  from the literature in step 1). *Falsified* if K\* is below it, which
-  would mean human-precision agents couldn't even support a typical
-  vowel system.
-- **H0b-2 (not wildly over capacity):** at σ\*, tract-only K\* at 10 dB
-  ≤ 4× the largest commonly attested vowel-quality inventory. The 4×
-  margin allows for unused capacity (weakness 1). *Falsified* if
-  exceeded, which would suggest the synth or ear is far more precise
-  than humans and that precision must be limited elsewhere (for
-  example, the ear).
+- **H0b-1 (capacity covers a typical inventory):** at σ\*_tract,
+  tract-only mean K\* at 10 dB ≥ **6**, the mean vowel-quality
+  inventory (WALS ch. 2). *Falsified* if lower, which would mean
+  human-precision agents couldn't support a typical vowel system.
+- **H0b-2 (not wildly over capacity):** at σ\*_tract, tract-only mean
+  K\* at 10 dB ≤ **56** (4× the largest attested inventory, 14). The
+  4× margin allows for unused capacity (weakness 1). *Falsified* if
+  exceeded, which would suggest the synth/ear is far more precise than
+  humans and that precision must be limited elsewhere (e.g. the ear,
+  AS3).
 - AS1 counts as **supported** only if σ\* falls inside 5–10% *and* both
   H0b hypotheses hold. If σ\* lands outside that range, AS1 is
   **refuted** and σ\* replaces it as the default.
