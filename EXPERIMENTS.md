@@ -547,10 +547,43 @@ tract losses.**
 - Earlier results (original losses) stay in the record as they are.
 - Stated expectation: sharper resonances should raise K\*.
 
-**AS3 status:** the ear is now calibrated to human JNDs on synthetic
-vowels. But combined with the Pink Trombone it gives implausibly low
-capacity, so it is **not yet a validated stand-in for human hearing**.
-Status: under investigation.
+**Re-runs under A2 (2026-12-10).**
+
+*E0b:* σ\*_tract = **3.9%** (F1 5.04%, F2 2.98%). Tract-only K\* at
+10 dB = **9.2 ± 3.5**, so **H0b-1 and H0b-2 are still supported**, and
+AS1 stays refuted (3.9% is outside 5–10%). **New default tract jitter:
+3.9%.**
+- The robust diagnostic now diverges more: σ\* = 5.3%. With sharper
+  resonances, formant mislabelling between tokens seems more common,
+  which inflates SD/mean.
+- The pre-registered estimate stands. The gap means the calibrated
+  value is uncertain at about ±1.5 percentage points.
+
+*E0c* (ear calibration unchanged; tract jitter 3.9%). Mean K\*:
+
+| ear | clean | 20 dB | **10 dB** | 5 dB | 0 dB |
+|---|---|---|---|---|---|
+| ordinary | 9.1 | 3.8 | **2.4** | 1.6 | 1.8 |
+| trained | 28.6 | 7.4 | 4.8 | 4.9 | 4.3 |
+
+- **H0c: still FALSIFIED** (2.4 < 6). The shuffled control stayed at
+  chance.
+- Human-like bandwidths raised K\* only modestly (ordinary ear:
+  2.1 → 2.4 at 10 dB; 7.8 → 9.1 clean). **Over-damping was not the
+  main cause.**
+- New observation: **in quiet, the ordinary ear clears the bar**
+  (K\* = 9.1 ≥ 6). Capacity collapses as soon as white channel noise is
+  added (9.1 → 3.8 at 20 dB). So the leading suspect is now the
+  **channel noise model** (candidate 3). White noise has a flat
+  spectrum, while vowel energy falls with frequency, so it swamps the
+  F2–F3 region where many vowel contrasts live, even at 20 dB SNR.
+  Natural backgrounds (speech-shaped noise, babble) are tilted toward
+  low frequencies.
+
+**AS3 status:** the ear is calibrated to human JNDs on synthetic vowels
+and supports a typical inventory in quiet. In white noise it gives
+implausibly low capacity, now suspected to come from the channel noise
+model rather than the ear. Status: under investigation.
 
 **Instrument notes added during the run.**
 - *Thread oversubscription:* each worker process started its own BLAS
