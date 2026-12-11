@@ -26,7 +26,7 @@ constraints. If it's not on the list below, the agents have to invent it.
 |---|---|---|
 | A vocal tract (Pink Trombone) | built | Sounds limited to what the tract can make |
 | An ear: hearing **audio only**, never the speaker's parameters | todo | Similar sounds are hard to tell apart for real acoustic reasons |
-| Imprecise motor control and perception | built | Motor jitter sets channel capacity (E0): ~5–10% of range gives human-sized inventories. Set from human data, not tuned |
+| Imprecise motor control and perception | built | Motor jitter sets channel capacity (E0). The value is an open assumption (AS1 in EXPERIMENTS.md): calibrate it to human data in E0b, don't tune it |
 | Pitch and voice quality carry meaning | built | Tone and phonation contrasts are allowed; loudness is normalized away |
 | Limited memory, with decay | partial | `Mind` in `scripts/anthrop.py` |
 | Limited attention | partial | `Mind.set_focus` |
