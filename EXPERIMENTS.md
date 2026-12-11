@@ -88,9 +88,30 @@ evidence (or experiment) that would support or refute it. Statuses:
 - **Design note:** environmental noise is a property of the agents'
   world, not a human constraint. It is still likely needed as the
   pressure that pushes words apart (E2).
-- **Next:** literature check on the conditions behind the calibration
-  data, on vowel identification vs SNR and noise type, and on everyday
-  conversational SNRs (in progress).
+- **Evidence (literature check, 2026-12-10):**
+  - *Everyday SNRs.* Wu et al. 2018, *Ear Hear* 39:293,
+    doi:10.1097/AUD.0000000000000486: "Most SNRs (62.9%) … were
+    between 2 and 14 dB"; 7.5% were below 0 dB (20 older adults with
+    hearing loss). Smeds, Wolters & Rung 2015, *J Am Acad Audiol*
+    26:183, doi:10.3766/jaaa.26.2.7: speech-in-babble averaged about
+    5 dB, with very few situations near or below 0 dB. Pearsons,
+    Bennett & Fidell 1977 (EPA-600/1-77-025): about 100% sentence
+    intelligibility at ≥ 10 dB; 94% at 0 dB in a 70 dB ambient. *All
+    verified.*
+  - *Vowel identification in noise.* Parikh & Loizou 2005, *JASA*
+    118:3874, doi:10.1121/1.2118407 (full text): 11 /hVd/ vowels, 43
+    talkers, 9 listeners untrained in phonetics, headphones. 98.5% in
+    quiet; **about 90% at 0 and +5 dB** in speech-shaped noise or
+    4-talker babble; 74% / 60% at −5 dB. *Verified.*
+  - *White noise:* no verified human vowel-identification data found.
+  - *Calibration-data conditions:* Whalen & Chen 2019 was recorded in a
+    sound-attenuated booth (verified). In Kewley-Port & Zheng 1999,
+    "ordinary" meant more uncertainty and phonetic context, not masking
+    noise (verified from the abstract). Its noise/quiet details are
+    behind a paywall: unverified.
+- **Status: partly supported.** Natural noise is speech-shaped or babble,
+  typically +2 to +14 dB SNR (about +5 dB in babble). "10 dB white
+  noise" is replaced by amendment A3.
 
 ## Roadmap
 ```
@@ -597,6 +618,30 @@ AS1 stays refuted (3.9% is outside 5–10%). **New default tract jitter:
   F2–F3 region where many vowel contrasts live, even at 20 dB SNR.
   Natural backgrounds (speech-shaped noise, babble) are tilted toward
   low frequencies.
+
+**Amendment A3 (2026-12-10, registered before running): grounded test
+H0c′.**
+- **Noise:** speech-shaped noise (SSN) with the long-term average
+  spectrum of the agents' own speech. That's 500 random full
+  articulations (A2 synth, rendered at 48 kHz, heard at 16 kHz),
+  Welch-averaged. Noise is Gaussian, spectrally shaped, and drawn fresh
+  for every presentation. This mirrors how speech-shaped noise is built
+  from a talker's recordings in human studies (e.g. Parikh & Loizou
+  2005).
+- **Level:** **+5 dB SNR (confirmatory)**: the everyday babble average
+  (Smeds et al. 2015), inside the typical range (Wu et al. 2018), and in
+  the human benchmark's ≈ 90% zone. Sweep: clean, 20, 10, 5, 0, −5 dB
+  (exploratory apart from +5).
+- **Speaker / ear:** A2 synth, tract jitter 3.9% (E0b under A2), voice
+  fixed (tract-only). Ordinary-listening ear (σ_dB = 8.169,
+  σ_st = 0.0342) is confirmatory; the trained ear is a reference.
+- **H0c′:** mean K\* (≥ 90% correct) at +5 dB SSN ≥ **6** (WALS ch. 2
+  mean inventory, used as a floor; see provenance below).
+- **Reference, not a test:** humans identify 11 natural vowels at about
+  90% at 0 to +5 dB (Parikh & Loizou 2005). Our held, static sounds lack
+  natural vowels' formant movement and duration cues, so K\* is
+  *expected* to fall below 11.
+- The original H0c (10 dB white noise) stays falsified, as recorded.
 
 **Provenance of H0c's pass/fail bar (recorded 2026-12-10).** The parts
 of the test that failed are mostly not from data:
