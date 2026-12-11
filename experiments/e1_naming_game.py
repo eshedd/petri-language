@@ -253,8 +253,20 @@ def main():
     jobs = [(c, s, ctl, psd, args.quick, args.design, p, args.fast)
             for c, p in batches for s in seeds for ctl in (False, True)]
     jobs.sort(key=lambda j: -CONDITIONS[j[0]][2])     # longest first
+    # progress: work is weighted by games (+ test phase) per job
+    weight = lambda j: CONDITIONS[j[0]][2] + 300 * CONDITIONS[j[0]][0] * CONDITIONS[j[0]][1] / 10
+    total, done = sum(map(weight, jobs)), 0.0
+    t_run = time.time()
+    runs = []
     with Pool() as pool:                              # one queue for everything
-        runs = pool.map(run, jobs, chunksize=1)
+        for r in pool.imap_unordered(run, jobs, chunksize=1):
+            runs.append(r)
+            done += weight((r['cond'], 0, 0, 0, 0, 0, 0, 0))
+            el = time.time() - t_run
+            print(f'  [{len(runs)}/{len(jobs)}] {r["cond"]} seed {r["seed"]}'
+                  f'{" control" if r["control"] else ""} p={r["p_reinvent"]:g} '
+                  f'done; {el / 60:.0f} min elapsed, '
+                  f'~{el * (total - done) / done / 60:.0f} min left (rough)', flush=True)
     print(f'done in {time.time() - t0:.0f}s')
 
     base_exploratory = args.design != 'a2' or args.seed_offset != 10 or args.fast
