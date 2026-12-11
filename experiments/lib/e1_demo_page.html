@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E1 naming game: how words crowd together</title>
+<style>
+  :root {
+    --surface: #ffffff; --surface-2: #f6f6f6; --ink: #191919; --ink-2: #666666;
+    --grid: #e6e6e6; --axis: #b3b3b3; --accent: #257de0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: #191919; --surface-2: #242424; --ink: #efefef; --ink-2: #9c9c9c;
+      --grid: #2e2e2e; --axis: #555555; --accent: #338ced;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface); color: var(--ink);
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 60px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 34px 0 8px; }
+  p { margin: 0 0 10px; max-width: 760px; }
+  .muted { color: var(--ink-2); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 14px 0; }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+  .seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 6px; overflow: hidden; }
+  .seg button { border: 0; background: transparent; color: var(--ink); padding: 5px 12px;
+                font: inherit; font-size: 14px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .panels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 900px) { .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .panel { background: var(--surface-2); border-radius: 8px; padding: 10px 10px 8px; }
+  .panel h3 { font-size: 13px; font-weight: 600; margin: 0 0 4px; }
+  .panel svg { width: 100%; height: auto; display: block; }
+  .plays { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+  .plays button { font: inherit; font-size: 12px; padding: 2px 6px; border-radius: 5px; cursor: pointer;
+                  border: 1px solid var(--axis); background: var(--surface); color: var(--ink); }
+  .plays button:hover { border-color: var(--accent); }
+  .dot { cursor: pointer; }
+  .dot:focus { outline: none; }
+  .dot:focus .mark, .dot:hover .mark { stroke: var(--ink); }
+  .dot.playing .mark { stroke: var(--ink); stroke-width: 3; }
+  #tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--surface);
+         font-size: 12px; padding: 5px 8px; border-radius: 5px; opacity: 0; transition: opacity .08s;
+         white-space: nowrap; z-index: 10; }
+  table { border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+  th, td { text-align: left; padding: 4px 14px 4px 0; border-bottom: 1px solid var(--grid); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .callout { border-left: 3px solid var(--accent); padding: 4px 0 4px 12px; margin: 14px 0; max-width: 760px; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ten agents try to name five things, and four of their words end up in the same place</h1>
+  <p class="muted" id="sub"></p>
+  <p>Each agent has a simulated human vocal tract and ear. In each game, one agent
+     says its word for an object, another guesses which object it meant, and then both see
+     the answer. The hearer remembers what it heard and imitates it. Everything is heard
+     through noise like a busy room (+5 dB). After 10,000 games, the group roughly agrees on
+     each object's word, but <strong>the words for objects 1–4 sit in the same small region</strong>
+     (a close front vowel, near "ih"), so they can't be told apart. Only object 5 is more open,
+     and it's the only word that gets understood (82%).</p>
+  <p>Early on (after 50 games), each agent's words are scattered across the chart, because
+     the agents haven't agreed yet. As they converge on shared words, those words gather in the
+     same front-vowel region instead of spreading out. The chart shows only F1 and F2; the ear
+     hears the whole spectrum, so words that overlap here can still differ a little in other
+     ways.</p>
+
+  <div class="callout">Each dot is one agent's word for one object, placed on a vowel chart:
+    front vowels (like "ee") to the left, open vowels (like "ah") at the bottom.
+    <strong>Click a dot to hear it.</strong> The buttons under each panel play agent 1's word
+    for each object (1–5), or all five in a row.</div>
+
+  <div class="row" id="legend"></div>
+  <div class="row">
+    <span class="muted">Play words:</span>
+    <div class="seg" role="group" aria-label="playback mode">
+      <button id="m-clean" aria-pressed="true">clean</button>
+      <button id="m-noisy" aria-pressed="false">as heard (+5 dB noise)</button>
+    </div>
+  </div>
+  <div class="panels" id="panels"></div>
+
+  <h2>Success over time</h2>
+  <p class="muted">Fraction of games in which the hearer guessed the right object, per block
+     of 500 games. Chance is 20%; the experiment's bar was 80%.</p>
+  <div id="curve"></div>
+
+  <h2>Why this happens (our current best guess)</h2>
+  <p>Across all ten seeds, agents agree on <em>each</em> word: their versions of an object's word are close.
+     But nothing keeps words for <em>different</em> objects apart. Each hearer's memory for a
+     word mixes ten slightly different speakers, and imitating that blurred average seems to
+     pull every word toward the middle of the space. A failed game makes the speaker
+     sometimes try a new word, but that also throws away the agreement it had built. Testing
+     the "blurred average" idea is the next step.</p>
+
+  <details>
+    <summary>Table view: final test success by object</summary>
+    <table id="tbl"><thead><tr><th>object</th><th>test success</th><th>agents with a word</th></tr></thead><tbody></tbody></table>
+  </details>
+  <p class="muted" style="margin-top:22px" id="foot"></p>
+</main>
+<div id="tip" role="tooltip"></div>
+<script>
+const D = __DATA__;
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+const COL = dark ? D.colors_dark : D.colors_light;
+const SHAPES = ['circle', 'square', 'triangle', 'diamond', 'down'];
+let mode = 'clean', current = null;
+const tip = document.getElementById('tip');
+
+document.getElementById('sub').textContent =
+  `Experiment E1-A2, population condition (10 agents, 5 objects), seed ${D.seed}. ` +
+  `Replayed from the saved run${D.replay_ok ? ' (verified identical)' : ''}.`;
+
+function shapePath(k, r) {
+  const s = r * 0.9;
+  switch (SHAPES[k]) {
+    case 'square': return `M${-s},${-s}h${2*s}v${2*s}h${-2*s}z`;
+    case 'triangle': return `M0,${-r*1.15}L${r*1.05},${r*0.8}L${-r*1.05},${r*0.8}z`;
+    case 'diamond': return `M0,${-r*1.25}L${r*1.1},0L0,${r*1.25}L${-r*1.1},0z`;
+    case 'down': return `M0,${r*1.15}L${r*1.05},${-r*0.8}L${-r*1.05},${-r*0.8}z`;
+    default: return `M${-r},0a${r},${r} 0 1,0 ${2*r},0a${r},${r} 0 1,0 ${-2*r},0`;
+  }
+}
+const svgNS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => {
+  const e = document.createElementNS(svgNS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+};
+
+// legend
+const leg = document.getElementById('legend');
+D.per_object.forEach((v, k) => {
+  const item = document.createElement('span');
+  item.className = 'legend-item';
+  const s = el('svg', { width: 16, height: 16, viewBox: '-8 -8 16 16' });
+  el('path', { d: shapePath(k, 5.5), fill: COL[k] }, s);
+  item.appendChild(s);
+  item.appendChild(document.createTextNode(`object ${k + 1}: understood ${(v * 100).toFixed(0)}%`));
+  leg.appendChild(item);
+});
+
+// audio
+function play(p, node) {
+  return new Promise(res => {
+    if (current) { current.audio.pause(); current.node && current.node.classList.remove('playing'); }
+    const audio = new Audio('data:audio/wav;base64,' + (mode === 'clean' ? p.clean : p.noisy));
+    current = { audio, node };
+    node && node.classList.add('playing');
+    audio.onended = () => { node && node.classList.remove('playing'); res(); };
+    audio.play();
+  });
+}
+async function playSeq(list) { for (const [p, n] of list) await play(p, n); }
+for (const m of ['clean', 'noisy']) {
+  document.getElementById('m-' + m).onclick = () => {
+    mode = m;
+    for (const x of ['clean', 'noisy'])
+      document.getElementById('m-' + x).setAttribute('aria-pressed', x === m);
+  };
+}
+
+// panels: shared scales from all points
+const pts = D.points.filter(p => p.f1 && p.f2);
+const pad = (lo, hi, f) => [lo - (hi - lo) * f, hi + (hi - lo) * f];
+// fixed vowel-chart range; estimates outside it (tracker misreads) are pinned
+// to the edge and drawn hollow
+const [x0, x1] = [600, 3000], [y0, y1] = [150, 900];
+const clampX = v => Math.min(x1, Math.max(x0, v)), clampY = v => Math.min(y1, Math.max(y0, v));
+const outside = p => p.f2 < x0 || p.f2 > x1 || p.f1 < y0 || p.f1 > y1;
+const W = 260, H = 240, M = { l: 40, r: 10, t: 8, b: 32 };
+const sx = v => M.l + (x1 - v) / (x1 - x0) * (W - M.l - M.r);        // F2 reversed
+const sy = v => M.t + (v - y0) / (y1 - y0) * (H - M.t - M.b);        // F1 down
+function ticks(lo, hi, n) {
+  const step = Math.pow(10, Math.floor(Math.log10((hi - lo) / n)));
+  const st = [1, 2, 5, 10].map(m => m * step).find(s => (hi - lo) / s <= n) || step * 10;
+  const out = []; for (let v = Math.ceil(lo / st) * st; v <= hi; v += st) out.push(v); return out;
+}
+const panels = document.getElementById('panels');
+D.snapshots.forEach(t => {
+  const div = document.createElement('div'); div.className = 'panel';
+  div.innerHTML = `<h3>after ${t.toLocaleString()} games</h3>`;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img',
+                          'aria-label': `Vowel chart of all agents' words after ${t} games` });
+  for (const v of ticks(x0, x1, 4)) {
+    el('line', { x1: sx(v), x2: sx(v), y1: M.t, y2: H - M.b, stroke: 'var(--grid)' }, svg);
+    el('text', { x: sx(v), y: H - M.b + 13, 'text-anchor': 'middle', 'font-size': 9, fill: 'var(--ink-2)' }, svg).textContent = v;
+  }
+  for (const v of ticks(y0, y1, 4)) {
+    el('line', { x1: M.l, x2: W - M.r, y1: sy(v), y2: sy(v), stroke: 'var(--grid)' }, svg);
+    el('text', { x: M.l - 4, y: sy(v) + 3, 'text-anchor': 'end', 'font-size': 9, fill: 'var(--ink-2)' }, svg).textContent = v;
+  }
+  el('text', { x: (W + M.l) / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--ink-2)' }, svg).textContent = '← F2 (Hz): front … back';
+  const yl = el('text', { x: 10, y: (H - M.b + M.t) / 2, 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--ink-2)',
+                          transform: `rotate(-90 10 ${(H - M.b + M.t) / 2})` }, svg);
+  yl.textContent = 'F1 (Hz): close … open';
+  const here = pts.filter(p => p.t === t);
+  const byObj = {};
+  here.forEach(p => {
+    const g = el('g', { class: 'dot', transform: `translate(${sx(clampX(p.f2))},${sy(clampY(p.f1))})`, tabindex: 0,
+                        role: 'button', 'aria-label': `agent ${p.agent}, object ${p.obj}` }, svg);
+    el('circle', { r: 10, fill: 'transparent' }, g);                       // hit target
+    if (outside(p))
+      el('path', { class: 'mark', d: shapePath(p.obj - 1, 4.5), fill: 'none',
+                   stroke: COL[p.obj - 1], 'stroke-width': 1.5 }, g);
+    else
+      el('path', { class: 'mark', d: shapePath(p.obj - 1, 5), fill: COL[p.obj - 1],
+                   stroke: 'var(--surface-2)', 'stroke-width': 2 }, g);
+    const show = e => {
+      tip.textContent = `agent ${p.agent} · object ${p.obj} · F1 ${p.f1.toFixed(0)} Hz, F2 ${p.f2.toFixed(0)} Hz` +
+        (outside(p) ? ' (off chart: likely a formant misread)' : '') + ' · click to play';
+      tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px'; tip.style.opacity = 1;
+    };
+    g.addEventListener('mousemove', show);
+    g.addEventListener('mouseleave', () => tip.style.opacity = 0);
+    g.addEventListener('click', () => play(p, g));
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(p, g); } });
+    (byObj[p.obj] = byObj[p.obj] || []).push(p);
+  });
+  // direct labels at each cluster's median; nudge apart vertically if they collide
+  const med = a => a.slice().sort((u, v) => u - v)[Math.floor(a.length / 2)];
+  const labels = Object.entries(byObj).map(([o, ps]) => {
+    const inn = ps.filter(p => !outside(p));
+    const use = inn.length ? inn : ps;
+    return { o, x: sx(clampX(med(use.map(p => p.f2)))) + 9, y: sy(clampY(med(use.map(p => p.f1)))) - 8 };
+  }).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < labels.length; i++)
+    for (let j = 0; j < i; j++)
+      if (Math.abs(labels[i].x - labels[j].x) < 14 && labels[i].y - labels[j].y < 12)
+        labels[i].y = labels[j].y + 12;
+  labels.forEach(l => el('text', { x: l.x, y: l.y, 'font-size': 11, 'font-weight': 700, fill: 'var(--ink)',
+    'paint-order': 'stroke', stroke: 'var(--surface-2)', 'stroke-width': 3 }, svg).textContent = l.o);
+  div.appendChild(svg);
+  const plays = document.createElement('div'); plays.className = 'plays';
+  const first = o => here.find(p => p.obj === o && p.agent === 1) || here.find(p => p.obj === o);
+  const all = document.createElement('button'); all.textContent = '▶ all';
+  all.onclick = () => playSeq([1, 2, 3, 4, 5].map(first).filter(Boolean).map(p => [p, null]));
+  plays.appendChild(all);
+  [1, 2, 3, 4, 5].forEach(o => {
+    const b = document.createElement('button'); b.textContent = o;
+    b.setAttribute('aria-label', `play object ${o}`);
+    b.disabled = !first(o); b.onclick = () => play(first(o), null); plays.appendChild(b);
+  });
+  div.appendChild(plays);
+  panels.appendChild(div);
+});
+
+// success curve (one series: no legend; crosshair tooltip)
+(() => {
+  const CW = 760, CH = 200, m = { l: 40, r: 12, t: 10, b: 30 };
+  const n = D.curve.length;
+  const X = i => m.l + (i + 0.5) / n * (CW - m.l - m.r);
+  const Y = v => m.t + (1 - v) * (CH - m.t - m.b);
+  const svg = el('svg', { viewBox: `0 0 ${CW} ${CH}`, style: 'width:100%;max-width:760px;height:auto',
+                          role: 'img', 'aria-label': 'Success per 500 games' });
+  [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(v => {
+    el('line', { x1: m.l, x2: CW - m.r, y1: Y(v), y2: Y(v), stroke: 'var(--grid)' }, svg);
+    el('text', { x: m.l - 5, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 10, fill: 'var(--ink-2)' }, svg).textContent = (v * 100) + '%';
+  });
+  el('line', { x1: m.l, x2: CW - m.r, y1: Y(0.2), y2: Y(0.2), stroke: 'var(--ink-2)', 'stroke-dasharray': '4 4' }, svg);
+  el('text', { x: CW - m.r, y: Y(0.2) - 5, 'text-anchor': 'end', 'font-size': 10, fill: 'var(--ink-2)' }, svg).textContent = 'chance';
+  el('line', { x1: m.l, x2: CW - m.r, y1: Y(0.8), y2: Y(0.8), stroke: 'var(--ink-2)', 'stroke-dasharray': '4 4' }, svg);
+  el('text', { x: CW - m.r, y: Y(0.8) - 5, 'text-anchor': 'end', 'font-size': 10, fill: 'var(--ink-2)' }, svg).textContent = 'bar (80%)';
+  for (let i = 0; i < n; i += 4)
+    el('text', { x: X(i), y: CH - 10, 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--ink-2)' }, svg).textContent = ((i + 1) * 500).toLocaleString();
+  el('path', { d: D.curve.map((v, i) => `${i ? 'L' : 'M'}${X(i)},${Y(v)}`).join(''), fill: 'none',
+               stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+  const cross = el('line', { y1: m.t, y2: CH - m.b, stroke: 'var(--axis)', opacity: 0 }, svg);
+  const dot = el('circle', { r: 4.5, fill: 'var(--accent)', stroke: 'var(--surface)', 'stroke-width': 2, opacity: 0 }, svg);
+  const hit = el('rect', { x: m.l, y: m.t, width: CW - m.l - m.r, height: CH - m.t - m.b, fill: 'transparent' }, svg);
+  hit.addEventListener('mousemove', e => {
+    const r = svg.getBoundingClientRect();
+    const xv = (e.clientX - r.left) / r.width * CW;
+    const i = Math.max(0, Math.min(n - 1, Math.round((xv - m.l) / (CW - m.l - m.r) * n - 0.5)));
+    cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('opacity', 1);
+    dot.setAttribute('cx', X(i)); dot.setAttribute('cy', Y(D.curve[i])); dot.setAttribute('opacity', 1);
+    tip.textContent = `games ${(i * 500 + 1).toLocaleString()}–${((i + 1) * 500).toLocaleString()}: ${(D.curve[i] * 100).toFixed(0)}% correct`;
+    tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px'; tip.style.opacity = 1;
+  });
+  hit.addEventListener('mouseleave', () => { tip.style.opacity = 0; cross.setAttribute('opacity', 0); dot.setAttribute('opacity', 0); });
+  document.getElementById('curve').appendChild(svg);
+})();
+
+// table + footnote
+const tb = document.querySelector('#tbl tbody');
+const last = D.snapshots[D.snapshots.length - 1];
+D.per_object.forEach((v, k) => {
+  const n = D.points.filter(p => p.t === last && p.obj === k + 1).length;
+  tb.insertAdjacentHTML('beforeend', `<tr><td>object ${k + 1}</td><td class="num">${(v * 100).toFixed(0)}%</td><td class="num">${n} of 10</td></tr>`);
+});
+const missing = D.points.length - pts.length;
+document.getElementById('foot').textContent =
+  `Formants measured by LPC on clean 0.6 s renders. ` +
+  (missing ? `${missing} word(s) with no measurable formants are not shown. ` : '') +
+  `Hollow markers on the chart edge are formant estimates outside the chart range (likely misreads). ` +
+  `Agents without a word for an object (after dropping one following a failure) have no dot.`;
+</script>
+</body>
+</html>
