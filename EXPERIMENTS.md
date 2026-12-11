@@ -1010,6 +1010,25 @@ condition. Results in `experiments/results/e1/20261211-032900`.
   computed only in brief maintenance wakes. Long runs now use
   `caffeinate -i`.
 
+**Amendment E1-A2 (2026-12-11, registered before running; informed by
+the exploratory diagnosis above).**
+1. **Self-model heard in the agents' environment** (fixes the imitation
+   collapse). Each repertoire item's self-percept is the mean of 5
+   hearings of jittered productions through the channel (+5 dB SSN,
+   internal noise). Previously it was one clean hearing.
+2. **Repair: "try another word" (option A).** After a failed game, the
+   speaker drops its word for that object with probability **p = 0.2**
+   and invents a new one (a random repertoire item) the next time it
+   needs it.
+   - p is a free parameter with no human data behind it.
+   - Exploratory sensitivity: p = 0.05 and 0.5, on H1 and H1b only.
+3. **Fresh seeds 10–19.** Seeds 0–3 informed the diagnosis.
+4. Runs use `caffeinate -i`.
+- Hypotheses, thresholds, control and everything else are unchanged
+  from E1 / E1-A1.
+- Nothing yet pushes words apart directly: separation can only come
+  from failures that trigger reinvention.
+
 ## E2: Does noise push words apart?
 **Status:** drafted.
 
