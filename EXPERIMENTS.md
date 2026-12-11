@@ -1102,11 +1102,29 @@ interpreting.)
   most objects, and memories faithfully hold that shared vocabulary.
   The crowding is in the agreed words themselves, not in imitation
   error or listener blur.
-- When and how the shared words merge is not established. The leading
-  remaining idea: during early agreement, each object's word forms
-  from a mix of many speakers' random first words. Those mixes resemble
-  each other, and once agreed, memory inertia locks them in (a
-  reinvented word is outvoted by 40 remembered tokens of the old one).
+4. *When does the merging happen?* **Almost immediately** (replays of
+   all 10 seeds; medians over agents and seeds; `e1_memory_blur.py`):
+
+   | games | 200 | 500 | 1,000 | 2,000 | 5,000 | 10,000 |
+   |---|---|---|---|---|---|---|
+   | H1b success (last 200) | 23% | 28% | 28% | 30% | 31% | 34% |
+   | crowding d′ (pairs < 2) | 1.48 (60%) | 1.56 (64%) | 1.36 (72%) | 1.24 (72%) | 0.86 (69%) | 0.86 (66%) |
+   | agreement d′ (same object, across agents) | −0.38 | 0.14 | −0.25 | −0.11 | −0.13 | −0.21 |
+   | memory blur | 1.00 | 1.06 | 1.09 | 1.09 | 1.08 | 1.07 |
+
+   (Too few memories to measure at game 50. H1 for contrast: crowding
+   3.2 → 2.9, 29% → 38% of pairs < 2, by game 500.) Within about 200
+   games, the group shares near-identical words for most objects, with
+   no mixing in memory.
+5. *Does the starting metric collapse imitation?* **No.** The prior
+   metric weights pitch about 13,800× more than each spectral channel,
+   but one agent imitating 50 different random words picked 36 distinct
+   babble sounds under it vs 37 under a learned metric.
+   (`e1_early_metric.py`)
+- **How** the shared words merge is not established. It happens within
+  about 200 games, without memory mixing, imitation drift or a
+  collapsing starting metric. Untested: the very first games, when
+  memories hold 1–3 tokens.
 
 **Methods check M1: faster rendering (registered 2026-12-11, before
 the outcome comparison).** Both changes are opt-in (`--fast`). They

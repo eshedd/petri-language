@@ -16,7 +16,9 @@ import experiments  # noqa: F401  (pins BLAS threads)
 
 import argparse
 import json
+import time
 from multiprocessing import Pool
+from pathlib import Path
 
 import numpy as np
 
@@ -28,6 +30,9 @@ SAVED = 'experiments/results/e1/20261211-081953-a2-p0.2/results.json'
 PRIOR = 32
 
 
+TIMELINE = (50, 200, 500, 1000, 2000, 5000, 10_000)
+
+
 def replay(args):
     cond, seed, psd = args
     E.DESIGN, E.P_REINVENT, E.FAST = 'a2', 0.2, False
@@ -35,16 +40,20 @@ def replay(args):
     rng = np.random.default_rng([seed, 0, n_agents, n_objects])
     channel = E.Channel(psd)
     agents = [E.Agent(rng, n_objects, channel) for _ in range(n_agents)]
+    snaps, wins = {}, np.zeros(n_games, bool)
     for g in range(n_games):
         s, h = rng.choice(n_agents, 2, replace=False)
         obj = int(rng.integers(n_objects))
         p = channel.hear(agents[s].token(agents[s].say(obj, rng), rng), rng)
-        if agents[h].recognize(p, rng) != obj:
+        wins[g] = agents[h].recognize(p, rng) == obj
+        if not wins[g]:
             agents[s].failed(obj, rng)
         agents[h].store(obj, p)
+        if g + 1 in TIMELINE:
+            snaps[g + 1] = ([[np.array(m) for m in a.mem] for a in agents],
+                            float(wins[max(0, g - 199):g + 1].mean()))
     succ = E.test(agents, channel, rng, n_objects)
-    return cond, seed, [[np.array(m) for m in a.mem] for a in agents], \
-        np.nanmean(succ, axis=(0, 1)).tolist()
+    return cond, seed, snaps, np.nanmean(succ, axis=(0, 1)).tolist()
 
 
 def ref_tokens(args):
@@ -77,28 +86,57 @@ def main():
 
     ok = all(np.allclose(ps, saved[(c, s)]['per_object']) for c, s, _, ps in runs)
     print(f'replays match saved runs: {ok}')
+
+    def cv(a, b):
+        x = float((a[0] - b[0]) @ (a[1] - b[1]))
+        return np.sign(x) * np.sqrt(abs(x))
+
+    timeline = {}
     for c in conds:
-        blur, cent = [], []
-        for cc, s, mems, _ in runs:
-            if cc != c:
+        print(f'\n{c}: medians over agents and seeds (d\' cross-validated; '
+              'blur 1 = one word only)')
+        print('   games | success (last 200) | crowding: d\' between objects, pairs<2 '
+              '| agreement: d\' same object across agents | blur')
+        for t in TIMELINE:
+            blur, crowd, agree, succ = [], [], [], []
+            for cc, s, snaps, _ in runs:
+                if cc != c or t not in snaps:
+                    continue
+                mems, win = snaps[t]
+                succ.append(win)
+                H = {}
+                for a, agent in enumerate(mems):
+                    for o, m in enumerate(agent):
+                        if len(m) < 4:
+                            continue
+                        z = m @ W
+                        blur.append(np.mean(np.sum((z - z.mean(0)) ** 2, 1)) / single)
+                        H[(a, o)] = (z[0::2].mean(0), z[1::2].mean(0))
+                for (a1, o1) in H:
+                    for (a2, o2) in H:
+                        if (a1, o1) >= (a2, o2):
+                            continue
+                        if a1 == a2:
+                            crowd.append(cv(H[(a1, o1)], H[(a2, o2)]))
+                        elif o1 == o2:
+                            agree.append(cv(H[(a1, o1)], H[(a2, o2)]))
+            if not succ:
                 continue
-            for agent in mems:
-                halves = []
-                for m in agent:
-                    if len(m) < 4:
-                        continue
-                    z = m @ W
-                    blur.append(np.mean(np.sum((z - z.mean(0)) ** 2, 1)) / single)
-                    halves.append((z[0::2].mean(0), z[1::2].mean(0)))
-                for i in range(len(halves)):
-                    for j in range(i + 1, len(halves)):
-                        x = float((halves[i][0] - halves[j][0]) @ (halves[i][1] - halves[j][1]))
-                        cent.append(np.sign(x) * np.sqrt(abs(x)))
-        q = lambda a: f'median {np.median(a):.2f} (25–75%: {np.percentile(a, 25):.2f}–{np.percentile(a, 75):.2f})'
-        print(f'\n{c}:')
-        print(f'  memory blur (1 = one word only):          {q(blur)}')
-        print(f'  d\' between an agent\'s memory centroids:   {q(cent)}')
-        print(f'  centroid pairs closer than 2:             {np.mean(np.array(cent) < 2):.0%}')
+            row = dict(success=float(np.mean(succ)),
+                       crowd=float(np.median(crowd)) if crowd else None,
+                       crowd_lt2=float(np.mean(np.array(crowd) < 2)) if crowd else None,
+                       agree=float(np.median(agree)) if agree else None,
+                       blur=float(np.median(blur)) if blur else None)
+            timeline.setdefault(c, {})[t] = row
+            f = lambda v, fmt: (fmt.format(v) if v is not None else '  –')
+            print(f'  {t:6,d} | {row["success"]:17.0%} | '
+                  f'{f(row["crowd"], "{:5.2f}")}   {f(row["crowd_lt2"], "{:4.0%}")}'
+                  f'{"":28s}| {f(row["agree"], "{:5.2f}")}{"":33s}| {f(row["blur"], "{:4.2f}")}')
+    out = Path('experiments/results/e1') / f'memory-timeline-{time.strftime("%Y%m%d-%H%M%S")}'
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'results.json').write_text(json.dumps(dict(
+        replays_match=bool(ok), timeline=timeline), indent=1))
+    print(f'\noutputs in {out}')
 
 
 if __name__ == '__main__':
