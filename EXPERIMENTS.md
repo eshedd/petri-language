@@ -1552,6 +1552,47 @@ estimated at ~45 min on the M1, so 6 generations stay.
 - Generation 0 is built once per seed and shared exactly by all three
   conditions.
 
+**E4 results (2026-12-11).** Seeds 50–55. 48 min.
+
+| condition | drift after 6 generations (bark), mean | per seed | median step per generation | final test |
+|---|---|---|---|---|
+| bottleneck (B = 10) | 1.21 | 1.99, 1.62, 0.55, 0.86, 1.12, 1.11 | 0.36 | 89.0% |
+| full exposure (B = 40) | 1.35 | 2.35, 1.57, 0.65, 1.09, 1.20, 1.22 | 0.40 | 88.5% |
+| no turnover | 0.85 | 0.45, 1.59, 0.69, 0.25, 1.67, 0.46 | 0.25 | 90.6% |
+
+- **H4a FALSIFIED:** bottleneck − none = +0.36 ± 0.30 bark (needed
+  > 2 SE).
+- **H4b FALSIFIED:** bottleneck − full = −0.14 ± 0.06. The bottleneck
+  drifted slightly *less*, consistently.
+- **H4c SUPPORTED:** success per generation 86–89%, all ≥ 70%.
+- **H4d SUPPORTED (secondary):** 0.36 bark per generation, inside the
+  human range for an actively shifting vowel (0.3–0.6).
+- **E4 is falsified.** Words do drift at a human-like rate, and
+  communication survives. But the drift is not caused by generational
+  transmission: a closed population drifts nearly as much.
+- **Checks:** games were equal across conditions (18,000 per job), so
+  generation length is not a confound. Listening periods were a median
+  of 67 games (B = 10) vs 235 (B = 40). Logging omission: one newborn
+  that joined at the very end of a 'full' run has no lineage entry
+  (359 of 360).
+- **Likely reason (unregistered):**
+  - Every agent keeps a FIFO memory of the last 40 tokens per object
+    and re-imitates continuously. Adults are therefore perpetual
+    learners: an agent's knowledge is fully refreshed every 40 tokens,
+    far faster than one lifetime (~3,000 games).
+  - Turnover adds little on top. The listening period is dwarfed by
+    the newborn's lifelong learning, so B hardly matters.
+  - In de Boer's and Kirby's terms there is no real "generation" in
+    the learning sense.
+  - Humans differ: Harrington et al. 2000 found adults do shift, but
+    younger speakers were further along. That suggests reduced adult
+    plasticity. Not yet modelled, and **not to be added before
+    something shows we need it.**
+- **Measurement caveat:** the 'none' drift (0.25 bark per generation)
+  includes measurement noise in the population-word estimate (median
+  of discrete repertoire items; formant tracker). Its size is not
+  estimated.
+
 ## E5: Does the task make talking pay off? (text track)
 **Status:** drafted.
 
