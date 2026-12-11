@@ -1029,6 +1029,28 @@ the exploratory diagnosis above).**
 - Nothing yet pushes words apart directly: separation can only come
   from failures that trigger reinvention.
 
+**E1-A2 results (2026-12-11).** Seeds 10–19. Mean test success
+(± sd over seeds); controls in brackets.
+
+| | H1 (2 agents, 5 obj) | H1b (10 agents, 5 obj) | H1c (10 agents, 20 obj) |
+|---|---|---|---|
+| chance | 20% | 20% | 5% |
+| E1 as registered (A1) | 26.8% | 26.1% | 8.4% |
+| **E1-A2, p = 0.2 (confirmatory)** | **54.5 ± 14.7%** [19.6] | **31.0 ± 6.7%** [18.0] | **8.3 ± 2.2%** [4.5] |
+| p = 0.05 (exploratory) | 57.6 ± 14.7% [21.1] | 38.4 ± 9.2% [19.3] | – |
+| p = 0.5 (exploratory) | 43.6 ± 13.5% [19.1] | 20.3 ± 4.5% [16.0] | – |
+
+- **H1, H1b, H1c: FALSIFIED.** Controls at chance.
+- The fixes roughly doubled pair success (27% → 55%). Populations barely
+  improved (26% → 31%), and 20 objects did not improve at all.
+- **More reinvention is worse,** most clearly in populations (H1b: 38%
+  at p = 0.05, 31% at 0.2, chance at 0.5). Each reinvention throws
+  away a word others had started to learn. This repair mechanism
+  trades consensus for separation, and in populations it loses more
+  than it gains.
+- Wall time: 43 min (confirmatory) + 13 + 12 min (sensitivity), on an
+  M1 with 4 performance + 4 efficiency cores. No sleep.
+
 **Methods check M1: faster rendering (registered 2026-12-11, before
 the outcome comparison).** Both changes are opt-in (`--fast`). They
 become the default only if both checks pass.
