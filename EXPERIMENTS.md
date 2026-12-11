@@ -1465,13 +1465,81 @@ start was not compared; reopen only if a later experiment needs it.
   own words.
 
 ## E4: Do words drift without communication breaking?
-**Status:** drafted.
+**Status:** DRAFT for review (2026-12-11). Not registered. Nothing has
+been implemented or run.
 
-- **H4:** When children learn from a limited sample of adult speech
-  (transmission bottleneck), words change measurably across generations
-  while success stays ≥ 70%.
-- **Control:** no bottleneck (children see all adult data). Drift should
-  be smaller.
+**Question:** when agents are replaced by newborns who learn from a
+limited sample of adult speech, do words change across generations
+while communication keeps working?
+
+**Evidence used (literature check, 2026-12-11):**
+- *Human drift rate.* Harrington, Palethorpe & Watson 2000 (*JIPA*
+  30:63, doi:10.1017/s0025100300006666): one adult's vowels moved
+  70–135 Hz F2 over ~30 years, ≈ **0.3–0.6 bark per generation** (our
+  conversion). Younger speakers were further along. This is an
+  actively shifting vowel; most vowels move less.
+- *Word replacement:* ≈ 0.4–0.9% of words per 25-year generation
+  (Pagel et al. 2013, *PNAS* 110:8471; our conversion).
+- *Turnover and stability:* in de Boer 1999/2000 (*J Phonetics*
+  28:441), vowel systems survive full population replacement "provided
+  that the replacement rate is not too high". In Kirby et al. 2015
+  (*Cognition* 141:87), "the language changes relatively little" in a
+  closed group without naive learners.
+- *Bottleneck:* the lab convention is learners seeing about half of the
+  material (Kirby, Cornish & Smith 2008, *PNAS*: 14 of 27). Real
+  per-word exposure counts for children could **not** be verified
+  (children hear ~12,300 adult words a day, Gilkerson et al. 2017). The
+  bottleneck below is a declared design choice.
+- *Counter-expectation:* in human whistle-language chains, signals did
+  *not* become more dispersed over generations (Verhoef 2013/2014).
+
+**Design (E1-A4 rules throughout, 10 agents, 5 objects, +5 dB):**
+- **Generation 0:** an E1-A4 population after 10,000 games.
+- **Turnover:** every **R = 300** games, the oldest agent leaves and a
+  newborn joins. 10 replacements = one generation. **6 generations.**
+- **Newborn:**
+  - It builds its own babble self-model (as in E1).
+  - In a *listening period* it overhears every game (stores the
+    speaker's token with the revealed object) without playing, until
+    it holds **B** tokens of every object. Then it joins as a regular
+    agent.
+  - It never invents a word for an object it has heard.
+- **Conditions:**
+  - **bottleneck:** B = 10 (a quarter of the 40-token memory, close to
+    the lab "half or less" convention).
+  - **full exposure:** B = 40 (a full memory).
+  - **no turnover:** no replacements, same number of games. This is
+    the closed group of Kirby et al. 2015.
+- **Seeds 50–55** (6; fresh), all conditions paired by seed.
+- **Drift measure:**
+  - Each object's *population word* is the median F1/F2 (bark) over
+    agents' words, from clean renders. Readings with F1 > 9 bark are
+    excluded as tracker misreads.
+  - Drift(g) is the bark distance of the population word from
+    generation 0. Rate is the mean distance between consecutive
+    generations.
+- **Logging for the etymology:** at every replacement, each agent's
+  word per object and the speakers whose tokens filled the newborn's
+  memory. From these, output a per-object word tree across
+  generations.
+
+**Hypotheses:**
+- **H4a (transmission causes drift):** after 6 generations, mean drift
+  in *bottleneck* exceeds *no turnover* by > 2 SE (paired by seed).
+- **H4b (the bottleneck matters):** mean drift in *bottleneck* exceeds
+  *full exposure* by > 2 SE (paired).
+- **H4c (communication survives):** in *bottleneck*, seed-mean test
+  success is ≥ **70%** at the end of every generation.
+- **H4d (secondary; human-like rate):** median per-generation drift in
+  *bottleneck* is ≤ **0.6 bark**, no faster than the fastest documented
+  human shift.
+
+**Falsified if** H4a, H4b or H4c fails. H4d is secondary: reported, but
+it doesn't falsify E4.
+
+**Cost:** the estimate is to be measured in a smoke test before
+registration. The target is ≤ 1 h (18 jobs). If it is over, the number
+of generations is cut before registering, not after.
 
 ## E5: Does the task make talking pay off? (text track)
 **Status:** drafted.
