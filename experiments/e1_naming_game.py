@@ -36,7 +36,9 @@ PRIOR_WEIGHT = 32             # E1-A1
 TEST_TOKENS = 20
 SELF_HEARINGS = 5             # E1-A2: self-model heard through the channel
 P_REINVENT = 0.2              # E1-A2: drop word after a failure (--p-reinvent)
-DESIGN = 'a2'                 # 'a1' reproduces the original registered run
+DESIGN = 'a3'                 # 'a1'/'a2' reproduce earlier registered runs
+REDRAW_BASE = 1               # E1-A3: re-productions when a competitor is present
+REDRAW_TROUBLE = 3            # E1-A3: after a misunderstanding with that competitor
 FAST = False                  # --fast: token reuse + fast start (methods check)
 BANK_SIZE = 50
 SUCCESS_BAR = 0.80
@@ -91,6 +93,8 @@ class Agent:
         self.prior = np.diag([SIGMA_DB ** 2] * (F - 1) + [SIGMA_ST ** 2])
         self.word = [None] * n_objects                # repertoire index
         self.mem = [deque(maxlen=MEMORY) for _ in range(n_objects)]
+        self.trouble = set()                          # E1-A3: (object, competitor)
+        self.stats = dict(tokens=0, redraws=0)
         # per-object memory statistics, kept current on every store
         self.n = np.zeros(n_objects, int)
         self.mu = np.zeros((n_objects, F))
@@ -139,10 +143,32 @@ class Agent:
         self.word[obj] = int(np.argmin(np.linalg.norm(
             (self.rep_percepts - self.mu[obj]) @ W, axis=1)))
 
-    def failed(self, obj, rng):
-        '''E1-A2 repair: after a failure, maybe try another word next time.'''
-        if DESIGN != 'a1' and rng.random() < P_REINVENT:
+    def failed(self, obj, rng, guess=None):
+        '''After a failure. E1-A2: maybe try another word next time.
+        E1-A3: remember which competitor the hearer confused it with.'''
+        if DESIGN == 'a3':
+            if guess is not None and guess != obj:
+                self.trouble.add((obj, guess))
+        elif DESIGN != 'a1' and rng.random() < P_REINVENT:
             self.word[obj] = None
+
+    def speak(self, obj, rng):
+        '''Audio for one utterance of `obj`. E1-A3: self-monitor and re-produce
+        tokens the speaker itself would recognize as another object.'''
+        audio = self.token(self.say(obj, rng), rng)
+        if DESIGN != 'a3' or self.n[obj] == 0:
+            return audio
+        self.stats['tokens'] += 1
+        heard_as = self.recognize(self.channel.hear(audio, rng), rng)
+        if heard_as == obj:
+            return audio
+        limit = REDRAW_TROUBLE if (obj, heard_as) in self.trouble else REDRAW_BASE
+        for _ in range(limit):
+            self.stats['redraws'] += 1
+            audio = self.token(self.word[obj], rng)
+            if self.recognize(self.channel.hear(audio, rng), rng) == obj:
+                break
+        return audio
 
     def say(self, obj, rng):
         '''Repertoire item used for `obj` (inventing one if needed).'''
@@ -163,7 +189,7 @@ def test(agents, channel, rng, n_objects):
                     if h != s:
                         succ[s, h, o] = 0.0
                 continue
-            tokens = [sp.token(sp.word[o], rng) for _ in range(TEST_TOKENS)]
+            tokens = [sp.speak(o, rng) for _ in range(TEST_TOKENS)]
             for h, hr in enumerate(agents):
                 if h == s:
                     continue
@@ -222,10 +248,11 @@ def run(job):
             prog.write(setup_u + g)
         s, h = rng.choice(n_agents, 2, replace=False)
         obj = int(rng.integers(n_objects))
-        p = channel.hear(agents[s].token(agents[s].say(obj, rng), rng), rng)
-        success[g] = agents[h].recognize(p, rng) == obj
+        p = channel.hear(agents[s].speak(obj, rng), rng)
+        guess = agents[h].recognize(p, rng)
+        success[g] = guess == obj
         if not success[g]:
-            agents[s].failed(obj, rng)
+            agents[s].failed(obj, rng, guess)
         shown = int(rng.integers(n_objects)) if control else obj
         agents[h].store(shown, p)
     succ = test(agents, channel, rng, n_objects)
@@ -233,8 +260,12 @@ def run(job):
     per_object = np.nanmean(succ, axis=(0, 1))
     words = [[None if w is None else asdict(agents[a].rep[w])
               for w in agents[a].word] for a in range(n_agents)]
+    tokens = sum(a.stats['tokens'] for a in agents)
     return dict(cond=cond, seed=seed, control=control, design=design,
                 p_reinvent=p_reinvent, fast=fast,
+                redraws_per_checked_token=(sum(a.stats['redraws'] for a in agents)
+                                           / tokens if tokens else 0.0),
+                trouble_pairs=float(np.mean([len(a.trouble) for a in agents])),
                 success=success.tolist(),
                 test_success=float(np.nanmean(succ)),
                 per_object=per_object.tolist(),
@@ -268,10 +299,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--seeds', type=int, default=10)
     ap.add_argument('--conditions', default='H1,H1b,H1c')
-    ap.add_argument('--seed-offset', type=int, default=10,
-                    help='first seed (E1-A2: fresh seeds 10-19)')
-    ap.add_argument('--design', choices=['a1', 'a2'], default='a2')
-    ap.add_argument('--p-reinvent', type=float, default=P_REINVENT)
+    ap.add_argument('--seed-offset', type=int, default=20,
+                    help='first seed (E1-A2: 10-19; E1-A3: fresh seeds 20-29)')
+    ap.add_argument('--design', choices=['a1', 'a2', 'a3'], default='a3')
+    ap.add_argument('--p-reinvent', type=float, default=None,
+                    help='default: 0.2 for a2, 0 for a3')
     ap.add_argument('--sensitivity', action='store_true',
                     help='also run the E1-A2 sensitivity batch (same pool)')
     ap.add_argument('--fast', action='store_true',
@@ -279,6 +311,8 @@ def main():
     ap.add_argument('--quick', action='store_true',
                     help='smoke test: at most 600 games, not a result')
     args = ap.parse_args()
+    if args.p_reinvent is None:
+        args.p_reinvent = 0.0 if args.design == 'a3' else 0.2
     t0 = time.time()
     print('computing speech-shaped noise spectrum...')
     psd = speech_ltas()
@@ -313,7 +347,9 @@ def main():
                   f'~{el * (total - done) / done / 60:.0f} min left (rough)', flush=True)
     print(f'done in {time.time() - t0:.0f}s')
 
-    base_exploratory = args.design != 'a2' or args.seed_offset != 10 or args.fast
+    registered = {'a2': (10, 0.2), 'a3': (20, 0.0)}.get(args.design)
+    base_exploratory = registered is None or args.seed_offset != registered[0] \
+        or args.fast
     summary = {}
     for c, p in batches:
         n_agents, n_objects, n_games = CONDITIONS[c]
@@ -325,11 +361,12 @@ def main():
             out['control' if ctl else 'real'] = dict(
                 final_window=[window(r['success'], ng) for r in rs],
                 test_success=[r['test_success'] for r in rs],
-                n_communicable=[r['n_communicable'] for r in rs])
+                n_communicable=[r['n_communicable'] for r in rs],
+                redraws=[r.get('redraws_per_checked_token', 0.0) for r in rs])
         verdict = verdict_for(c, out['real'], out['control'])
         if args.quick:
             verdict += ' [QUICK SMOKE TEST: NOT A RESULT]'
-        elif base_exploratory or p != 0.2:
+        elif base_exploratory or p != registered[1]:
             verdict += ' [EXPLORATORY]'
         out['verdict'] = verdict
         key = f'{c} p={p:g}'
@@ -341,7 +378,9 @@ def main():
             print(f'  {k:7s}: final window {m(d["final_window"]):.1%}  '
                   f'test {m(d["test_success"]):.1%} ± {np.std(d["test_success"]):.1%}  '
                   f'communicable objects {m(d["n_communicable"]):.1f}  '
-                  f'(chance {1 / n_objects:.0%})')
+                  f'(chance {1 / n_objects:.0%})'
+                  + (f'  re-productions/token {m(d["redraws"]):.2f}'
+                     if args.design == 'a3' else ''))
 
     tag = f'-{args.design}-p{args.p_reinvent:g}' + ('-sens' if args.sensitivity else '') \
         + ('-fast' if args.fast else '') + ('-quick' if args.quick else '')
