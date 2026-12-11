@@ -34,7 +34,13 @@ evidence (or experiment) that would support or refute it. Statuses:
   is "human-like", so it's a sensible default for agents.
 - **Origin:** E0 exploratory sweep. K\* at 10 dB fell in the
   human-inventory range (≈ 5–15) at those jitter levels.
-- **Status:** unsupported. **Test:** E0b.
+- **Status: refuted (narrowly) by E0b, 2026-12-10, and replaced.**
+  Human-calibrated tract precision is **σ\* = 4.2%**, just below the
+  claimed 5–10%. Using the ends of the human ranges instead of their
+  midpoints gives roughly 3.5–5%. The substance behind the claim
+  survived, though: at σ\*, tract-only capacity (K\* ≈ 11 at 10 dB)
+  covers a typical vowel inventory without being wildly over it.
+  **New default: tract jitter σ\* = 4.2%** (see E0b results).
 - **Known weaknesses of the current argument:**
   1. *Capacity isn't inventory.* K\* is the *maximum* number of
      distinguishable sounds. Languages use fewer than the maximum and
@@ -203,6 +209,11 @@ anything time-varying.
   is an assumption we choose, so it belongs in the constraints table in
   VISION.md.
 
+*Re-run note:* after the runner was restructured (render and hear in
+one worker, with per-sound noise streams), the official runs were
+repeated. Numbers moved within noise (v2 at 0 dB: ≥ 39.3; v1 at 10 dB:
+1.7), and every conclusion is unchanged.
+
 Outputs: `experiments/results/e0/*-v1`, `*-v2`; each run directory has
 `results.json`, `accuracy_vs_k.png`, and `seed0_selected_set.wav` for
 listening.
@@ -313,6 +324,54 @@ E0b.
 - AS1 counts as **supported** only if σ\* falls inside 5–10% *and* both
   H0b hypotheses hold. If σ\* lands outside that range, AS1 is
   **refuted** and σ\* replaces it as the default.
+
+**Status:** run 2026-12-10 (`python -m experiments.e0b_calibrate`).
+
+**Results.**
+- **Calibration:** **σ\*_tract = 4.2%** reproduces the human targets
+  almost exactly (F1 4.94% vs 5%, F2 3.03% vs 3%).
+  - One jitter value fits *both* formants. That wasn't guaranteed: the
+    synth's ratio of F1 to F2 variability matches the human ratio, which
+    is mild independent evidence that the synth's articulation-to-
+    acoustics mapping is human-like.
+  - Sensitivity: the ends of the human ranges (F1 4.6–5.8%,
+    F2 2.3–3.8%) map to σ ≈ 3.5–5%.
+  - The robust diagnostic (MAD-based) gives σ\* = 4.8%. Occasional
+    formant mislabelling inflates SD/mean a little, so this is close to,
+    and slightly above, the registered estimate.
+  - The synth has a variability floor of 0.19% (F1) and 0.09% (F2) at
+    zero jitter, from aspiration noise. That's negligible.
+- **Capacity at σ\*** (tract only, 10 seeds, k_max 100):
+
+  | SNR | clean | 20 dB | **10 dB** | 5 dB | 0 dB |
+  |---|---|---|---|---|---|
+  | mean K\* | 57.3 | 31.2 | **11.2 ± 4.1** | 7.6 | 6.5 |
+
+  - **H0b-1 (K\* ≥ 6): supported.** **H0b-2 (K\* ≤ 56): supported.**
+  - The shuffled control stayed at chance.
+  - Note the per-seed spread at 10 dB (3–16): capacity depends a lot on
+    which articulations happen to be in the candidate pool.
+- **AS1: refuted** (σ\* = 4.2% is outside 5–10%), as the pre-registered
+  rule specifies. **σ\* = 4.2% becomes the default tract jitter.**
+
+**Deviations / unregistered details.**
+- The rule for failed measurements (an articulation needs ≥ 10 of 20
+  tokens with both formants) wasn't pre-registered. It never triggered:
+  token failure rate was 0% at every σ.
+- Same random jitter directions across σ values (common random numbers),
+  to reduce noise in the curve. Not specified in advance; it doesn't
+  change any expected value.
+
+**Caveats.**
+- The human anchor is one speaker (Whalen & Chen 2019), with vowels in
+  words rather than held.
+- Voice precision is uncalibrated (AS2), so these numbers are
+  tract-only.
+- Ear precision is not human-calibrated (AS3). K\* could fall further
+  with a human-like ear.
+
+Outputs: `experiments/results/e0b/<run>/` (`results.json`,
+`calibration.png`).
 
 ---
 
