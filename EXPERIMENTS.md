@@ -1653,7 +1653,7 @@ the held ceiling in everyday noise. Whether agents can find and copy
 such words is the next check (movement copying, E3 revived).
 
 ### E0f-T: does the gain survive human-like timing variation?
-**Status:** REGISTERED 2026-12-11, before the run. This is a robustness
+**Status:** DONE 2026-12-11 (results below). Registered before the run. This is a robustness
 check on E0f, prompted by our own scrutiny: every E0f token switched
 targets at exactly the same moments, which flatters only moving words.
 
@@ -1688,6 +1688,43 @@ their numbers were not printed.
 - **If T1 fails:** E0f's capacity gain depends on unrealistically exact
   timing. E6 is then not built until timing is handled, for example by
   agents copying timing too.
+
+### E0f-T results (2026-12-11; runs `e0f/20261211-190545-tcv0.1`, `e0f/20261211-191606-tcv0.2`)
+K* at +5 dB, mean ± SD over seeds 0–9 (E0f zero-jitter values for
+comparison):
+
+| timing CV | held (1) | 2-target | 3-target |
+|---|---|---|---|
+| 0 (E0f) | 10.7 ± 0.9 | 27.5 ± 4.9 | 41.7 ± 7.2 |
+| **0.10 (human)** | 8.7 ± 1.6 | 23.7 ± 2.9 | 31.2 ± 4.2 |
+| 0.20 (double) | 5.2 ± 1.2 | 11.7 ± 4.4 | 16.1 ± 3.3 |
+
+- **T1 SUPPORTED:** at CV 0.10, 2-target minus held = +15.0 ± 1.1
+  (10/10 seeds).
+- **T2 SUPPORTED:** at CV 0.20, +6.5 ± 1.8 (8/10 seeds).
+- **Decision rule:** at CV 0.10, 3-target minus 2-target = +7.5 ± 1.8,
+  so **E6 uses 3 targets.**
+- Ratios over held: 2.7× / 3.6× at CV 0.10, and 2.2× / 3.1× at CV 0.20.
+  The relative gain survives human-like timing variation.
+
+**Post hoc finding: an ear flaw.** Held vowels lost capacity too (10.7 →
+8.7 → 5.2), although a held vowel's identity doesn't depend on its
+length.
+- A check on pure-noise sequences of the same sound shows that the E0e
+  DTW distance grows with length mismatch alone: lengths 45 vs 45, 41,
+  36 and 27 frames give mean distances 3.89, 3.93, 4.09 and 4.49.
+- **Cause:** the symmetric step pattern weights diagonal steps 1 but
+  normalizes by n + m. The standard symmetric form (Sakoe & Chiba 1978)
+  weights the diagonal 2, which makes the normalized cost insensitive
+  to length.
+- The flaw was in E0e from the start. E0e's calibration used held
+  vowels of equal length, but its Hillenbrand tokens varied in length.
+- **Consequence:** E0f-T's absolute K* values are probably *too low* for
+  every condition, and the ear punishes timing more than humans would.
+  The registered verdicts compare conditions under the same ear, and
+  they stand as run.
+- **Fix before E6:** switch to diagonal weight 2, then re-validate E0e
+  (C1–C3) and re-run E0f/E0f-T.
 
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
