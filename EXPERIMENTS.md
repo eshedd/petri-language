@@ -2319,6 +2319,35 @@ run. No hypothesis: it reports how test success falls with memory noise
 (a cliff or a slope), so the σ_m chosen next can be judged by its cost.
 No smoke run; the code is unchanged from E6-D.
 
+**Search for a matched benchmark (2026-12-12).** Wanted: vowel
+identification in noise, one talker, practised listeners, to re-fit σ_m.
+None found that can be fitted. What turned up:
+- **Shen & Pearson 2017** (JASA 141:1835; PMC5871221): Klatt steady-state
+  vowels, one synthetic voice (F0 125 Hz), 5 vowels (/a i u æ ɜ/),
+  sequences of 5, LTSS-matched noise, 6 listeners with > 4 h practice
+  and feedback. 100 ms vowels at 1/s: performance "approached 100 RAU
+  for an SNR of 5 dB". This is the closest match to the agents'
+  situation, and it is at ceiling at +5 dB. That is consistent with small
+  memory noise, but ceiling data can't fix a value. Only 5 widely spaced
+  vowels, so it is easier than our tests.
+- **Jin & Liu 2014** (Front Neurosci 8:305; PMC4212258): one female
+  talker (Hillenbrand /hVd/), vowel nuclei with transitions removed and
+  duration equalized at 170 ms, 12 vowels, 15 min training with feedback
+  on *other* talkers. Native listeners scored only 88% in quiet. Their
+  errors come from tokens stripped of the dynamic and duration cues
+  their lifelong categories use, a category mismatch our agents don't
+  have (they learn categories from the very tokens they hear). The
+  per-SNR curves are in a figure, not read.
+- No study found comparing one talker with many for vowels in noise.
+  The 10–15% multi-talker cost is a review figure for word
+  identification (not checked for vowels).
+
+**Reading:** every human identification benchmark found folds in
+something absent from the agents' world: many talkers, or categories
+learned from other speech. The single-voice, practised case is at
+ceiling at +5 dB. Nothing supports σ_m ≈ 12 dB for the agents; nothing
+fixes a nonzero value either.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
