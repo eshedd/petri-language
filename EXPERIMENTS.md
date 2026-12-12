@@ -2142,6 +2142,36 @@ rule below):
 - **E6 runs whatever the outcome.** If H3a fails, E6's results are also
   flagged "copying doesn't preserve words".
 
+### E3c results (2026-12-11; `e3c/20261211-225247`, 3.4 min; unvalidated ear)
+Identification by the reference listener (closed set of 10; chance 0.10),
+mean ± SE over 5 seeds:
+
+| condition | gen 0 | gen 1 | gen 4 |
+|---|---|---|---|
+| k=2, babble | 0.37 ± 0.03 | 0.18 ± 0.02 | 0.12 |
+| k=2, search | 0.31 ± 0.06 | 0.16 ± 0.04 | 0.13 |
+| k=1, babble (held) | 0.28 ± 0.05 | 0.20 ± 0.03 | 0.12 |
+| k=1, search (held) | 0.21 ± 0.04 | 0.14 ± 0.03 | 0.12 |
+
+- **Method rule:** search − babble = +0.06 ± 0.13, not > 2 SE → E6 uses
+  babble-only.
+- **H3a FALSIFIED:** gen-1 relative identification 0.48 (needs ≥ 0.67).
+  E6 results therefore carry the flag "copying doesn't preserve words".
+- **H3b SUPPORTED as registered (1.12), but uninformative** (post hoc
+  note): the copies are near-random babble words, and random 2-target
+  words have about the same path length as the originals. The criterion
+  could not distinguish copying from replacement.
+
+**Post hoc observations (not registered):**
+- Gen 0 is already poor: 10 *random* words are identified at only
+  28–37%. E0f's K* ≈ 18 at 90% used greedy *max-min-selected* words from
+  a large pool, so it measures the channel's best case, not what random
+  vocabularies get. Under the chosen ear (memory noise σ_m 12.3 dB on
+  top of σ_s 3.5 dB, +5 dB SSN), random words sit far too close
+  together.
+- Copies fall to near chance in 1–2 generations, for moving and held
+  words alike. Local search did not help.
+
 ## E6 (moving-word naming game): registration
 **Status:** REGISTERED 2026-12-11, superseding the E6 draft and hold
 below. Results are labelled "unvalidated ear".
@@ -2177,6 +2207,34 @@ below. Results are labelled "unvalidated ear".
   - Criterion: agents minus random > 2 SE.
 - Reported: communicable objects, last-1,000-game success, path
   length, run time.
+
+### E6 results (2026-12-12; `e6/20261212-011840`, 146 min; unvalidated ear; flag: copying doesn't preserve words)
+20 objects, so chance test success is 5%.
+
+| condition | test success | communicable objects | last-1,000 games | best object |
+|---|---|---|---|---|
+| moving (k=2) | 9.1% ± 0.9% | 0 | 9.0% | 19–33% |
+| held (k=1) | 11.6% ± 1.3% | 0 | 11.7% | 29–49% |
+
+- **H6a FALSIFIED:** moving − held = −2.5% ± 0.9% (held slightly
+  better).
+- **H6b SUPPORTED as registered, but uninterpretable** (post hoc note):
+  targets per cluster 1.07 vs random 1.01 (+0.06 ± 0.03). No vocabulary
+  formed (no object communicable in any run), so there is no language
+  whose parts could be reused. The small excess probably reflects
+  agents converging on a few babble regions, not combinatorial reuse.
+- **No language formed in either condition.** Game success rose from
+  chance (5–6%) to about 9–12% over 20,000 games and was still creeping
+  up. For comparison, E1-A4 (held vowels, older ear, 40,000 games) reached
+  45%. The held condition here is far below that, so the shortfall is
+  in this setup (the chosen ear's noise, the sequence pipeline, half
+  the games), not in moving words as such.
+
+**Interpretation:** E6 tested nothing about moving words, because the
+game never got off the ground. E3c shows why: with the chosen ear, even
+a fresh random vocabulary is hard to tell apart (28–37% for 10 words),
+and imitation loses most of a word in one step. The bottleneck is
+upstream of E6.
 
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
