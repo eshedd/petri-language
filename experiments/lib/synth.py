@@ -119,15 +119,17 @@ def render_sequence(arts, segment: float = 0.15, settle: float = 0.15,
                     losses: dict = None) -> np.ndarray:
     """
     Render a sequence of articulation targets, each held as the target for
-    `segment` seconds (rounded to whole control blocks). The tract moves
+    `segment` seconds (rounded to whole control blocks; a scalar, or one
+    duration per target). The tract moves
     toward each new target at the synthesizer's own speed, so short segments
     may not reach their targets. The tract first settles on the first target
     for `settle` seconds, which are dropped. Pitch and tenseness are taken
     per target.
     """
-    seg_blocks = max(1, int(round(segment * sample_rate / BLOCK)))
+    segs = segment if np.ndim(segment) else [segment] * len(arts)
+    blocks = [max(1, int(round(x * sample_rate / BLOCK))) for x in segs]
     set_blocks = int(math.ceil(settle * sample_rate / BLOCK))
-    per = [set_blocks + seg_blocks] + [seg_blocks] * (len(arts) - 1)
+    per = [set_blocks + blocks[0]] + blocks[1:]
     targets = np.concatenate([np.tile(tract_targets(a.tongue_index, a.tongue_diameter,
                                                     a.lips), (n, 1))
                               for a, n in zip(arts, per)])

@@ -1652,6 +1652,43 @@ is there for movement to use, about 2.5× (2-target) to 4× (3-target)
 the held ceiling in everyday noise. Whether agents can find and copy
 such words is the next check (movement copying, E3 revived).
 
+### E0f-T: does the gain survive human-like timing variation?
+**Status:** REGISTERED 2026-12-11, before the run. This is a robustness
+check on E0f, prompted by our own scrutiny: every E0f token switched
+targets at exactly the same moments, which flatters only moving words.
+
+**Evidence for the timing level** (literature check, 2026-12-11):
+- Careful repeated words (6 repetitions): vowel duration CV 9–11%
+  (Redford & Oh 2017, *J Phonetics* 63, §3.2.1).
+- /s/ duration CV 9.4% over 5 repetitions (Munson 2004, *JSLHR* 47,
+  Table 2).
+- Read speech: residual vowel SD 21.4 ms, "about 15 percent" (van
+  Santen 1993, an upper bound).
+- Chosen: **CV 0.10 (human level) and 0.20 (double, stress test).**
+
+**Design:** E0f unchanged except:
+- each segment's duration is multiplied on every token by an
+  independent lognormal factor with mean 1 and the given CV, rounded to
+  whole control blocks (10.7 ms);
+- held words get the same factor on their single segment, so word
+  length varies;
+- +5 dB only.
+
+The code change was verified: with CV 0 it reproduces the pre-change
+quick run exactly. Smoke runs (quick, CV 0.2) were for timing only and
+their numbers were not printed.
+
+**Hypotheses** (at +5 dB, paired over seeds 0–9):
+- **T1 (primary):** at CV 0.10, K*(2-target) − K*(held) > 2 SE.
+- **T2:** the same at CV 0.20.
+- **Decision rule for E6's word format, at CV 0.10:** 3 targets if
+  K*(3) − K*(2) > 2 SE; otherwise 2 targets.
+- **Reported:** the K* for each condition vs E0f (zero jitter), i.e.
+  how much of the gain timing variation costs.
+- **If T1 fails:** E0f's capacity gain depends on unrealistically exact
+  timing. E6 is then not built until timing is handled, for example by
+  agents copying timing too.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:

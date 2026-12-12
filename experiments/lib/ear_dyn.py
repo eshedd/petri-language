@@ -89,3 +89,13 @@ def dtw_matrix(X, Y):
         for j in range(Y.shape[0]):
             out[i, j] = dtw(X[i], Y[j])
     return out
+
+
+@njit(cache=True)
+def dtw_matrix_len(X, lx, Y, ly):
+    '''As dtw_matrix, for zero-padded tokens with true lengths lx, ly.'''
+    out = np.empty((X.shape[0], Y.shape[0]))
+    for i in range(X.shape[0]):
+        for j in range(Y.shape[0]):
+            out[i, j] = dtw(X[i, :lx[i]], Y[j, :ly[j]])
+    return out

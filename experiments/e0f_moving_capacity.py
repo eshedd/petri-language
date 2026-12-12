@@ -31,6 +31,7 @@ POOL, L, TEST, SEEDS, K_MAX = 150, 40, 6, 10, 60
 SEP_TOKENS = 5
 THRESHOLD = 0.90
 SNRS = [None, 5]
+TIMING_CV = 0.0                # E0f-T: per-segment duration jitter (lognormal CV)
 RESULTS_DIR = Path('experiments/results/e0f')
 
 
@@ -38,16 +39,30 @@ def item(rng, n):
     return [E.voiced(Articulation.random(rng)) for _ in range(n)]
 
 
-def evaluate(cal, test, rng, k_max):
-    '''cal (P, L, T, F), test (P, R, T, F) already noisy percepts.'''
+def _pad(tokens):
+    '''tokens[p][r]: (T_pr, F) -> zero-padded (P, R, Tmax, F) and lengths (P, R).'''
+    P, R = len(tokens), len(tokens[0])
+    lens = np.array([[len(t) for t in row] for row in tokens])
+    A = np.zeros((P, R, lens.max(), tokens[0][0].shape[1]))
+    for p in range(P):
+        for r in range(R):
+            A[p, r, :lens[p, r]] = tokens[p][r]
+    return A, lens
+
+
+def evaluate(cal, cl, test, tl, rng, k_max):
+    '''cal (P, L, T, F), test (P, R, T, F) zero-padded noisy percepts with
+    lengths cl (P, L), tl (P, R).'''
     P = cal.shape[0]
     lab = np.repeat(np.arange(P), cal.shape[1])
-    mu, W = ED.whitener(list(cal.reshape(-1, *cal.shape[2:])), lab)
+    mu, W = ED.whitener([cal[p, r, :cl[p, r]] for p in range(P) for r in range(cal.shape[1])], lab)
     cal = np.ascontiguousarray((cal - mu) @ W)
     test = np.ascontiguousarray((test - mu) @ W)
+    F = cal.shape[-1]
     # separability from SEP_TOKENS calibration tokens per item
-    S = cal[:, :SEP_TOKENS].reshape(-1, *cal.shape[2:])
-    D = ED.dtw_matrix(S, S).reshape(P, SEP_TOKENS, P, SEP_TOKENS)
+    S = cal[:, :SEP_TOKENS].reshape(-1, cal.shape[2], F)
+    sl = cl[:, :SEP_TOKENS].reshape(-1)
+    D = ED.dtw_matrix_len(S, sl, S, sl).reshape(P, SEP_TOKENS, P, SEP_TOKENS)
     between = D.mean(axis=(1, 3))
     iu = np.triu_indices(SEP_TOKENS, 1)
     spread = np.array([D[p, :, p, :][iu].mean() for p in range(P)])
@@ -63,9 +78,9 @@ def evaluate(cal, test, rng, k_max):
         min_sep = np.minimum(min_sep, sep[nxt])
         min_sep[order] = -np.inf
     sel = np.array(order)
-    Xt = test[sel].reshape(-1, *test.shape[2:])
-    Xc = cal[sel].reshape(-1, *cal.shape[2:])
-    Dt = ED.dtw_matrix(Xt, Xc).reshape(len(sel) * test.shape[1], len(sel), cal.shape[1])
+    Xt = test[sel].reshape(-1, test.shape[2], F)
+    Xc = cal[sel].reshape(-1, cal.shape[2], F)
+    Dt = ED.dtw_matrix_len(Xt, tl[sel].reshape(-1), Xc, cl[sel].reshape(-1)).reshape(len(sel) * test.shape[1], len(sel), cal.shape[1])
     score = np.sort(Dt, axis=2)[:, :, :ED.K_NEAREST].mean(2)      # (tokens, items)
     y_all = np.repeat(np.arange(len(sel)), test.shape[1])
     acc, control = {}, {}
@@ -80,42 +95,50 @@ def evaluate(cal, test, rng, k_max):
 
 
 def job(args):
-    seed, n, psd, pool, k_max = args
+    seed, n, psd, pool, k_max, snrs, timing_cv = args
     rng = np.random.default_rng([seed, 31, n])
     items = [item(rng, n) for _ in range(pool)]
-    feats = {snr: np.zeros((pool, L + TEST), dtype=object) for snr in SNRS}
-    seqs = {snr: [] for snr in SNRS}
+    seqs = {snr: [] for snr in snrs}
     for p, arts in enumerate(items):
-        row = {snr: [] for snr in SNRS}
+        row = {snr: [] for snr in snrs}
         for r in range(L + TEST):
             trng = np.random.default_rng([seed, 32, n, p, r])
             produced = [E.voiced(a.jittered(trng, scale=JITTER)) for a in arts]
-            audio = to_ear_rate(render_sequence(produced, segment=WORD / n,
+            if timing_cv > 0:
+                sd = np.sqrt(np.log(1 + timing_cv ** 2))
+                segs = WORD / n * np.exp(trng.normal(-sd ** 2 / 2, sd, n))
+            else:
+                segs = WORD / n
+            audio = to_ear_rate(render_sequence(produced, segment=segs,
                                                 seed=int(trng.integers(2**31))),
                                 SAMPLE_RATE, EAR_SR)
-            for snr in SNRS:
+            for snr in snrs:
                 x = audio if snr is None else add_noise(audio, snr, trng, psd=psd)
                 row[snr].append(ED.perceive(ED.sequence(x, EAR_SR), trng, SIGMA_FRAME))
-        for snr in SNRS:
-            seqs[snr].append(np.array(row[snr]))
+        for snr in snrs:
+            seqs[snr].append(row[snr])
     out = {}
-    for snr in SNRS:
-        A = np.array(seqs[snr])                                    # (P, L+TEST, T, F)
+    for snr in snrs:
+        A, lens = _pad(seqs[snr])                              # (P, L+TEST, Tmax, F)
         erng = np.random.default_rng([seed, 33, n, 0 if snr is None else snr + 50])
-        out['clean' if snr is None else f'{snr:+d} dB'] = evaluate(A[:, :L], A[:, L:], erng, k_max)
+        out['clean' if snr is None else f'{snr:+d} dB'] = evaluate(A[:, :L], lens[:, :L], A[:, L:], lens[:, L:], erng, k_max)
     return seed, n, out
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--quick', action='store_true', help='timing/smoke test, not a result')
+    ap.add_argument('--timing-cv', type=float, default=TIMING_CV,
+                    help='E0f-T: per-segment duration CV (0 = E0f)')
+    ap.add_argument('--noisy-only', action='store_true', help='E0f-T: +5 dB only')
     args = ap.parse_args()
     t0 = time.time()
     seeds = 2 if args.quick else SEEDS
     pool = 40 if args.quick else POOL
     k_max = 20 if args.quick else K_MAX
     psd = speech_ltas()
-    jobs = [(s, n, psd, pool, k_max) for s in range(seeds) for n in CONDITIONS]
+    snrs = [5] if args.noisy_only else SNRS
+    jobs = [(s, n, psd, pool, k_max, snrs, args.timing_cv) for s in range(seeds) for n in CONDITIONS]
     jobs.sort(key=lambda j: -j[1])      # heavier first
     res = []
     with Pool() as p:
@@ -125,7 +148,7 @@ def main():
     note = '  [QUICK SMOKE TEST: NOT A RESULT]' if args.quick else ''
     summary = {}
     K = {lab: {n: {s: o[lab]['k_star'] for s, m, o in res if m == n} for n in CONDITIONS}
-         for lab in ('clean', '+5 dB')}
+         for lab in (['+5 dB'] if args.noisy_only else ['clean', '+5 dB'])}
 
     def paired(lab, a, b):
         d = np.array([K[lab][a][s] - K[lab][b][s] for s in sorted(K[lab][a])])
@@ -148,10 +171,11 @@ def main():
     print(f'H0f (2-target > held by > 2 SE at +5 dB): {"SUPPORTED" if h0f else "FALSIFIED"}{note}')
     print(f'secondary (3-target > 2-target by > 2 SE at +5 dB): {"yes" if m3 > 2 * se3 else "no"}{note}')
     print(f'done in {(time.time() - t0) / 60:.1f} min')
-    d = RESULTS_DIR / f'{time.strftime("%Y%m%d-%H%M%S")}{"-quick" if args.quick else ""}'
+    d = RESULTS_DIR / (f'{time.strftime("%Y%m%d-%H%M%S")}{"-quick" if args.quick else ""}'
+                       f'{f"-tcv{args.timing_cv:g}" if args.timing_cv else ""}')
     d.mkdir(parents=True, exist_ok=True)
     (d / 'results.json').write_text(json.dumps(dict(
-        summary=summary, h0f=h0f, quick=args.quick,
+        summary=summary, h0f=h0f, quick=args.quick, timing_cv=args.timing_cv,
         runs=[dict(seed=s, targets=n, results=o) for s, n, o in res],
         elapsed_s=time.time() - t0), indent=1, default=float))
     print(f'outputs in {d}')
