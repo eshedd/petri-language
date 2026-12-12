@@ -2470,6 +2470,29 @@ Gen 0 is identical to E6-R step 2, as designed.
   babble doesn't help babble-only. Search partly corrects this, because
   later steps re-test the current word against new candidates.
 
+## E3e: Does judging on repeated self-hearings fix copying?
+**Status:** REGISTERED 2026-12-12, before any run (no smoke run).
+
+**Question:** E3d suggests copiers pick lucky noise, because each choice
+is scored on one noisy self-percept. Does averaging fix it?
+
+**Design:** E3d exactly (seeds, k = 2 and 1, both methods, copier babble
+1,000, reference babble 200, ear `ear_e6r.txt`), with two changes in
+`imitate`, whose defaults reproduce the original:
+- each babble item is scored by its mean objective over **all 5** stored
+  self-percepts;
+- each local-search judgement (current word and candidate) uses the mean
+  over **3** fresh productions.
+
+Run: `e3c_copying --k 2 --babble 1000 --percepts 5 --judge 3`.
+
+**Hypotheses** (moving condition, method by the E3c rule):
+- **H3a** as registered: gen-1 relative identification ≥ 2/3.
+- **H3e:** gen-1 relative identification exceeds E3d's for the same
+  method (0.51 babble, 0.62 search) by > 2 SE, paired on seed.
+- **If H3a passes:** propose E6 with these imitation settings, not run
+  automatically. If it fails: report and stop.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:

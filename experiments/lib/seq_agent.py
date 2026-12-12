@@ -113,26 +113,34 @@ def babble(rng, k, psd, params, n=None):
     return words, ear, feats
 
 
-def imitate(target, rng, psd, ear, words, feats, steps, repel=(), start=None):
+def imitate(target, rng, psd, ear, words, feats, steps, repel=(), start=None, n_percepts=1, n_judge=1):
     '''Choose a word whose own productions sound like the exemplars in
     `target` (list of feature percepts), optionally away from competitors:
     objective J = D(c, target) - sum(b * D(c, other)) for (b, other) in repel.
     Start: `start` if given, else the babble item with the best J on its first
     self-percept. Then `steps` accept-if-better local-search steps, each
-    candidate judged on one fresh self-heard production.'''
+    candidate judged on one fresh self-heard production.
+    E3e: n_percepts > 1 scores each babble item by its mean J over its first
+    n_percepts stored self-percepts; n_judge > 1 judges a word by its mean J
+    over n_judge fresh productions. Defaults reproduce the original.'''
     def J_feat(x):
         return ear.dist(x, target) - sum(b * ear.dist(x, o) for b, o in repel if o)
 
+    def J_word(w):
+        return float(np.mean([J_feat(ear.feat(ear.raw(produce(w, rng, psd), rng)))
+                              for _ in range(n_judge)]))
+
     if start is None:
-        scores = [J_feat(f[0]) for f in feats]
+        scores = ([J_feat(f[0]) for f in feats] if n_percepts == 1 else
+                  [float(np.mean([J_feat(x) for x in f[:n_percepts]])) for f in feats])
         i = int(np.argmin(scores))
         cur, cur_j = words[i], scores[i]
     else:
         cur = start
-        cur_j = J_feat(ear.feat(ear.raw(produce(cur, rng, psd), rng)))
+        cur_j = J_feat(ear.feat(ear.raw(produce(cur, rng, psd), rng))) if n_judge == 1 else J_word(cur)
     for _ in range(steps):
         cand = nudge(cur, rng)
-        j = J_feat(ear.feat(ear.raw(produce(cand, rng, psd), rng)))
+        j = J_feat(ear.feat(ear.raw(produce(cand, rng, psd), rng))) if n_judge == 1 else J_word(cand)
         if j < cur_j:
             cur, cur_j = cand, j
     return cur
