@@ -2583,6 +2583,24 @@ copying works (lesson from E6).
 - **Gate:** if H3a and H3L both hold, the variable-length naming game is
   drafted for review, not run. If either fails: report and stop.
 
+### E3v results (2026-12-12; `e3c/20261212-115242-var-b1000-p5j3`, 22 min, alongside E6-R2)
+
+| method | gen 0 | gen 1 | gen 2 | gen 3 | gen 4 | gen-1 relative |
+|---|---|---|---|---|---|---|
+| babble | 0.99 ± 0.01 | 0.82 ± 0.02 | 0.60 ± 0.03 | 0.49 ± 0.04 | 0.43 ± 0.04 | **0.83 ± 0.02** |
+| search | 0.98 ± 0.01 | 0.80 ± 0.03 | 0.62 ± 0.04 | 0.50 ± 0.03 | 0.44 ± 0.04 | 0.81 ± 0.03 |
+
+- Method rule: −0.02 ± 0.04 → babble.
+- **H3a SUPPORTED** (0.83). **H3L SUPPORTED:** length ρ = 0.98 (per
+  seed 0.95–1.00); exact length copied 84% of the time.
+- Mean length stays at 3.26–3.34 targets over 4 generations: no drift
+  toward shorter or longer words without pressure.
+- Variable-length words are *easier* to tell apart than fixed 2-target
+  words: gen 0 0.99 vs 0.89, and gen 1 0.82 vs 0.65. Length itself is a
+  cue. Caveat: originals were spread uniformly over 1–6 targets, which
+  makes length maximally informative here.
+- **Gate passed:** E7 (draft) goes to review. Not run.
+
 ## E7 (DRAFT, for review, not registered): words find their own length
 **Status:** DRAFT 2026-12-12. Runs only if E3v passes, and after review.
 
