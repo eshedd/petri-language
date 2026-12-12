@@ -1683,6 +1683,33 @@ exploratory).**
     been checked here.
   - Whether agents adapt when taught ("teach") is untested.
 
+**Microphone demo, second session: teaching (2026-12-11,
+exploratory).**
+- Ethan taught the group (circle 15 tokens, square 8, triangle 6, star
+  8, diamond 5), interleaved with untaught, scored attempts.
+- **Agents understanding Ethan rose from 21% of votes (63/300, before
+  any teaching) to 71% (589/830, untaught attempts after teaching).**
+  - By object, after: circle 61%, square 71%, triangle 73%, star 92%,
+    diamond 70%.
+  - Teaching a word got through almost at once: the first teach tokens
+    already drew 6–9 of 10 votes for circle. Teaching one object
+    sometimes hurt another (after diamond was taught, circle attempts
+    drew diamond votes).
+- **The cost to the group** (test with the population saved after the
+  session): agents understand each other **85.8%** vs 91.6% before.
+  Diamond fell 88% → 76%; others dropped by 0–6 points.
+- **The agents' own words barely moved** (0.01–0.68 bark). They adapted
+  their *listening* (human tokens now share their 40-token memories)
+  rather than their pronunciation.
+- **Interpretation:**
+  - A few examples per word let agents learn a human accent, at a
+    modest cost to understanding each other. Categories widen when two
+    "voices" share one memory.
+  - Ethan, in turn, learned some of their words by ear.
+  - This is the "I join in" milestone in miniature: a human learned
+    some words and got understood, after teaching. Exploratory, one
+    person, one population.
+
 ## E5: Does the task make talking pay off? (text track)
 **Status:** drafted.
 

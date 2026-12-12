@@ -72,7 +72,9 @@ Each rung should be a satisfying demo on its own.
    acting alone (the cave).
    *Success:* words emerge for things beyond objects, like directions,
    actions, or warnings.
-4. **I join in.** A human-controlled agent with a microphone.
+4. **I join in.** *First demo 2026-12-11: after teaching ~5–15 examples per
+   word, agents understood Ethan 71% (from 21%); see EXPERIMENTS.md.* A
+   human-controlled agent with a microphone.
    *Success:* I learn a few words and get understood.
 5. **Tribes.** Separate populations, then contact.
    *Success:* a recognizable contact language, with borrowed or merged
