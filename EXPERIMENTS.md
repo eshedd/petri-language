@@ -2071,6 +2071,97 @@ folds) by more than 2.
    - If 2-target words don't beat held vowels at CV 0.10 (T1 fails),
      E6 runs with 2 targets anyway as an exploratory, flagged run.
 
+### E0i results and chosen ear (2026-12-11; `e0g/e0i_fit.json`, `e0e/20261211-221745-e0h`)
+- **E0i FAILED.**
+  - Delta ear, held-out logLik −92.90, with best fit w = 0 (deltas
+    unused).
+  - E0h revised ear −92.79.
+  - Baselines: per-category −91.67, constant −94.82.
+- **Chosen ear (registered rule: best available, UNVALIDATED):** κ 0.25,
+  w 0, σ_s 3.5 dB.
+  - The E0i grid (different draws, σ grid to 6 dB) put σ_s at 3.5 dB
+    rather than E0h's 2 dB.
+  - It now beats the constant-rate baseline, but not the per-category
+    one.
+- **C1 MET:** σ_m = 12.32 dB gives 90.0% (96.9% with σ_m = 0).
+- **V2/C2 FAILED (flagged):**
+  - quiet: onset-to-offset +3.7 ± 0.8;
+  - +5 dB: +0.9 ± 0.6.
+  - So the chosen ear barely benefits from vowel movement in noise,
+    unlike humans. C3 failed (68.7% vs 88.5%).
+- **Every result below that uses this ear is labelled "unvalidated
+  ear".**
+
+## E3c: Can agents copy moving words through the chosen ear?
+**Status:** REGISTERED 2026-12-11, before any non-smoke run. A smoke run
+(1 seed, placeholder ear, numbers hidden) checked the code and timing.
+Results are labelled "unvalidated ear".
+
+**Design:** `experiments/e3c_copying.py`, `experiments/lib/seq_agent.py`.
+- Seeds 0–4. Conditions: k targets (k from E0f-T's rule under the chosen
+  ear) and k = 1 (held control).
+- 10 random original words per seed and condition. Production as
+  E0f-T: tract jitter 3.9%, timing CV 0.10, 450 ms, +5 dB SSN.
+- **Chains of 4 generations.** Each copier is a fresh agent:
+  - its own babble: 200 random k-target words, each heard 5× through the
+    channel, giving its learned metric;
+  - it hears 5 tokens of the previous word (stored with memory noise);
+  - it imitates by (a) the babble item nearest by the objective, or
+    (b) that plus 30 accept-if-better local-search steps (step 0.08
+    unit), each judged on one fresh self-heard production.
+- **Reference listener:** own babble metric, 10 memory exemplars of each
+  original. It identifies 10 fresh tokens of every word at every
+  generation (closed set of 10).
+
+**Hypotheses** (for the moving condition, with the method chosen by the
+rule below):
+- **Method rule:** E6 uses local search if search minus babble-only, in
+  gen-1 identification relative to gen 0, exceeds 2 SE; otherwise
+  babble-only.
+- **H3a:** gen-1 copies are identified as their original at ≥ 2/3 of
+  gen-0 accuracy (mean over seeds).
+- **H3b:** gen-4 copies keep ≥ 50% of the original's articulatory path
+  length (median per seed, then mean).
+- Reported: the held control under both methods; all generations.
+- **E6 runs whatever the outcome.** If H3a fails, E6's results are also
+  flagged "copying doesn't preserve words".
+
+## E6 (moving-word naming game): registration
+**Status:** REGISTERED 2026-12-11, superseding the E6 draft and hold
+below. Results are labelled "unvalidated ear".
+
+**Design:** `experiments/e6_moving_naming.py`.
+- 10 agents, 20 objects, 20,000 games (half of E1's H1c, for compute).
+  Seeds 0–4, the moving condition (k from E0f-T) and held (k = 1) paired
+  on seeds.
+- **Ear:** the chosen ear; recognition by 5-nearest-exemplar mean DTW
+  over a FIFO memory of 40 per object.
+- **Hearer:** stores every token. On the 1st, 11th, 21st… store of an
+  object, it re-imitates that object's word toward its last 10
+  exemplars, by the E3c-chosen method (search = 10 steps).
+- **Speaker:**
+  - invents a random babble word when it has none;
+  - self-monitors with 1 redraw, or 3 after a misunderstanding with that
+    competitor (E1-A3).
+  - **Shift away, sequence version:** after a misunderstanding (o heard
+    as o′), b(o, o′) rises by 0.1 (cap 0.5). The speaker then takes 5
+    local-search steps on its word for o, minimizing
+    D(word, mem o) − Σ b·D(word, mem o′), over the 2 largest b.
+- **Test:** each speaker says each object 5 times (with self-monitoring);
+  every other agent recognizes.
+  - Test success = mean over speaker × hearer × object.
+  - "Communicable" means per-object success ≥ 80%.
+
+**Hypotheses:**
+- **H6a (primary):** test success, moving minus held, > 2 paired SE.
+- **H6b:** target reuse in the moving condition, compared with random
+  vocabularies of the same size and k.
+  - Measure: targets per cluster, from single-linkage clustering in
+    unit articulation space at 0.10.
+  - Criterion: agents minus random > 2 SE.
+- Reported: communicable objects, last-1,000-game success, path
+  length, run time.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
