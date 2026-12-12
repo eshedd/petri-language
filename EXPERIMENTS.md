@@ -2513,6 +2513,21 @@ Run: `e3c_copying --k 2 --babble 1000 --percepts 5 --judge 3`.
   this one-way chain is a harsher test than the game.
 - Per the registration: E6 with these settings is proposed, not run.
 
+## E3f: Is a 200-word babble enough when judging is averaged?
+**Status:** REGISTERED 2026-12-12, before any run.
+
+**Why:** E3e's settings (1,000 babble × 5 percepts) cost about 25× more
+per re-imitation in E6. Check whether the cheaper babble passes too.
+
+**Design:** E3e exactly, except copier babble **200**
+(`e3c_copying --k 2 --percepts 5 --judge 3`).
+
+**Hypothesis:** H3a as registered (gen-1 relative ≥ 2/3, method by the
+E3c rule).
+- **Passes:** E6 will use 200 babble, 5 percepts, judge 3.
+- **Fails:** E6 will use E3e's 1,000 babble.
+- Either way E6 is proposed, not run automatically.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
