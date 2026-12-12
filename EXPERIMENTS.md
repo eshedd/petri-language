@@ -1727,7 +1727,8 @@ length.
   (C1–C3) and re-run E0f/E0f-T.
 
 ### E0e-A1: fix the ear's length bias, re-validate, re-run E0f
-**Status:** REGISTERED 2026-12-11, before any run with the fixed ear.
+**Status:** DONE 2026-12-11 (results below). Registered before any run
+with the fixed ear.
 
 **Change (one line):** the DTW match step is weighted 2 instead of 1
 (Sakoe & Chiba 1978 symmetric form), so the n + m normalization gives a
@@ -1750,6 +1751,52 @@ true per-frame average. Check on pure-noise sequences of the same sound
    - The original results stay above as the record.
    - **The A1 results supersede them** for decisions (E6 word format,
      capacity figures).
+
+### E0e-A1 results (2026-12-11)
+**Ear re-validation** (`e0e/20261211-192440-a1`):
+- **C1 MET:** σ_frame = 9.19 dB gives 90.0%.
+- **C2 SUPPORTED:** onset-to-offset tracks vs flat tracks, quiet 76.9% vs
+  67.3% (+9.6 ± 0.8); +5 dB 60.5% vs 55.5% (+5.0 ± 1.5).
+- **C3 FALSIFIED (secondary):** 76.9% vs human 88.5%, 11.6 points short
+  (the original ear: 80.0%).
+
+**E0f / E0f-T re-runs** (σ 9.19; `e0f/*-a1`). K* at +5 dB, mean ± SD over
+seeds 0–9:
+
+| timing CV | held | 2-target | 3-target | 2 − held | 3 − 2 |
+|---|---|---|---|---|---|
+| 0 | 8.8 ± 1.2 | 14.5 ± 3.0 | 10.1 ± 1.4 | +5.7 ± 1.2 | −4.4 ± 1.1 |
+| 0.10 | 8.8 ± 2.0 | 11.0 ± 2.7 | 9.4 ± 2.7 | +2.2 ± 0.9 | −1.6 ± 1.2 |
+| 0.20 | 7.7 ± 1.3 | 10.8 ± 1.2 | 9.2 ± 2.8 | +3.1 ± 0.4 | −1.6 ± 1.1 |
+
+Clean: held 38.4 ± 4.6; both moving formats ≥ 60 on every seed.
+
+- **Registered verdicts:**
+  - H0f SUPPORTED;
+  - T1 SUPPORTED (narrowly: +2.2 vs 2 SE = 1.8);
+  - T2 SUPPORTED;
+  - secondary (a) "3 beats 2" FAILED in all three.
+- **By the decision rule, E6 uses 2 targets.**
+- Backward check: held 8.8 vs 9.5 ± 1.6 (static ear). Consistent.
+
+**Interpretation: the moving-word capacity depends on an unvalidated
+property of the ear.**
+- Both ears agree that 2-target words beat held vowels in noise (6/6
+  registered tests).
+- But the size of the gain differs several-fold between two ears that
+  differ only in DTW step weighting: at human timing, 2.7× vs 1.25×.
+  And 3-target words go from best to worst.
+- **A likely mechanism (not yet tested):** with weight 2, warping costs
+  nothing extra per frame. Without a slope constraint, the alignment can
+  stretch and squash freely, which erases the order and segment
+  information that multi-target words carry. The old weighting
+  penalized warping implicitly, but in a length-biased way.
+- Both ears were validated only on single vowels (held, or one glide);
+  neither on multi-part sounds. **Until the ear's handling of sequences
+  is checked against human perception, moving-word capacity figures
+  are not trustworthy, and neither is the 2-vs-3 decision.**
+- What we can say: movement adds some capacity in noise, from about
+  1.25× to 4× depending on the ear.
 
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
