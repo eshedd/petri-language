@@ -2031,6 +2031,46 @@ experiments report results under each candidate ear.
 an unvalidated ear into capacity figures. The decision on how to
 proceed goes to Ethan.
 
+## E0i: Spectral-change features, and the ear used from here on
+**Status:** REGISTERED 2026-12-11, before fitting. Ethan approved running
+E0i, the copying check and E6 in succession overnight, with every
+decision rule fixed in advance.
+
+**Why:** E0h's best ear can't predict Ethan's trial-level ABX responses
+better than his average score. Its failures point one way: humans
+under-hear static spectral detail and over-hear changes in movement
+structure.
+- Human hearing is especially sensitive to spectral change.
+- Standard speech recognition adds regression "delta" features
+  (frame-to-frame change over ±2 frames) for this reason.
+
+**Ear family:** the E0h ear plus w × deltas of the whitened frames,
+appended to each frame. Internal noise propagates into the deltas.
+w = 0 is the E0h revised ear.
+- Grid: κ ∈ {0, 0.25, 0.5, 1, 2, 4}, w ∈ {0, 0.5, 1, 2, 4}, σ_s 0–6 dB
+  (step 0.5), lapse 0–0.4.
+- 200 draws per trial; the same folds as E0h.
+- Code: `experiments/e0i_delta_fit.py`.
+
+**Primary (stricter bar):** the delta ear's summed held-out
+log-likelihood beats the **per-category-rate baseline** (−91.67 on these
+folds) by more than 2.
+- **Pass:** the delta ear is the validated ear.
+- **Fail:** "best available" = whichever of the delta ear and the E0h
+  revised ear has the higher held-out log-likelihood, labelled
+  **unvalidated**. All later results carry that label.
+
+**Then, with the chosen ear (κ, w, σ_s fixed at its full-data fit):**
+1. **C1:** σ_m fitted by bisection so held P&B vowels reach 90% at
+   +5 dB. If that's unreachable even at σ_m ≈ 0, the run proceeds at
+   σ_m = 0.25, flagged. **V2:** C2 is reported, also flagged if it
+   fails.
+2. **E0f and E0f-T** re-run with the chosen ear (same hypotheses, seeds
+   and the 2-vs-3 rule at CV 0.10). Their verdict sets E6's number of
+   targets.
+   - If 2-target words don't beat held vowels at CV 0.10 (T1 fails),
+     E6 runs with 2 targets anyway as an exploratory, flagged run.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:

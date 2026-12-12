@@ -50,7 +50,7 @@ def _pad(tokens):
     return A, lens
 
 
-def evaluate(cal, cl, test, tl, rng, k_max, kappa=0.0):
+def evaluate(cal, cl, test, tl, rng, k_max, kappa=0.0, delta_w=0.0):
     '''cal (P, L, T, F), test (P, R, T, F) zero-padded noisy percepts with
     lengths cl (P, L), tl (P, R).'''
     P = cal.shape[0]
@@ -58,6 +58,13 @@ def evaluate(cal, cl, test, tl, rng, k_max, kappa=0.0):
     mu, W = ED.whitener([cal[p, r, :cl[p, r]] for p in range(P) for r in range(cal.shape[1])], lab)
     cal = np.ascontiguousarray((cal - mu) @ W)
     test = np.ascontiguousarray((test - mu) @ W)
+    if delta_w:                          # E0i: deltas per token on its true length
+        def aug(A, ln):
+            out = np.zeros(A.shape[:-1] + (2 * A.shape[-1],))
+            for idx in np.ndindex(*A.shape[:2]):
+                out[idx][:ln[idx]] = ED.add_deltas(A[idx][:ln[idx]], delta_w)
+            return out
+        cal, test = aug(cal, cl), aug(test, tl)
     F = cal.shape[-1]
     # separability from SEP_TOKENS calibration tokens per item
     S = cal[:, :SEP_TOKENS].reshape(-1, cal.shape[2], F)
@@ -95,7 +102,7 @@ def evaluate(cal, cl, test, tl, rng, k_max, kappa=0.0):
 
 
 def job(args):
-    seed, n, psd, pool, k_max, snrs, timing_cv, sigma, sigma_m, kappa = args
+    seed, n, psd, pool, k_max, snrs, timing_cv, sigma, sigma_m, kappa, delta_w = args
     sigma_cal = float(np.hypot(sigma, sigma_m))      # E0h: stored exemplars carry memory noise
     rng = np.random.default_rng([seed, 31, n])
     items = [item(rng, n) for _ in range(pool)]
@@ -122,7 +129,7 @@ def job(args):
     for snr in snrs:
         A, lens = _pad(seqs[snr])                              # (P, L+TEST, Tmax, F)
         erng = np.random.default_rng([seed, 33, n, 0 if snr is None else snr + 50])
-        out['clean' if snr is None else f'{snr:+d} dB'] = evaluate(A[:, :L], lens[:, :L], A[:, L:], lens[:, L:], erng, k_max, kappa)
+        out['clean' if snr is None else f'{snr:+d} dB'] = evaluate(A[:, :L], lens[:, :L], A[:, L:], lens[:, L:], erng, k_max, kappa, delta_w)
     return seed, n, out
 
 
@@ -134,6 +141,7 @@ def main():
     ap.add_argument('--sigma-frame', type=float, default=SIGMA_FRAME,
                     help='ear internal noise (dB per frame); E0e-A1 value for re-runs')
     ap.add_argument('--sigma-m', type=float, default=0.0, help='E0h memory noise on stored exemplars (dB)')
+    ap.add_argument('--delta-w', type=float, default=0.0, help='E0i delta-feature weight')
     ap.add_argument('--kappa', type=float, default=0.0, help='E0h warping penalty (0 = E0e-A1 ear)')
     ap.add_argument('--tag', default='', help='suffix for the results folder')
     ap.add_argument('--noisy-only', action='store_true', help='E0f-T: +5 dB only')
@@ -144,7 +152,7 @@ def main():
     k_max = 20 if args.quick else K_MAX
     psd = speech_ltas()
     snrs = [5] if args.noisy_only else SNRS
-    jobs = [(s, n, psd, pool, k_max, snrs, args.timing_cv, args.sigma_frame, args.sigma_m, args.kappa) for s in range(seeds) for n in CONDITIONS]
+    jobs = [(s, n, psd, pool, k_max, snrs, args.timing_cv, args.sigma_frame, args.sigma_m, args.kappa, args.delta_w) for s in range(seeds) for n in CONDITIONS]
     jobs.sort(key=lambda j: -j[1])      # heavier first
     res = []
     with Pool() as p:
@@ -182,7 +190,7 @@ def main():
                        f'{"-a1" if ED.DIAG_WEIGHT == 2.0 and not args.tag else ""}{args.tag}')
     d.mkdir(parents=True, exist_ok=True)
     (d / 'results.json').write_text(json.dumps(dict(
-        summary=summary, h0f=h0f, quick=args.quick, timing_cv=args.timing_cv, sigma_frame=args.sigma_frame, sigma_m=args.sigma_m, kappa=args.kappa, diag_weight=ED.DIAG_WEIGHT,
+        summary=summary, h0f=h0f, quick=args.quick, timing_cv=args.timing_cv, sigma_frame=args.sigma_frame, sigma_m=args.sigma_m, kappa=args.kappa, delta_w=args.delta_w, diag_weight=ED.DIAG_WEIGHT,
         runs=[dict(seed=s, targets=n, results=o) for s, n, o in res],
         elapsed_s=time.time() - t0), indent=1, default=float))
     print(f'outputs in {d}')

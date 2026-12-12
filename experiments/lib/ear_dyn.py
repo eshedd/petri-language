@@ -32,6 +32,8 @@ DIAG_WEIGHT = 2.0     # E0e-A1 (was 1.0 in E0e)
 # step 2 * c. kappa = 0 is the E0e-A1 ear; kappa = 1 ranks paths exactly as the
 # original E0e ear (all costs x2), so both earlier ears are members of this family.
 KAPPA = 0.0
+# E0i: weight of spectral-change (delta) features appended to whitened frames.
+DELTA_W = 0.0
 
 
 def sequence(audio, sr):
@@ -76,16 +78,26 @@ def whitener(train, labels, shrink=1e-6):
     return means.mean(0), V @ np.diag(v ** -0.5) @ V.T
 
 
+def add_deltas(x, w):
+    '''E0i: append w * spectral-change features (regression deltas over +-2
+    frames, as in standard speech recognition) to whitened frames x (T, F).'''
+    if w == 0:
+        return x
+    p = np.concatenate([x[:1], x[:1], x, x[-1:], x[-1:]])
+    d = (2 * (p[4:] - p[:-4]) + (p[3:-1] - p[1:-3])) / 10.0
+    return np.ascontiguousarray(np.hstack([x, w * d]))
+
+
 class Listener:
-    def __init__(self, train, labels, kappa=KAPPA):
-        self.kappa = kappa
+    def __init__(self, train, labels, kappa=KAPPA, delta_w=DELTA_W):
+        self.kappa, self.delta_w = kappa, delta_w
         self.labels = np.asarray(labels)
         self.mu, self.W = whitener(train, labels)
-        self.train = [np.ascontiguousarray((t - self.mu) @ self.W) for t in train]
+        self.train = [add_deltas(np.ascontiguousarray((t - self.mu) @ self.W), delta_w) for t in train]
         self.cats = np.unique(self.labels)
 
     def classify(self, seq):
-        x = np.ascontiguousarray((seq - self.mu) @ self.W)
+        x = add_deltas(np.ascontiguousarray((seq - self.mu) @ self.W), self.delta_w)
         d = np.array([dtw(x, t, self.kappa) for t in self.train])
         score = [np.mean(np.sort(d[self.labels == c])[:K_NEAREST]) for c in self.cats]
         return self.cats[int(np.argmin(score))]
