@@ -2312,6 +2312,13 @@ vowels reach 90% at +5 dB. The human figure comes from a different task:
   data from one listener (E0h/E0i), although the full ear did not beat
   the baselines there.
 
+**E6-D2: memory-noise sweep (registered 2026-12-12, descriptive).**
+Same design as E6-D (held words, 10 agents, 5 objects, 10,000 games,
+seeds 0–4), σ_m = 3, 6, 9 dB, added to the 0 and 12.32 dB arms already
+run. No hypothesis: it reports how test success falls with memory noise
+(a cliff or a slope), so the σ_m chosen next can be judged by its cost.
+No smoke run; the code is unchanged from E6-D.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
