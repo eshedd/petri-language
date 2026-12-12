@@ -2583,6 +2583,59 @@ copying works (lesson from E6).
 - **Gate:** if H3a and H3L both hold, the variable-length naming game is
   drafted for review, not run. If either fails: report and stop.
 
+## E7 (DRAFT, for review, not registered): words find their own length
+**Status:** DRAFT 2026-12-12. Runs only if E3v passes, and after review.
+
+**Framing** (Ethan, 2026-12-12): a progression of environments, each
+adding a pressure people live with, rather than a parameter sweep:
+1. **Speaking costs effort** (this experiment).
+2. **Time pressure:** tasks where a slow message arrives too late.
+3. **Memory limits:** long, unstructured new words are hard to remember.
+Each stage keeps the previous ones. Word length, and later structure,
+should come out of these pressures, not be set.
+
+**World:** 10 agents, 10 objects. Objects come up with **uneven
+frequency**: object of rank r is chosen with probability ∝ 1/r, as with
+common and rare things in real environments (a world property; logged
+in the deviation log if adopted).
+
+**Words:** 1–6 targets × 150 ms (E3v). Invented words are random babble
+items, so they start at a mix of lengths.
+
+**Pressures:**
+- **Effort:** every place an agent chooses a word adds λ × (number of
+  targets) to its objective. That covers adopting a word for an object,
+  re-imitating it, and shifting away after a misunderstanding.
+- **Reduction through use** (draft choice): after a successful game, the
+  speaker sometimes (p = 0.1) tries its word with one target deleted. It
+  keeps the shorter form only if its own self-monitoring still
+  recognises it as that object (3 of 3 productions). Frequent words get
+  more chances to shrink simply because they're used more. This is the
+  usage-based account of why common words are short (Bybee; Zipf),
+  modelled as an opportunity, not a rule about frequency.
+- **Confusion** still pushes words apart (shift away, E1-A4/E6). Insert
+  moves let a word grow when that helps.
+
+**Conditions:** λ = 0 (speaking is free) and one λ > 0, fixed before the
+run by a calibration with no agents: about the distance gain the ear
+gets from one extra target. Two further values are reported as context.
+
+**Hypotheses (draft):**
+- **H7a, words differ in length:** final vocabularies with λ > 0 use
+  more than one length (between-object SD of length > 0.5 targets).
+- **H7b, abbreviation:** Spearman ρ(object frequency, word length) < 0,
+  more negative than the λ = 0 control by > 2 SE (paired on seed). This
+  is the Zipf's-law-of-abbreviation test.
+- **H7c, it still works:** test success ≥ 80%, as E1 H1b (10 agents).
+- Reported: length distributions per object, success curves, and audio
+  of each final vocabulary for listening.
+
+**Open for review:**
+- whether reduction-through-use is a fair environment property or
+  builds in the answer;
+- how λ should be set;
+- 10 objects as a start (compute; longer words cost more).
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
