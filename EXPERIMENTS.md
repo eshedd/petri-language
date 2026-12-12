@@ -1552,61 +1552,73 @@ synthesizer can follow formant tracks; a timing test.
   held-vowel performance identical to A4 at the fit point.
 
 ## E0f: How many moving words can the channel carry?
-**Status:** DRAFT for review (2026-12-11). Not registered. The only
-thing run is a design check (below).
+**Status:** REGISTERED 2026-12-11, before the confirmatory run. The
+2-target condition was added at Ethan's suggestion before registration.
 
-**Question:** do 3-target moving words carry more distinguishable words
-than held vowels, under the same synth, ear and room noise? E0 measured
-held vowels at K* ≈ 9.5 at +5 dB (H0c″) before any agents existed. This
-is the same step for moving words, and it decides whether E6's capacity
-question (H6a) is worth asking.
+**Question:** do words that move between articulatory targets carry more
+distinguishable words than held vowels, under the same synth, ear and room
+noise? E0 measured held vowels at K* ≈ 9.5 at +5 dB (H0c″) before any
+agents existed. This is the same step for moving words, and it decides
+whether E6's capacity question is worth asking, and with how many targets.
 
-**Design check (exploratory, 2026-12-11):** does the tract reach each
-target? Over 25 random 3-target words per length, the median remaining
-distance to the target at the end of a segment was 4% of the move at
-100 ms, 1% at 150 ms and 0% at 200 or 250 ms (F1/F2 bark; moves > 1 bark
-only). So 150 ms segments do reach their targets.
+**Design check (exploratory):** the tract reaches its targets. Over 25
+random 3-target words per length, the median remaining distance to the
+target at the end of a segment was 4% of the move at 100 ms, 1% at 150 ms
+and 0% at 200 ms or more (F1/F2 bark; moves > 1 bark only).
+
+**Disclosure:**
+- Two quick smoke runs (2 seeds, pool 40, k_max 20) were used for timing.
+  Their outputs were meant to be hidden, but one progress line showed a
+  held-word K* from the first: clean 20 (= k_max), +5 dB 9, for one seed.
+  No moving-word values were seen.
+- One full-size job was timed on seed 99 (not a test seed): 125 s on one
+  core. Results were not printed.
 
 **Design** (E0 v3 / H0c″ protocol, changed only where needed):
-- Per seed, a pool of 150 random items:
-  - **held:** one random articulation rendered as 450 ms;
-  - **moving:** 3 independent random articulations, 150 ms each (lips
-    open, no closures, as held).
-- Both go through the same renderer (`render_sequence`; a held item is 3
-  identical targets).
-- Fixed voice (140 Hz, 0.6). Tract jitter 3.9% applied independently to
-  every target of every token. +5 dB speech-shaped noise (agents'
-  LTAS), plus clean.
-- **Ear: E0e for both** (σ_frame 8.03 dB per frame, DTW, whitener from
-  token-mean patterns). Using one ear for both conditions keeps the
-  comparison fair.
-- L = 40 calibration tokens and 6 test tokens per item; 10 seeds.
-- **Nested sets:** greedy max-min separability as in E0. Separability
-  for items i, j = mean DTW distance between 5 calibration tokens of
-  each, divided by the sum of their within-item mean DTW spreads.
+- **Conditions:** words of **1 (held), 2 or 3 targets**, all exactly 42
+  control blocks (448 ms). Segments are 448, 224 and 149 ms. Targets are
+  independent random voiced articulations, lips open, no closures.
+- Per seed and condition: a pool of 150 random items. Rendered with
+  `render_sequence`, the tract settling on the first target before
+  recording.
+- Fixed voice (140 Hz, 0.6). Tract jitter 3.9%, drawn independently for
+  each target of each token.
+- Environment: clean, and +5 dB speech-shaped noise (agents' LTAS).
+- **Ear: E0e for all conditions** (σ_frame 8.03 dB per frame, DTW,
+  whitener fitted on token-mean patterns of calibration tokens).
+- L = 40 calibration tokens and 6 test tokens per item; 10 seeds (0–9).
+- **Nested sets:** greedy max-min separability as in E0. Separability for
+  items i, j = mean DTW distance between the first 5 calibration tokens of
+  each, divided by the sum of their within-item mean DTW distances.
   k_max = 60.
-- **Classification:** each test token goes to the selected item whose 5
-  nearest calibration exemplars have the smallest mean DTW distance
-  (the E0e listener). K* = the largest k with accuracy ≥ 90%. A
-  shuffled-label control is computed as in E0.
+- **Classification:** each test token goes to the item (among the first k
+  selected) whose 5 nearest calibration exemplars have the smallest mean
+  DTW distance. K* = the largest k with accuracy ≥ 90%. A shuffled-label
+  control is stored as in E0.
+- Code: `experiments/e0f_moving_capacity.py`.
 
 **Hypotheses:**
-- **H0f:** at +5 dB, mean K*(moving) exceeds K*(held) by > 2 SE (paired
-  by seed).
+- **H0f (primary):** at +5 dB, mean K*(2-target) exceeds K*(held) by
+  more than 2 paired SE across seeds.
 - **Secondary:**
-  - K* ratio moving/held, and whether K*(moving) ≥ 20 (the E1 H1c size);
-  - clean-condition K*;
-  - *backward check:* K*(held) under the E0e ear vs 9.5 ± 1.6 from the
-    static ear (H0c″). This is reported, not a criterion: the ears agree
-    only at the vowel benchmark, and items here are 450 ms rather than
-    400 ms.
-- **Falsified if** H0f fails. That would mean 3-target words gain no
-  capacity, so E6's capacity question is moot and the word format needs
-  rethinking.
+  - (a) K*(3-target) exceeds K*(2-target) by more than 2 paired SE at
+    +5 dB;
+  - (b) K*(3) − K*(held);
+  - (c) whether any condition reaches K* ≥ 20 (E1 H1c's size);
+  - (d) the clean condition;
+  - (e) *backward check:* K*(held) under the E0e ear vs 9.5 ± 1.6 from
+    the static ear (H0c″). This is reported, not a criterion: the ears
+    agree only on the vowel benchmark, and items here are 448 ms rather
+    than 400 ms.
+- K* hitting k_max = 60 for any seed is flagged; its mean is then a
+  lower bound.
+- **Falsified if** H0f fails. That would mean two targets give no
+  capacity gain, so E6 should not use 2-target words. If (a) passes
+  anyway, E6 uses 3 targets; if not, the word format needs rethinking.
+- **If H0f holds and (a) fails,** E6 uses 2 targets (smaller search, no
+  measured benefit from a third).
 
-**Cost:** about 140k renders plus DTW on the top 60 items per seed and
-condition. The estimate comes from a timing test before registration;
-the target is < 30 min.
+**Cost:** 30 jobs, about 2 min each on one core; about 11 min total.
 
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked

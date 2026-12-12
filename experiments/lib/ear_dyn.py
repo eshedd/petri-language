@@ -79,3 +79,13 @@ class Listener:
         d = np.array([dtw(x, t) for t in self.train])
         score = [np.mean(np.sort(d[self.labels == c])[:K_NEAREST]) for c in self.cats]
         return self.cats[int(np.argmin(score))]
+
+
+@njit(cache=True)
+def dtw_matrix(X, Y):
+    '''DTW distances between every token in X (n, T, F) and Y (m, T2, F).'''
+    out = np.empty((X.shape[0], Y.shape[0]))
+    for i in range(X.shape[0]):
+        for j in range(Y.shape[0]):
+            out[i, j] = dtw(X[i], Y[j])
+    return out
