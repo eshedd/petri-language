@@ -18,8 +18,45 @@ Milestones beyond that I'm excited about:
 ## The spirit: assert nothing but the constraints
 
 The goal is to produce something with the traits of language **without
-imposing linguistic structure**. The only things we impose are human-like
-constraints. If it's not on the list below, the agents have to invent it.
+imposing linguistic structure**. If it's not on the list below, the agents
+have to invent it.
+
+**Refined 2026-12-12:**
+- **Design the environment, not the language.** Limits on bodies, ears and
+  the world (how the tract moves, noise, the cost of speaking, what there
+  is to talk about) are fair game. Limits on the words themselves (fixed
+  length, fixed structure) are not.
+- **Make the space of possible utterances bigger than the answer, and let
+  pressures choose within it.** Word length, structure and complexity
+  should come out of costs and needs, not be set.
+- **Human likeness is a tool, not the claim.** It's worth having where it
+  makes the language more interesting, or easier for a person to hear,
+  learn and speak back. Elsewhere we may deviate, but every deviation goes
+  in the log below with its reason.
+- The project sits among other ways communication can arise (bee dances,
+  prairie-dog calls). Other channels may come later. The voice is kept
+  because its sounds are ones a person can hear and roughly make.
+
+**Priorities (2026-12-12):**
+1. A language that survives and changes across generations, with traceable
+   word lineages.
+2. Growing size and complexity: beyond naming objects, toward relations
+   (spatial, temporal, between objects), driven by a world that needs them.
+3. Pressures: noise, population size, splits and contact.
+4. A person learning it and cooperating with the agents.
+5. Later: other channels; questions about language and consciousness.
+
+### Deviation log (where the model departs from humans, and why)
+| Deviation | Why | Since |
+|---|---|---|
+| One shared vocal tract; no talker differences | Simplicity; talker normalization is a separate problem | E0 |
+| Voice fixed at 140 Hz, tenseness 0.6 (no prosody or tone) | Keeps the sound space small while basics are tested | E0b |
+| No tongue-tip closures or frication | Not available in our Pink Trombone port | E6 draft |
+| Ear's memory noise σ_m = 0 (sensory σ_s = 3.5 dB) | The human target that required 12.3 dB includes 43 mixed talkers and untrained listeners; single-voice practised listeners are at ceiling; 0–3 dB give the same results (E6-D2) | E6-R |
+| Ear's sensory noise from one listener's ABX data; no ear version beat a per-category baseline | Further listening judged not worth its cost; the ear is a documented choice, not validated | E0i |
+| Imitation: 1,000 babbles, each self-heard 5×; choices judged on averaged self-hearings | Single noisy judgements made copying fail (E3d–E3f) | E3e |
+| Words of fixed length (2 targets, 450 ms) | Tractability. **To be replaced** by variable-length utterances with a cost of speaking | E6 |
+| Everyday noise fixed at +5 dB SNR speech-shaped | A typical everyday level; distance and overlapping talkers not modelled | A3 |
 
 ### Imposed constraints (keep this list honest and short)
 | Constraint | Status | Notes |
