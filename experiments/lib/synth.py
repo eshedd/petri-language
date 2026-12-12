@@ -112,3 +112,29 @@ def add_noise(audio: np.ndarray, snr_db, rng: np.random.Generator) -> np.ndarray
         return audio
     p_noise = np.mean(audio ** 2) / (10 ** (snr_db / 10))
     return audio + rng.normal(0, np.sqrt(p_noise), size=audio.shape)
+
+
+def render_sequence(arts, segment: float = 0.15, settle: float = 0.15,
+                    seed: int = 0, sample_rate: int = SAMPLE_RATE,
+                    losses: dict = None) -> np.ndarray:
+    """
+    Render a sequence of articulation targets, each held as the target for
+    `segment` seconds (rounded to whole control blocks). The tract moves
+    toward each new target at the synthesizer's own speed, so short segments
+    may not reach their targets. The tract first settles on the first target
+    for `settle` seconds, which are dropped. Pitch and tenseness are taken
+    per target.
+    """
+    seg_blocks = max(1, int(round(segment * sample_rate / BLOCK)))
+    set_blocks = int(math.ceil(settle * sample_rate / BLOCK))
+    per = [set_blocks + seg_blocks] + [seg_blocks] * (len(arts) - 1)
+    targets = np.concatenate([np.tile(tract_targets(a.tongue_index, a.tongue_diameter,
+                                                    a.lips), (n, 1))
+                              for a, n in zip(arts, per)])
+    col = lambda f: np.concatenate([np.full(n, float(f(a))) for a, n in zip(arts, per)])
+    n_blocks = len(targets)
+    noise = np.random.default_rng(seed).random(n_blocks * BLOCK)
+    audio = synthesize(targets, col(lambda a: a.velum), col(lambda a: a.pitch),
+                       col(lambda a: a.tenseness), noise, float(sample_rate),
+                       **(LOSSES if losses is None else losses))
+    return audio[set_blocks * BLOCK:]
