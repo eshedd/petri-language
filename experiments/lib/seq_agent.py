@@ -29,6 +29,12 @@ WORD_S, TIMING_CV, JITTER, SNR = 0.45, 0.10, 0.039, 5
 KEYS = ['tongue_index', 'tongue_diameter', 'lips', 'velum']
 BABBLE, SELF_HEARINGS = 200, 5
 STEP = 0.08                    # local-search step (unit articulation space)
+# Variable-length words (E3v): k <= 0 means each word has 1..LMAX targets,
+# each held SEG_S seconds (set via env so spawned workers inherit it).
+# Unset, words have a fixed total duration WORD_S (E3c-E6 behaviour).
+import os as _os
+SEG_S = float(_os.environ['SEQ_SEG_S']) if _os.environ.get('SEQ_SEG_S') else None
+LMAX = int(_os.environ.get('SEQ_LMAX', 6))
 
 
 def load_ear(path=None):
@@ -51,7 +57,28 @@ def from_unit(u, like):
 
 
 def random_word(rng, k):
+    if k <= 0:                                          # variable length (E3v)
+        k = int(rng.integers(1, LMAX + 1))
     return [E.voiced(Articulation.random(rng)) for _ in range(k)]
+
+
+def mutate(word, rng, step=STEP):
+    '''Variable-length local-search move (E3v): with equal probability nudge a
+    target, insert a copy of a neighbouring target (nudged), or delete a
+    target. Insert/delete are skipped at the length limits (then nudge).'''
+    move = int(rng.integers(3))
+    if move == 1 and len(word) < LMAX:
+        w = list(word)
+        i = int(rng.integers(len(w) + 1))
+        src = w[min(i, len(w) - 1)]
+        d = rng.normal(size=len(KEYS))
+        w.insert(i, from_unit(to_unit(src) + step * d / np.linalg.norm(d), src))
+        return w
+    if move == 2 and len(word) > 1:
+        w = list(word)
+        del w[int(rng.integers(len(w)))]
+        return w
+    return nudge(word, rng, step)
 
 
 def nudge(word, rng, step=STEP):
@@ -67,7 +94,7 @@ def produce(word, rng, psd):
     '''Audio (16 kHz) of one production of word, as it arrives at a listener.'''
     n = len(word)
     sd = np.sqrt(np.log(1 + TIMING_CV ** 2))
-    segs = WORD_S / n * np.exp(rng.normal(-sd ** 2 / 2, sd, n))
+    segs = (SEG_S if SEG_S else WORD_S / n) * np.exp(rng.normal(-sd ** 2 / 2, sd, n))
     prod = [E.voiced(a.jittered(rng, scale=JITTER)) for a in word]
     x = to_ear_rate(render_sequence(prod, segment=segs, seed=int(rng.integers(2 ** 31))),
                     SAMPLE_RATE, EAR_SR)
@@ -113,7 +140,8 @@ def babble(rng, k, psd, params, n=None):
     return words, ear, feats
 
 
-def imitate(target, rng, psd, ear, words, feats, steps, repel=(), start=None, n_percepts=1, n_judge=1):
+def imitate(target, rng, psd, ear, words, feats, steps, repel=(), start=None, n_percepts=1, n_judge=1,
+            var=False):
     '''Choose a word whose own productions sound like the exemplars in
     `target` (list of feature percepts), optionally away from competitors:
     objective J = D(c, target) - sum(b * D(c, other)) for (b, other) in repel.
@@ -139,7 +167,7 @@ def imitate(target, rng, psd, ear, words, feats, steps, repel=(), start=None, n_
         cur = start
         cur_j = J_feat(ear.feat(ear.raw(produce(cur, rng, psd), rng))) if n_judge == 1 else J_word(cur)
     for _ in range(steps):
-        cand = nudge(cur, rng)
+        cand = mutate(cur, rng) if var else nudge(cur, rng)
         j = J_feat(ear.feat(ear.raw(produce(cand, rng, psd), rng))) if n_judge == 1 else J_word(cand)
         if j < cur_j:
             cur, cur_j = cand, j

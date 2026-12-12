@@ -2554,6 +2554,35 @@ moving k = 2 vs held, paired), with every setting fixed by earlier tests:
   success vs chance (5%) for each condition.
 - Estimated 3–5 h, all 10 jobs at once.
 
+## E3v: Can agents copy words whose length they must also guess?
+**Status:** REGISTERED 2026-12-12. A smoke run (1 seed) checked the code
+and timing; only its error count and final line were viewed, no scores.
+
+**Why:** step 1 of the 2026-12-12 plan (VISION.md) replaces fixed-length
+words with variable-length ones. A naming game is only worth running if
+copying works (lesson from E6).
+
+**Design:** `e3c_copying.py` with `--k 0`, `SEQ_SEG_S=0.15`, ear
+`ear_e6r.txt`, imitation as E3e (copier babble 1,000, 5 percepts, judge
+3).
+- **Words:** 1–6 articulatory targets (uniform), each held 150 ms
+  (timing CV 0.10), so 150–900 ms long. The same applies to originals,
+  babble and the reference listener's babble (200).
+- **Local search moves** (search method): nudge a target, insert a
+  nudged copy of a neighbour, or delete a target, with equal
+  probability.
+- Seeds 0–4 as E3c, both methods. No held control: length is the thing
+  under test.
+
+**Hypotheses** (method by the E3c rule):
+- **H3a:** gen-1 relative identification ≥ 2/3.
+- **H3L:** gen-1 copies keep the originals' length ordering: Spearman
+  ρ(original length, gen-1 length) ≥ 0.5 (mean over seeds).
+  - Also reported: exact-length agreement, and mean length per
+    generation (do copies drift shorter or longer?).
+- **Gate:** if H3a and H3L both hold, the variable-length naming game is
+  drafted for review, not run. If either fails: report and stop.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
