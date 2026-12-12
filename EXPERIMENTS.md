@@ -1440,6 +1440,77 @@ including 6% of random sounds).
 - The missing effort cost (H&H's hypo side) remains a real gap in
   realism. It just isn't producing extreme vocabularies at 5 words.
 
+## E0e: An ear for sounds that change over time
+**Status:** DRAFT for review (2026-12-11). Not registered. Nothing has
+been implemented or run.
+
+**Why:** the A4 ear averages a sound into one excitation pattern plus
+one pitch. Glides blur into one vowel, and order is lost ("ai" = "ia").
+Multi-sound words need an ear that keeps time.
+
+**Evidence (literature check, 2026-12-11):**
+- *Formant movement matters to listeners.* Hillenbrand et al. 1995
+  (*JASA* 97:3099, doi:10.1121/1.411872): "Vowels can be separated with
+  a high degree of accuracy if duration and spectral change information
+  is included." Hillenbrand & Nearey 1999 (*JASA* 105:3509,
+  doi:10.1121/1.424676): original-formant synthesis was "identified
+  with substantially greater accuracy than the FF [flat-formant]
+  signals". Natural speech 95.4% vs original-contour synthesis 88.5%
+  (via Hillenbrand, Clark & Baer 2011). The FF figure was not verified.
+  - The data are public: formants every 10% of vowel duration, and
+    labels from 20 listeners (readme mirrored with permission at
+    github.com/santiagobarreda/hillenbrand_et_al_1995).
+- *Consonants in noise.* Miller & Nicely 1955 (*JASA* 27:338): 16
+  consonants, white noise, 8–91% from −18 to +12 dB, full confusion
+  matrices. Phatak & Allen 2007 (*JASA* 121:2312): speech-weighted
+  noise. **Deferred:** our synthesizer has no frication noise, so agents
+  can't produce half of these consonants. Revisit if agents gain
+  fricatives.
+- *Temporal resolution.* Auditory temporal window ERD ≈ 7–13 ms (Moore
+  et al. 1988; Plack & Moore 1990). Spectro-temporal sensitivity is
+  low-pass, about 16 Hz and 2 cycles/octave (Chi et al. 1999). Gap
+  detection 2–3 ms and duration Weber fractions were not verified.
+- *Model precedent.* Auditory preprocessing plus a "simple
+  dynamic-time-warp speech recognizer" predicts normal-hearing
+  listeners' phoneme recognition in speech-shaped noise (Jürgens & Brand
+  2009, *JASA*, doi:10.1121/1.3224721; after Holube & Kollmeier 1996).
+- *Speaker normalization* (Ladefoged & Broadbent 1957; Smith et al.
+  2005: recognition tolerates formant scaling of ~0.6–2.8×) is noted,
+  **not added**. The mic demo showed agents lack it, but no experiment
+  yet requires it.
+
+**Proposed design:**
+- **Representation:** the A4 excitation pattern per frame (25 ms
+  frames, 10 ms hop: the existing settings, coarser than the ~8 ms
+  window but fine for transitions of 50+ ms) plus a pitch track. A
+  token is a sequence.
+- **Internal noise:** independent Gaussian per frame and channel.
+  σ_frame is fixed by one criterion: for held vowels the new ear must
+  reproduce the A4 ear's calibrated performance (C1 below). No other
+  free parameter.
+- **Comparison:** DTW over frames with a learned per-channel metric (as
+  in E1-A1), following Jürgens & Brand 2009. Categories are exemplar
+  memories (DTW to each stored token); the centroid method is to be
+  decided at implementation and fixed before registration.
+
+**Proposed tests (Klatt synthesis, human jitter as in E0d, +5 dB
+speech-shaped noise and quiet, L = 40):**
+- **C1, backward compatibility:** held Peterson & Barney vowels at
+  +5 dB are identified at 90 ± 3% (the A4 fit point). This sets
+  σ_frame.
+- **C2, formant movement helps** (prediction, no fitting): Hillenbrand
+  1995 men's /hVd/ vowels resynthesized from their formant tracks
+  (original contour, OF) vs the same with flat formants at the
+  steady-state point (FF). Accuracy OF > FF by > 2 SE, in quiet and at
+  +5 dB.
+- **C3, absolute level** (secondary): OF accuracy in quiet within 10
+  points of the human 88.5% for original-contour synthesis.
+- **Falsified if** C1 can't be met or C2 fails.
+
+**To do before registration:** download the Hillenbrand data (public;
+kept in its own folder as untrusted data); check that the Klatt
+synthesizer can follow formant tracks; a timing test.
+
 ## E2: Does noise push words apart?
 **Status:** absorbed into E1 (2026-12-11), not to be run separately.
 In E1, noise alone did *not* push words apart (E1-A2, E1-A3; the
