@@ -2001,6 +2001,36 @@ experiments report results under each candidate ear.
 **Limits:** one listener; 150 trials for 3 fitted ABX parameters; the
 κ grid is coarse (6 values).
 
+### E0h results, V1 stage (2026-12-11; `experiments/results/e0g/e0h_fit.json`)
+
+| model | held-out logLik (5-fold) | full fit |
+|---|---|---|
+| **revised** | **−96.31** | κ 0.25, σ_s 2 dB, lapse 0.15 (logLik −92.97) |
+| A1 (κ 0) | −99.90 | σ_s 2 dB, lapse 0.35 |
+| v1 (κ 1) | −105.50 | σ_s 1 dB, lapse 0.40 (grid edge) |
+
+- **V1 as registered: ADOPT** (margin +3.59 over the better old ear).
+- **Post hoc baselines (not registered), same folds:**
+  - a constant 69% for every trial scores **−94.82**;
+  - per-category rates score **−91.67**.
+- **So no ear, including the revised one, predicts which trials Ethan
+  got right better than his average score alone.** The registered
+  criterion compared ears only with each other, without a null model.
+  That was a design gap in the registration.
+- The revised ear is the least bad of the three, not a validated model
+  of human sequence hearing.
+- Category pattern at the revised fit (human vs ear):
+  - held 48% vs 61%;
+  - middle dropped 84% vs 66%;
+  - 2-target vs held 88% vs 70%.
+  - Humans don't hear small held-vowel differences in noise, but
+    easily hear changes in a word's movement structure. The ears are
+    flatter on both counts.
+
+**Paused before C1/V2 and the E0f re-runs.** Running them would turn
+an unvalidated ear into capacity figures. The decision on how to
+proceed goes to Ethan.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
