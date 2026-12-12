@@ -2389,6 +2389,41 @@ Results labelled "unvalidated ear".
   has its own seeds, so results don't depend on this. An exact
   early-abandoning DTW was tried: bit-identical, no speed gain, removed.
 
+### E6-R results (2026-12-12): stopped at the copying gate
+**Step 1, E0f-T at CV 0.10, +5 dB** (`e0f/20261212-085921-tcv0.1-e6r`,
+9.5 min):
+- held K\* 20.7 ± 2.9; 2-target and 3-target both **60.0, the k_max
+  ceiling**, in every seed.
+- H0f SUPPORTED (+39.3 ± 1.0). 3 − 2 = 0 by ceiling, so the rule gives
+  k = 2, but here the rule *couldn't* tell them apart.
+- With memory noise 0, the channel holds at least 3× as many 2-target
+  words as held vowels.
+
+**Step 2, E3c with k = 2** (`e3c/20261212-090303`, 3.7 min).
+Identification by generation (closed set of 10, chance 0.10):
+
+| condition | gen 0 | gen 1 | gen 2 | gen 4 |
+|---|---|---|---|---|
+| k=2, babble | 0.89 ± 0.03 | 0.44 ± 0.05 | 0.24 ± 0.05 | 0.22 ± 0.04 |
+| k=2, search | 0.92 ± 0.03 | 0.44 ± 0.05 | 0.26 ± 0.07 | 0.18 ± 0.02 |
+| k=1, babble | 0.67 ± 0.02 | 0.38 ± 0.03 | 0.28 ± 0.05 | 0.17 ± 0.03 |
+| k=1, search | 0.65 ± 0.05 | 0.37 ± 0.04 | 0.29 ± 0.03 | 0.22 ± 0.04 |
+
+- Method rule: search − babble −0.02 ± 0.08 → babble.
+- **H3a FALSIFIED** (0.50 < 0.67). **Gate: chain stopped; E6 not run.**
+- H3b 0.99, uninformative as before.
+
+**Reading (post hoc):**
+- The ear is no longer the bottleneck. Random 2-target words are
+  identified at 89% (held: 67%; under σ_m 12.3: 37%).
+- **Imitation is now the bottleneck.** One copy loses half the
+  identifiability, for held and moving words alike. Local search
+  (30 steps, each judged on one noisy production) adds nothing.
+- Likely cause, untested: a copier picks the nearest of only 200 random
+  babble words. For 2-target words (8 articulatory dimensions) that is
+  sparse coverage, and the registration's own evidence cites about 10³
+  babbles in comparable models.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
