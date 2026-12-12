@@ -14,7 +14,7 @@ from math import gcd
 import numpy as np
 from numba import njit
 from scipy.fft import dct
-from scipy.signal import get_window, resample_poly
+from scipy.signal import firwin, get_window, resample_poly
 
 EAR_SR = 16000
 
@@ -192,11 +192,22 @@ def estimate_f0(audio: np.ndarray, sr: int, fmin: float = 60,
 ENVELOPES = {'mfcc': mfcc, 'lpc': lpc_cepstrum}
 
 
+_RESAMPLE_FIR = {}
+
+
 def to_ear_rate(audio: np.ndarray, sr_in: int, sr_ear: int = EAR_SR) -> np.ndarray:
+    '''Resample to the ear's rate. The anti-alias filter is the one
+    resample_poly designs by default (firwin, Kaiser beta 5), cached instead
+    of re-designed on every call; output is bit-identical.'''
     if sr_in == sr_ear:
         return audio
     g = gcd(sr_in, sr_ear)
-    return resample_poly(audio, sr_ear // g, sr_in // g)
+    up, down = sr_ear // g, sr_in // g
+    key = (up, down)
+    if key not in _RESAMPLE_FIR:
+        m = max(up, down)
+        _RESAMPLE_FIR[key] = firwin(2 * 10 * m + 1, 1.0 / m, window=('kaiser', 5.0))
+    return resample_poly(audio, up, down, window=_RESAMPLE_FIR[key])
 
 
 def hear(audio: np.ndarray, sr: int, envelope: str = 'lpc',

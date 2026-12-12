@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Talk to the agents</title>
+<style>
+  :root {
+    --bg: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --grid: #e6e6ea; --card: #f6f6f8;
+    --o1: #257de0; --o2: #f47230; --o3: #00b894; --o4: #f2a600; --o5: #ee7fac;
+    --good: #1a7f37; --bad: #c62828;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161618; --ink: #ececf0; --muted: #9a9aa2; --grid: #2c2c31; --card: #202024;
+      --o1: #338ced; --o2: #e76624; --o3: #00a888; --o4: #d28e05; --o5: #e24d8b;
+      --good: #3fb950; --bad: #f85149;
+    }
+  }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.45 -apple-system, system-ui, sans-serif; margin: 0; padding: 22px 28px; max-width: 1100px; }
+  h1 { font-size: 21px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 0 0 6px; }
+  p { color: var(--muted); margin: 0 0 10px; }
+  section { background: var(--card); border-radius: 12px; padding: 14px 16px; margin: 14px 0; }
+  .objs { display: flex; gap: 10px; flex-wrap: wrap; }
+  .obj { border: 2px solid var(--grid); border-radius: 10px; padding: 8px 10px; min-width: 150px; background: var(--bg); }
+  .obj .name { font-weight: 600; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .shape { font-size: 20px; line-height: 1; }
+  button { font: inherit; font-size: 13px; padding: 5px 11px; border-radius: 7px; border: 1px solid var(--grid); background: var(--bg); color: var(--ink); cursor: pointer; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button.pick.on { border: 2px solid var(--ink); font-weight: 600; }
+  .rec { font-size: 15px; padding: 10px 18px; font-weight: 600; }
+  .rec.live { background: var(--bad); color: #fff; border-color: var(--bad); }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+  label { font-size: 14px; color: var(--muted); }
+  .bars { margin-top: 10px; }
+  .bar { display: grid; grid-template-columns: 120px 1fr 60px; gap: 10px; align-items: center; margin: 4px 0; font-size: 14px; }
+  .track { background: var(--grid); border-radius: 4px; height: 14px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 4px; }
+  .verdict { font-weight: 600; margin-top: 8px; }
+  .good { color: var(--good); } .bad { color: var(--bad); }
+  .score { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Talk to the agents</h1>
+<p id="intro">Loading the agents…</p>
+
+<section>
+  <h2>1 · Learn their words</h2>
+  <p>Each object has a word: a single held vowel-like sound the group settled on. Every agent says it a little differently. "One agent" plays a random agent's version; "all 10" plays everyone's.</p>
+  <div class="objs" id="learn"></div>
+</section>
+
+<section>
+  <h2>2 · Speak to them</h2>
+  <p>Hold the button and sustain a vowel for about a second, like "aaah". Pick the object you mean first if you want to be scored or to teach them.</p>
+  <div class="row" id="intend"><label>I mean:</label></div>
+  <div class="row">
+    <button class="rec" id="rec">● Hold to speak</button>
+    <label><input type="checkbox" id="noise1"> add their room noise (+5 dB)</label>
+    <label><input type="checkbox" id="teach"> teach them (they remember this as the object I picked)</label>
+  </div>
+  <div id="result"></div>
+</section>
+
+<section>
+  <h2>3 · They speak to you</h2>
+  <p>An agent names an object. Which one?</p>
+  <div class="row">
+    <button id="ask">▶ An agent speaks</button>
+    <button id="again" disabled>↻ Hear it again</button>
+    <label><input type="checkbox" id="noise2"> with room noise</label>
+    <span class="score" id="score"></span>
+  </div>
+  <div class="row" id="guess"></div>
+  <div id="answer"></div>
+</section>
+
+<section>
+  <div class="row"><button id="save">Save the agents as they are now</button><span class="score" id="saved"></span></div>
+  <p>Your recordings and results are logged on this computer only (experiments/results/mic/).</p>
+</section>
+
+<script>
+const NAMES = ['circle', 'square', 'triangle', 'star', 'diamond'];
+const SHAPES = ['●', '■', '▲', '★', '◆'];
+const col = o => `var(--o${o + 1})`;
+let S = null, intended = null, audio = null, quizId = null, quizAudio = null, right = 0, asked = 0;
+const $ = id => document.getElementById(id);
+const post = (p, b) => fetch(p, {method: 'POST', body: JSON.stringify(b)}).then(r => r.json());
+const play = b64 => { if (audio) audio.pause(); audio = new Audio('data:audio/wav;base64,' + b64); return audio.play().then(() => new Promise(r => audio.onended = r)); };
+const label = o => `<span class="shape" style="color:${col(o)}">${SHAPES[o]}</span>${NAMES[o]}`;
+
+async function init() {
+  S = await (await fetch('/state')).json();
+  $('intro').textContent = `${S.n_agents} agents (seed ${S.seed}) who built words for ${S.n_objects} objects among themselves, in a noisy room` +
+    (S.test != null ? `. They understand each other ${(S.test * 100).toFixed(0)}% of the time.` : '.');
+  const learn = $('learn');
+  S.words.forEach((ws, o) => {
+    const d = document.createElement('div'); d.className = 'obj'; d.style.borderColor = col(o);
+    d.innerHTML = `<div class="name">${label(o)}</div>`;
+    const r = document.createElement('div'); r.className = 'row';
+    const one = document.createElement('button'); one.textContent = '▶ one agent';
+    one.onclick = () => { const v = S.words[o].filter(Boolean); play(v[Math.floor(Math.random() * v.length)]); };
+    const all = document.createElement('button'); all.textContent = '▶ all 10';
+    all.onclick = async () => { for (const w of S.words[o]) if (w) { await play(w); await new Promise(r => setTimeout(r, 120)); } };
+    r.append(one, all); d.appendChild(r); learn.appendChild(d);
+  });
+  const intend = $('intend');
+  [null, 0, 1, 2, 3, 4].forEach(o => {
+    const b = document.createElement('button'); b.className = 'pick' + (o === null ? ' on' : '');
+    b.innerHTML = o === null ? 'let them guess' : label(o);
+    b.onclick = () => { intended = o; intend.querySelectorAll('.pick').forEach(x => x.classList.toggle('on', x === b)); };
+    intend.appendChild(b);
+  });
+  const guess = $('guess');
+  for (let o = 0; o < 5; o++) {
+    const b = document.createElement('button'); b.innerHTML = label(o); b.disabled = true; b.className = 'g';
+    b.onclick = () => answer(o); guess.appendChild(b);
+  }
+}
+
+// ---- recording (raw PCM through Web Audio; no browser processing)
+let ctx = null, node = null, src = null, stream = null, chunks = [], live = false;
+async function startRec() {
+  if (live) return;
+  stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+  ctx = new AudioContext(); src = ctx.createMediaStreamSource(stream);
+  node = ctx.createScriptProcessor(4096, 1, 1); chunks = [];
+  node.onaudioprocess = e => { if (live) chunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+  src.connect(node); node.connect(ctx.destination);
+  live = true; $('rec').classList.add('live'); $('rec').textContent = '● Recording… release to send';
+}
+async function stopRec() {
+  if (!live) return;
+  live = false; $('rec').classList.remove('live'); $('rec').textContent = '● Hold to speak';
+  node.disconnect(); src.disconnect(); stream.getTracks().forEach(t => t.stop());
+  const sr = ctx.sampleRate; await ctx.close();
+  const n = chunks.reduce((a, c) => a + c.length, 0), x = new Float32Array(n);
+  let i = 0; for (const c of chunks) { x.set(c, i); i += c.length; }
+  const bytes = new Uint8Array(x.buffer); let bin = '';
+  for (let k = 0; k < bytes.length; k += 32768) bin += String.fromCharCode.apply(null, bytes.subarray(k, k + 32768));
+  $('result').innerHTML = '<p>Listening…</p>';
+  const r = await post('/hear', {pcm: btoa(bin), sr, obj: intended, teach: $('teach').checked && intended !== null, noise: $('noise1').checked});
+  showResult(r);
+}
+const rec = $('rec');
+rec.addEventListener('mousedown', startRec); rec.addEventListener('touchstart', e => { e.preventDefault(); startRec(); });
+['mouseup', 'mouseleave'].forEach(ev => rec.addEventListener(ev, stopRec)); rec.addEventListener('touchend', stopRec);
+
+function showResult(r) {
+  if (r.error) { $('result').innerHTML = `<p class="bad">${r.error}</p>`; return; }
+  const max = Math.max(...r.votes, 1);
+  let h = '<div class="bars">' + r.votes.map((v, o) =>
+    `<div class="bar"><span>${label(o)}</span><div class="track"><div class="fill" style="width:${100 * v / S.n_agents}%;background:${col(o)}"></div></div><span>${v} of ${S.n_agents}</span></div>`).join('') + '</div>';
+  const top = r.votes.indexOf(max);
+  if (intended !== null) {
+    const ok = r.votes[intended];
+    h += `<div class="verdict ${ok > S.n_agents / 2 ? 'good' : 'bad'}">${ok} of ${S.n_agents} agents understood "${NAMES[intended]}".</div>`;
+  } else {
+    h += `<div class="verdict">Most agents heard: ${label(top)}</div>`;
+  }
+  h += `<div class="row score">Your pitch: ${r.f0 ? r.f0.toFixed(0) + ' Hz' : 'not detected'} (theirs: 140 Hz) <button id="playseg">▶ the part they heard</button>` +
+       ($('teach').checked && intended !== null ? ' · they stored it as ' + NAMES[intended] : '') + '</div>';
+  $('result').innerHTML = h;
+  $('playseg').onclick = () => play(r.segment);
+  if ($('teach').checked && intended !== null) fetch('/state').then(x => x.json()).then(s => S.words = s.words);
+}
+
+async function ask() {
+  const r = await post('/ask', {noise: $('noise2').checked});
+  quizId = r.id; quizAudio = r.audio; $('answer').innerHTML = `<p>Agent ${r.agent} said something. Which object?</p>`;
+  document.querySelectorAll('button.g').forEach(b => b.disabled = false); $('again').disabled = false;
+  play(r.audio);
+}
+async function answer(o) {
+  if (quizId === null) return;
+  const r = await post('/answer', {id: quizId, choice: o, noise: $('noise2').checked});
+  asked++; if (r.ok) right++;
+  $('answer').innerHTML = r.ok ? `<p class="verdict good">Right: ${label(r.correct)}</p>` : `<p class="verdict bad">They meant ${label(r.correct)}</p>`;
+  $('score').textContent = `you: ${right} of ${asked}`;
+  document.querySelectorAll('button.g').forEach(b => b.disabled = true); quizId = null;
+}
+$('ask').onclick = ask; $('again').onclick = () => quizAudio && play(quizAudio);
+$('save').onclick = async () => { const r = await post('/save', {}); $('saved').textContent = 'saved: ' + r.saved; };
+init();
+</script>
+</body>
+</html>
