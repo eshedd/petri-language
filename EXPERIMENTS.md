@@ -2348,6 +2348,20 @@ learned from other speech. The single-voice, practised case is at
 ceiling at +5 dB. Nothing supports σ_m ≈ 12 dB for the agents; nothing
 fixes a nonzero value either.
 
+**E6-D2 results (2026-12-12; `e6/20261212-081923-e6d-sweep`, 36 min).**
+Held words, 5 objects, seeds 0–4 (0 and 12.32 dB from E6-D):
+
+| σ_m (dB) | 0 | 3 | 6 | 9 | 12.32 |
+|---|---|---|---|---|---|
+| total memory noise √(3.5²+σ_m²) | 3.5 | 4.6 | 6.9 | 9.7 | 12.8 |
+| test success | 89.6 ± 3.7% | 89.8 ± 6.3% | 75.3 ± 5.6% | 74.5 ± 0.4% | 57.3 ± 3.7% |
+| communicable (of 5) | 4.0 | 4.2 | 2.6 | 2.6 | 1.0 |
+
+- **Flat up to 3 dB, then a drop by 6 dB**, a plateau to 9 dB, and a
+  further drop at 12.3 dB. Not a smooth slope.
+- The choice between 0 and 3 dB doesn't matter at this scale. Anything
+  ≥ 6 dB costs about 15 points or more.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
