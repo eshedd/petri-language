@@ -1798,6 +1798,90 @@ property of the ear.**
 - What we can say: movement adds some capacity in noise, from about
   1.25× to 4× depending on the ear.
 
+## E0g: Does the time-aware ear hear sequences like a human? (one-listener ABX)
+**Status:** REGISTERED 2026-12-11, before any human response was
+collected.
+
+**Why:** the two DTW variants (v1: match weight 1, σ 8.03 dB; A1: match
+weight 2, σ 9.19 dB) disagree several-fold on moving-word capacity. No
+published human data on vowel sequences in noise can separate them
+(literature check, 2026-12-11): all vowel-order data are in quiet, where
+both ears are at ceiling. The closest model–human comparison (Jürgens et
+al. 2007, an auditory model plus DTW on logatomes in noise) found the
+model 4.6–13 dB worse than humans. So: one human, our sounds, our noise.
+
+**Stimuli:**
+- 1,800 candidate ABX trials, 6 categories:
+  - held vs held;
+  - 2-target, one target differs;
+  - 3-target, middle differs;
+  - 3-target, an end differs;
+  - 3-target vs the same word with its middle dropped (2-target);
+  - 2-target vs one of its own targets held.
+- "Differs" means perturbed by a random step of 0.05–0.45 in unit
+  articulation space (tongue position and height, lips, velum).
+- Production: tract jitter 3.9%, timing CV 0.10, +5 dB speech-shaped
+  noise. Audio is 16 kHz, exactly the ear's input, RMS-normalized.
+- X is a fresh token of A or B (random). Which word is "A" is random.
+
+**Selection** (from ear predictions only):
+- Keep trials of moderate difficulty for a nearly noise-free ear (mean
+  of both variants at σ 2 dB: 55–95%).
+- Per category, take 25 of the trials where the variants disagree most
+  at σ 2 dB, balanced by direction (13 v1-better, 12 A1-better; 14/11
+  for one category).
+- 150 test trials in a fixed random order, plus 6 easy practice trials
+  (2-target vs held) with feedback. Test trials get no feedback.
+- Each trial plays once (as the ear hears once). Page:
+  `experiments/e0g_abx.py serve`, local only; only clicks and response
+  times are logged.
+
+**The ears' task:** X goes to whichever of A, B is nearer by DTW (single
+noisy percepts; whitener fitted on 60 random words × 8 tokens).
+Predictions use 200 internal-noise draws per trial on the σ grid
+0–15 dB (step 0.5).
+
+**Analysis:**
+- **Primary:** for each variant, take the largest σ at which its mean
+  predicted accuracy is ≥ the human's (σ = 0 if the human beats it even
+  noise-free). Fit y ~ logistic(a + b·logit p_ear) on the human's
+  responses.
+  - **Verdict:** A1 if logLik(A1) − logLik(v1) > 2, v1 if < −2,
+    otherwise inconclusive.
+- **Secondary:**
+  - human accuracy overall and per category vs each ear;
+  - matched σ vs the C1-calibrated σ (v1 8.03, A1 9.19);
+  - whether the human beats an ear even with zero internal noise.
+
+**Power (simulated, before collecting data):** with the simulated
+listener following either variant at 65–76% accuracy, the right variant
+was picked decisively in 98–100% of 200 sessions, and the wrong one
+decisively in 0%.
+- Noise-free accuracy on the chosen set: v1 95%, A1 65%.
+- A human scoring well above 65% therefore already counts against A1's
+  single-listen hearing.
+- Design history (disclosed): two earlier selections were rejected
+  after simulated power checks.
+  - The first compared ears at their C1 σ: it couldn't detect an
+    A1-like listener (11–21%).
+  - Hence matched-accuracy comparison, and selection at σ 2 dB.
+
+**Consequences, fixed now:**
+- The winning DTW variant becomes the ear for sequences (E6 and the
+  copying check). The E0f/E0f-T result under that variant is the one
+  used.
+- If the matched σ differs from that variant's C1 σ by more than 2 dB,
+  the internal-noise level depends on the assumed memory and decision
+  rule. That gets resolved (and recorded) before E6.
+- **If inconclusive:** later experiments run under both ears and report
+  both.
+- **If the human beats both ears noise-free:** the ear's representation,
+  not its noise, is the bottleneck, and needs work before E6.
+
+**Limits:** one listener, who knows the project (forced choice with no
+feedback limits what that knowledge can do); no replay; headphones
+assumed.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
