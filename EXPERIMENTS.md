@@ -1931,6 +1931,76 @@ capacity figures for moving words (E0f, E0f-T, under both ears) are
 not to be relied on until the ear is revised and re-validated against
 both human data sets (vowel identification and this ABX).
 
+## E0h: Revise the ear with both human data sets (no new listening)
+**Status:** DRAFT for review (2026-12-11). Not registered, not run.
+
+**Why:** E0g showed neither DTW variant hears sequences like a human.
+- v1 tracks order but over-hears held-vowel differences.
+- A1 loses dropped middles.
+- The C1-calibrated internal noise (8–9 dB) is far above the 2.5 dB
+  that single-listen comparison implies.
+
+**Revised ear** (each new parameter is fitted to human data, nothing
+hand-set):
+1. **Alignment:** DTW with match weight 2 (no length bias in the
+   normalization) plus a **warping penalty λ**, added for each
+   stretch/squash step. With λ = 0 this is A1.
+   - The penalty brings back order sensitivity through a fitted cost,
+     not through an accident of the normalization.
+   - It also makes length differences cost λ per frame. That is a
+     human-calibrated duration sensitivity, since λ is fitted to human
+     data (duration JNDs are about 5–10%, so some sensitivity is
+     expected).
+2. **Noise in two places:**
+   - **sensory σ_s** on every percept (as now);
+   - **memory σ_m** on stored exemplars only (a remembered token is
+     fuzzier than a fresh one).
+   - ABX compares sounds a second apart, so it uses σ_s only.
+     Identification against long-term memory uses both.
+
+**Fitting** (data already collected):
+- λ and σ_s are fitted jointly to Ethan's 150 ABX responses by plain
+  likelihood (no free mapping). Grid: λ ∈ {0, 0.1, 0.25, 0.5, 1, 2}
+  × median whitened frame distance; σ_s 0–6 dB in steps of 0.5.
+- σ_m is then fitted so held Peterson & Barney vowels reach 90% at
+  +5 dB (C1, the same bisection as E0e).
+
+**Validation without new listening:**
+- **V1 (primary), held-out ABX:**
+  - Split: 5-fold cross-validation over Ethan's trials, stratified by
+    category.
+  - Per fold: refit λ and σ_s on 4/5 and score log-likelihood on the
+    held-out 1/5. Fit v1 and A1 the same way (σ_s fitted on the same
+    folds).
+  - **Adopt the revised ear only if** its summed held-out
+    log-likelihood beats both v1 and A1 by more than 2.
+- **V2:** C2 still holds (onset-to-offset tracks beat flat ones on
+  Hillenbrand men, quiet and +5 dB, by more than 2 SE).
+- **Reported:**
+  - C3;
+  - per-category ABX fit;
+  - whether the fitted λ is near 0 (A1-like) or large (lockstep-like);
+  - σ_s vs σ_m.
+
+**If adopted:** re-run E0f and E0f-T with the revised ear as the
+registered capacity estimate.
+- E6's word format (2 vs 3 targets) is decided by E0f-T's rule under
+  that ear.
+- Then the movement-copying check.
+
+**If not adopted:** no ear is validated for sequences. E6 and the
+copying check then run under all ears with every result reported
+per ear, or the ear question is reopened with Ethan.
+
+**Limits:**
+- One listener; 150 trials for 2 fitted parameters.
+- The trials were chosen where v1 and A1 disagree, not to span all
+  sounds.
+- V1 checks generalization to new *trials* of the same kinds, not to
+  other listeners.
+- Cost: roughly 10 min for fitting and validation, plus about 30 min
+  of E0f re-runs if adopted.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
