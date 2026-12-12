@@ -2264,6 +2264,25 @@ local-search shift rule)?
   about scale (20 objects, 20,000 games), not noise or code.
 - Any other pattern is reported as is, without a verdict.
 
+**E6-D results (2026-12-12; `e6/20261212-073324-e6d`, 30 min).** Held
+words, 10 agents, 5 objects, 10,000 games, seeds 0–4.
+
+| memory noise σ_m | test success | per seed | communicable | last 1,000 games |
+|---|---|---|---|---|
+| 0 dB | **89.6 ± 3.7%** | 97, 92, 97, 79, 83% | 4.0 / 5 | 89.4% |
+| 12.32 dB (chosen ear) | **57.3 ± 3.7%** | 56, 51, 72, 52, 55% | 1.0 / 5 | 57.9% |
+
+- Difference: +32.3% ± 3.5% (paired SE).
+- **Reading A: memory noise is the main cause.** Without it, the
+  sequence game code with the time-aware ear matches E1-A4 H1b (91.1%).
+  With the chosen ear's memory noise, it fails even at 5 objects.
+- So the sequence pipeline (DTW ear, per-agent whitener, local-search
+  shift rule) is not what broke E6. The chosen ear's σ_m is.
+- **Not shown:** whether σ_m 12.3 dB is wrong, or right for humans but
+  standing in for experience the agents lack (e.g. a lifetime of learned
+  categories). Also not shown: whether moving words beat held ones once
+  the noise is lower.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
