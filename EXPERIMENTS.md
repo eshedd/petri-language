@@ -2283,6 +2283,35 @@ words, 10 agents, 5 objects, 10,000 games, seeds 0–4.
   categories). Also not shown: whether moving words beat held ones once
   the noise is lower.
 
+**What C1's 90% contains (reading, 2026-12-12; Parikh & Loizou 2005,
+§II.A.1 and §IV).** C1 fits the ear's noise so that held synthetic
+vowels reach 90% at +5 dB. The human figure comes from a different task:
+
+| | humans (P&L 2005) | C1 model task |
+|---|---|---|
+| tokens | natural /hVd/ words (Hillenbrand 1995) | Klatt steady-state, flat formants |
+| talkers | 43 (20 men, 23 women), mixed at random | one (P&B male means) |
+| vowels | 11 | 10 |
+| listeners | 9 untrained students; short practice in quiet; no feedback | 40 learned tokens of the one talker |
+| quiet / +5 / 0 / −5 dB SSN | 98.5 / ≈90 / ≈90 / 74% | (A4 ear) 97.1 / 90.1 / 71.2 / 39.5% |
+
+- **Human accuracy is flat from +5 to 0 dB** (≈ 90% at both). Tripling
+  the noise power costs humans nothing, so most of their 10% error at
+  +5 dB is not caused by the noise. The model's accuracy, which is
+  driven by noise, falls 19 points over the same step.
+- Likely sources of the human error that the model doesn't share:
+  mixed men's and women's voices (multi-talker contexts cost 10–15% in
+  identification reviews; not checked for vowels in noise), untrained
+  listeners without feedback, and 11 response options.
+- **So σ_m = 12.3 dB is a stand-in.** It turns talker variability and
+  task load into memory noise inside a single-talker world. That is
+  the double-counting suspected in E0d. The agents' world has one tract
+  shared by all agents, so the stand-in doesn't correspond to a
+  constraint they face.
+- What is grounded directly: σ_s = 3.5 dB, fitted to single-listen ABX
+  data from one listener (E0h/E0i), although the full ear did not beat
+  the baselines there.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
