@@ -1799,8 +1799,8 @@ property of the ear.**
   1.25× to 4× depending on the ear.
 
 ## E0g: Does the time-aware ear hear sequences like a human? (one-listener ABX)
-**Status:** REGISTERED 2026-12-11, before any human response was
-collected.
+**Status:** DONE 2026-12-11 (results below). Registered before any human
+response was collected.
 
 **Why:** the two DTW variants (v1: match weight 1, σ 8.03 dB; A1: match
 weight 2, σ 9.19 dB) disagree several-fold on moving-word capacity. No
@@ -1881,6 +1881,55 @@ decisively in 0%.
 **Limits:** one listener, who knows the project (forced choice with no
 feedback limits what that knowledge can do); no replay; headphones
 assumed.
+
+### E0g results (2026-12-11; `experiments/results/e0g/`, git-ignored, responses local)
+Ethan, 150 test trials:
+- **69.3% correct**; practice 6/6.
+- First half 68%, second half 71%; "A" responses 45%; median response
+  time 403 ms.
+
+| category (25 each) | human | v1 @ matched σ | A1 @ matched σ |
+|---|---|---|---|
+| held vs held | **48%** | 67% | 52% |
+| 2-target, one differs | 64% | 70% | 64% |
+| 3-target, middle differs | 60% | 71% | 64% |
+| 3-target, end differs | 72% | 70% | 72% |
+| 3 vs 2, middle dropped | **84%** | 79% | **52%** |
+| 2-target vs held | **88%** | **69%** | 88% |
+
+- **Primary: INCONCLUSIVE.** logLik(A1) − logLik(v1) = +1.02 (A1 −91.34,
+  v1 −92.36), inside ±2.
+- **Secondary:**
+  - **A1:** the human beats A1 even with zero internal noise (69.3% vs
+    65.3%).
+  - **v1:** the matched σ is **2.5 dB**, vs the C1-calibrated 8.03 dB,
+    a gap well over 2 dB.
+  - **Per category** (about ±10 points each):
+    - neither ear matches the human everywhere;
+    - A1 cannot hear a dropped middle (52% vs human 84%), as the
+      free-warping explanation predicted;
+    - v1 under-hears 2-target vs held (69% vs 88%), and over-hears
+      differences between held vowels, which the human heard at chance.
+- *Exploratory, not registered:* plain likelihood without the free
+  mapping favours v1 (−138 vs −268). This is unfair to A1, whose σ = 0
+  predictions are nearly deterministic.
+
+**Consequences, as registered:**
+1. Inconclusive, so the two variants can't be ranked on this evidence.
+2. v1's matched σ is far below its C1 value. **The ear's internal-noise
+   level depends on the assumed memory and decision rule, and this must
+   be resolved before E6.**
+   - The C1 calibration (40-exemplar memory, 5-nearest) put all
+     listener limits into sensory noise. Single-listen comparison says
+     sensory noise is much smaller.
+   - The rest presumably lives in memory and categorization.
+3. A1's single-listen hearing is worse than human even noise-free; its
+   unconstrained warping loses sequence information humans use.
+
+**Bottom line:** neither ear version is human-like on sequences. The
+capacity figures for moving words (E0f, E0f-T, under both ears) are
+not to be relied on until the ear is revised and re-validated against
+both human data sets (vowel identification and this ABX).
 
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
