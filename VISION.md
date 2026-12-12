@@ -163,9 +163,27 @@ usable as they are.
 - **Eloff, Räsänen, Engelbrecht, Pretorius & Kamper** (arXiv
   2111.02827): RL agents communicate through eSpeak phones over a noisy
   acoustic channel. Fixed roles, no articulators.
-- **Worgan 2010** (PhD, Southampton): articulatory tract plus a
-  biologically plausible auditory system. Not opened yet; possibly the
-  closest architecture.
+- **Worgan 2010** (PhD, Southampton; read 2026-12-11): the first
+  real-audio, Oudeyer-style population. Cook's waveguide tract, Lyon
+  cochlea (13 bins per 10 ms, reduced to 4 hand-picked bins), 10 agents
+  babbling and listening, utterances of 2–4 articulatory targets.
+  - Articulatory prototypes converged; the auditory space "never
+    converg[ed]".
+  - No meanings, success measure, noise, calibrated ear, turnover or
+    DTW; parameter-sensitive.
+  - Borrow: same- vs different-population distance control, ear
+    ablation (cochlea vs FFT), Hill-muscle effort cost (if ever needed).
+- **Zuidema & de Boer 2009** details (preprint read 2026-12-11):
+  - Words are equal-length trajectories in an abstract space. Distance
+    is lockstep point-by-point (no time warping). A global
+    distinctiveness score is hill-climbed.
+  - Superficial combinatoriality emerges at low noise; at high noise,
+    signals overlap instead.
+  - Measure: phonemicity = log10(E/C) (endpoint vs interior dispersion),
+    compared with random repertoires. Hand-built combinatorial
+    repertoires score 0.50 / 0.83 / 0.93 for 4 / 9 / 16 words.
+  - Open questions they leave: does it survive time-warped hearing,
+    meaning-bearing feedback, real articulators and real noise?
 - Pink Trombone has been used for inversion and imitation (Südholt et
   al. DAFx 2023; a differentiable version, arXiv 2611.17181) and as an
   RL gym (PynkTromboneGym). **No multi-agent or emergent-language use

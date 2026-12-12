@@ -1551,6 +1551,88 @@ synthesizer can follow formant tracks; a timing test.
   exemplars) is the calibrated ear for multi-sound words. It keeps
   held-vowel performance identical to A4 at the fit point.
 
+## E6: When words can move, do they reuse parts, and do more words fit?
+**Status:** DRAFT for review (2026-12-11). Not registered. Nothing has
+been implemented or run.
+
+**Position relative to prior work:**
+- Zuidema & de Boer 2009 got *superficial combinatoriality* (words
+  sharing parts) from confusability alone. Their setup was an abstract
+  space, lockstep distance, global hill-climbing and no meanings. At
+  high noise, words overlapped instead.
+- Worgan 2010 had real audio and 2–4-target utterances, but no meanings,
+  noise or success measure, and found no auditory convergence.
+- Neither asked whether a **naming game with real audio, a
+  human-calibrated time-aware ear (E0e) and everyday noise** produces
+  reusable parts. Neither asked whether movement **lifts the ~9-word
+  ceiling** that held vowels hit (E1-A4 H1c).
+- Their stretching argument depends on lockstep alignment. Our DTW ear
+  could absorb or reward stretching; that is untested.
+
+**Evidence for the word format** (literature check, 2026-12-11):
+- Movement as a short sequence of articulatory targets reached by
+  smooth dynamics (Elija: "a sequence of articulatory targets", up to
+  three sub-patterns, Howard & Messum 2014; target approximation,
+  Prom-on et al. 2009/2013).
+- Imitation as babbling plus local accept-if-better search on acoustic
+  error (Prom-on, Birkholz & Xu 2013). About 10³ babbles in comparable
+  models.
+- Syllables about 150–200 ms (Switchboard median 167 ms, Greenberg et
+  al. 1996; 6.63 syllables/s, Coupé et al. 2019).
+- Conversational words are mostly monosyllabic (Switchboard;
+  unverified quote).
+
+**Proposed design** (E1-A4 social rules: naming game, screening, shift
+away after a misunderstanding; 10 agents; +5 dB SSN):
+- **Word:** 3 articulatory targets (tongue position, tongue height,
+  lips, velum), 150 ms each, 450 ms total, all words equal length (as
+  Z&dB). Transitions come from the synthesizer's own tract movement
+  dynamics.
+  - A held vowel (3 identical targets) remains possible, so reuse of
+    parts is a choice, not built in (Z&dB's critique of Oudeyer).
+- **Lip closure allowed** inside words: lips range down to closed.
+  Held words kept lips open only because a held closure is silent; a
+  brief closure gives a stop-like gap and release. This removes an
+  artificial restriction rather than adding one. No tongue-tip
+  closures or frication: not available in our synth port.
+- **Ear:** E0e (σ_frame 8.03 dB, DTW, 5-nearest exemplars over each
+  object's 40-token memory). The learned whitener is as in E0e.
+- **Imitation:** nearest babble item (200 three-target babbles, each
+  heard 5×), then local accept-if-better search on DTW distance to the
+  object's memory. To be timed.
+  - It runs when a word is adopted, and again every M new tokens, not
+    after every token, for cost. M is to be fixed by the timing test.
+- **Shift-away rule, adapted:** after a misunderstanding (o heard as
+  o′), the speaker's next imitation of o maximizes
+  [−d(w, memory o) + λ·d(w, memory o′)], with λ growing by a fixed step
+  per misunderstanding. This is the sequence version of E1-A4's offset;
+  the exact form is to be fixed before registration.
+- **Conditions:** 20 objects, *moving* vs *held-only* (3 targets forced
+  identical; same code), paired seeds.
+  - Secondary: 9 objects (Z&dB's main size), and 4 objects as their
+    null.
+
+**Proposed hypotheses:**
+- **H6a (capacity):** with 20 objects, test success with moving words
+  exceeds held-only by > 2 SE (paired). For context, held vowels gave
+  45% in E1-A4.
+- **H6b (reuse):** final vocabularies show reuse of parts beyond chance.
+  Z&dB phonemicity log10(E/C) on the agents' target sequences exceeds
+  matched random vocabularies (KS p < 0.05). Also reported on ear
+  trajectories resampled to fixed length, and as φ = words per
+  building block.
+- **H6c (secondary):** reported against Z&dB's hand-built references
+  (0.50 / 0.83 / 0.93).
+- Later, not now: a noise sweep (their overlap-vs-stretch prediction)
+  and a lockstep-vs-DTW ablation.
+
+**Open before registration:**
+- *Compute:* DTW recognition against 20 × 40 exemplars plus local-search
+  imitation is far heavier than E1. The timing test decides games,
+  seeds and M; anything over ~1 h gets cut before registering.
+- *Not added:* effort cost (Worgan's Hill-muscle model). No evidence
+  yet that we need it.
+
 ## E2: Does noise push words apart?
 **Status:** absorbed into E1 (2026-12-11), not to be run separately.
 In E1, noise alone did *not* push words apart (E1-A2, E1-A3; the
