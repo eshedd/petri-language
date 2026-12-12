@@ -2092,6 +2092,22 @@ folds) by more than 2.
 - **Every result below that uses this ear is labelled "unvalidated
   ear".**
 
+### E0f / E0f-T under the chosen ear (unvalidated ear; `e0f/*-e0i`)
+K* at +5 dB, mean ± SD over seeds 0–9:
+
+| timing CV | held | 2-target | 3-target | 2 − held | 3 − 2 |
+|---|---|---|---|---|---|
+| 0 | 10.3 ± 1.3 | 18.2 ± 5.1 | 23.2 ± 5.4 | +7.9 ± 1.6 | +5.0 ± 2.5 |
+| **0.10** | 8.9 ± 1.9 | 17.9 ± 5.9 | 18.0 ± 5.0 | **+9.0 ± 1.8** | **+0.1 ± 2.5** |
+| 0.20 | 7.5 ± 1.9 | 14.0 ± 3.9 | 14.5 ± 3.8 | +6.5 ± 1.4 | +0.5 ± 1.9 |
+
+Clean: held 41.1; both moving formats ≥ 60.
+- H0f, T1 and T2 SUPPORTED.
+- 3 vs 2 not supported at CV 0.10, so **E6 uses 2 targets** (the rule).
+- Across the three ears tried (v1, A1, chosen), 2-target words beat held
+  vowels in noise in every registered test. At human timing the gain is
+  1.25–2.7×; under the chosen ear it is 2.0×.
+
 ## E3c: Can agents copy moving words through the chosen ear?
 **Status:** REGISTERED 2026-12-11, before any non-smoke run. A smoke run
 (1 seed, placeholder ear, numbers hidden) checked the code and timing.
