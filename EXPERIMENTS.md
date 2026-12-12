@@ -2493,6 +2493,26 @@ Run: `e3c_copying --k 2 --babble 1000 --percepts 5 --judge 3`.
 - **If H3a passes:** propose E6 with these imitation settings, not run
   automatically. If it fails: report and stop.
 
+### E3e results (2026-12-12; `e3c/20261212-101039-b1000-p5j3`, 13.5 min)
+
+| condition | gen 0 | gen 1 | gen 2 | gen 4 | gen-1 relative (E3d) | paired diff |
+|---|---|---|---|---|---|---|
+| k=2, babble | 0.89 | 0.65 ± 0.06 | 0.54 ± 0.06 | 0.31 ± 0.07 | **0.73** (0.51) | +0.22 ± 0.08 |
+| k=2, search | 0.92 | 0.69 ± 0.03 | 0.45 ± 0.08 | 0.33 ± 0.03 | 0.75 (0.62) | +0.12 ± 0.05 |
+| k=1, babble | 0.67 | 0.48 ± 0.02 | 0.42 ± 0.04 | 0.38 ± 0.04 | 0.71 (0.64) | +0.08 ± 0.07 |
+| k=1, search | 0.65 | 0.45 ± 0.05 | 0.38 ± 0.01 | 0.28 ± 0.04 | 0.70 (0.64) | +0.06 ± 0.11 |
+
+- Method rule: search − babble +0.02 ± 0.06 → babble.
+- **H3a SUPPORTED** (0.73 ≥ 0.67). **H3e SUPPORTED** (+0.22 ± 0.08).
+  H3b 0.89 (uninformative, as before).
+- Judging on averaged self-hearings was the missing piece: babble-only
+  copying went from 0.51 to 0.73. The single-percept winner's curse
+  read in E3d is consistent with this.
+- Copies still degrade over a chain with no community (gen 4: 0.31 of a
+  possible 0.89). In E6, hearers re-imitate toward a shared memory, so
+  this one-way chain is a harsher test than the game.
+- Per the registration: E6 with these settings is proposed, not run.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
