@@ -2536,6 +2536,24 @@ E3c rule).
 - Both babble size and averaged judging matter for 2-target words (E3d:
   1,000 × 1 → 0.51; E3f: 200 × 5 → 0.60; E3e: 1,000 × 5 → 0.73).
 
+## E6-R2: the naming game with working copying
+**Status:** REGISTERED 2026-12-12, before any run.
+
+E6 exactly as registered (10 agents, 20 objects, 20,000 games, seeds 0–4,
+moving k = 2 vs held, paired), with every setting fixed by earlier tests:
+- ear `ear_e6r.txt` (σ_m = 0);
+- babble-only imitation (E3e rule);
+- 1,000 babbles, 5 self-percepts averaged, judge 3 (E3e/E3f).
+
+`e6_moving_naming --k 2 --method babble --babble 1000 --percepts 5
+--judge 3 --tag=-r2`.
+
+- **H6a, H6b** as registered. H6b is read only if the moving condition
+  averages ≥ 1 communicable object (E6-R rule).
+- Also reported: success curves, communicable objects, and test
+  success vs chance (5%) for each condition.
+- Estimated 3–5 h, all 10 jobs at once.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
