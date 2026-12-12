@@ -1552,8 +1552,8 @@ synthesizer can follow formant tracks; a timing test.
   held-vowel performance identical to A4 at the fit point.
 
 ## E0f: How many moving words can the channel carry?
-**Status:** REGISTERED 2026-12-11, before the confirmatory run. The
-2-target condition was added at Ethan's suggestion before registration.
+**Status:** DONE 2026-12-11 (results below). Registered before the
+confirmatory run. The 2-target condition was added at Ethan's suggestion before registration.
 
 **Question:** do words that move between articulatory targets carry more
 distinguishable words than held vowels, under the same synth, ear and room
@@ -1619,6 +1619,38 @@ and 0% at 200 ms or more (F1/F2 bark; moves > 1 bark only).
   measured benefit from a third).
 
 **Cost:** 30 jobs, about 2 min each on one core; about 11 min total.
+
+### E0f results (2026-12-11; run `experiments/results/e0f/20261211-184818`, 12.4 min)
+K* per condition; mean ± SD over 10 seeds, paired SE for differences.
+
+| | held (1) | 2-target | 3-target |
+|---|---|---|---|
+| **+5 dB SSN** | 10.7 ± 0.9 | 27.5 ± 4.9 | 41.7 ± 7.2 |
+| clean | 44.9 ± 3.8 | ≥ 60 (all seeds at k_max) | ≥ 60 (all seeds at k_max) |
+
+At +5 dB, per seed:
+- held: 9–12;
+- 2-target: 21–34;
+- 3-target: 32–56 (none at k_max).
+
+- **H0f SUPPORTED:** 2-target minus held = +16.8 ± 1.7 at +5 dB; better
+  on 10/10 seeds.
+- **(a) yes:** 3-target minus 2-target = +14.2 ± 3.1 at +5 dB (9/10
+  seeds). By the registered rule, **E6 uses 3 targets.**
+- (b) 3-target minus held = +31.0 ± 2.6.
+- (c) Both moving formats reach K* ≥ 20 at +5 dB on every seed; held
+  never does.
+- (d) Clean: moving words saturate the test (lower bound only).
+- (e) Backward check: held K* 10.7 ± 0.9 under the E0e ear vs 9.5 ± 1.6
+  under the static ear. Consistent.
+
+**What this does and doesn't say:** K* is a *channel ceiling*. It counts
+the best-separated subset of 150 random items, with 40 clean-label
+examples per item and no imitation, so agents will reach less (E1 got
+about 9 objects' worth against a held ceiling of about 10). The capacity
+is there for movement to use, about 2.5× (2-target) to 4× (3-target)
+the held ceiling in everyday noise. Whether agents can find and copy
+such words is the next check (movement copying, E3 revived).
 
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
