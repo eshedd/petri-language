@@ -42,17 +42,28 @@ RESULTS_DIR = Path('experiments/results/e0e')
 
 
 # ---- stage 1: held vowels
+def _sig(sigma):
+    '''sigma = s, or (sigma_s, sigma_m, kappa) for the E0h ear: fresh percepts get
+    sigma_s, stored exemplars sqrt(sigma_s^2 + sigma_m^2).'''
+    if np.ndim(sigma) == 0:
+        return sigma, sigma, ED.KAPPA
+    s_s, s_m, kappa = sigma
+    return s_s, float(np.hypot(s_s, s_m)), kappa
+
+
 def pb_seed(args):
     seed, psd, sigma = args
+    s_test, s_train, kappa = _sig(sigma)
     rng = np.random.default_rng([seed, 1])
     names = list(PB_MALE)
     clean = [[pb_token(PB_MALE[n], rng) for _ in range(L + TEST_REPS)] for n in names]
     nrng = np.random.default_rng([seed, 2, TARGET_SNR + 50])
-    seqs = [[ED.perceive(ED.sequence(add_noise(x, TARGET_SNR, nrng, psd=psd), EAR_SR), nrng, sigma)
-             for x in row] for row in clean]
+    seqs = [[ED.perceive(ED.sequence(add_noise(x, TARGET_SNR, nrng, psd=psd), EAR_SR), nrng,
+                         s_train if k < L else s_test)
+             for k, x in enumerate(row)] for row in clean]   # same RNG order as E0e
     train = [s for row in seqs for s in row[:L]]
     lab = [i for i, row in enumerate(seqs) for _ in row[:L]]
-    lst = ED.Listener(train, lab)
+    lst = ED.Listener(train, lab, kappa)
     pred = [lst.classify(s) == i for i, row in enumerate(seqs) for s in row[L:]]
     return float(np.mean(pred))
 
@@ -69,38 +80,46 @@ def synth(t, flat):
 
 def hill_job(args):
     seed, fold, snr, psd, sigma, tokens, talkers = args
+    s_test, s_train, kappa = _sig(sigma)
     rng = np.random.default_rng([seed, fold, 7, 0 if snr is None else snr + 50])
     test_talk = set(talkers[fold::FOLDS])
 
-    def hear(x):
+    def hear(x, sig):
         x = x if snr is None else add_noise(x, snr, rng, psd=psd)
-        return ED.perceive(ED.sequence(x, EAR_SR), rng, sigma)
+        return ED.perceive(ED.sequence(x, EAR_SR), rng, sig)
     train = [t for t in tokens if t['talker'] not in test_talk]
     test = [t for t in tokens if t['talker'] in test_talk]
-    lst = ED.Listener([hear(t['of']) for t in train], [t['vowel'] for t in train])
-    of = [lst.classify(hear(t['of'])) == t['vowel'] for t in test]
-    ff = [lst.classify(hear(t['ff'])) == t['vowel'] for t in test]
+    lst = ED.Listener([hear(t['of'], s_train) for t in train], [t['vowel'] for t in train], kappa)
+    of = [lst.classify(hear(t['of'], s_test)) == t['vowel'] for t in test]
+    ff = [lst.classify(hear(t['ff'], s_test)) == t['vowel'] for t in test]
     return seed, snr, sum(of), sum(ff), len(test)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--quick', action='store_true', help='smoke test: few seeds/steps, not a result')
+    ap.add_argument('--kappa', type=float, help='E0h: warping penalty (with --sigma-s)')
+    ap.add_argument('--sigma-s', type=float, help='E0h: fixed sensory noise; stage 1 then fits memory noise')
     args = ap.parse_args()
+    e0h = args.sigma_s is not None
+    as_sigma = (lambda m: (args.sigma_s, m, args.kappa)) if e0h else (lambda m: m)
     t0 = time.time()
     cal_seeds = 3 if args.quick else CAL_SEEDS
     steps = 3 if args.quick else 9
     h_seeds = 1 if args.quick else H_SEEDS
     psd = stimulus_ltas(list(PB_MALE))
     with Pool() as pool:
-        lo, hi = 2.0, 200.0
+        lo, hi = (0.25, 200.0) if e0h else (2.0, 200.0)
+        if e0h:
+            a0 = pb_accuracy(pool, psd, as_sigma(0.0), cal_seeds)
+            print(f'  memory noise 0 dB -> {a0:.1%} (C1 reachable only if >= {TARGET_ACC:.0%})', flush=True)
         for it in range(steps):
             mid = float(np.sqrt(lo * hi))
-            acc = pb_accuracy(pool, psd, mid, cal_seeds)
+            acc = pb_accuracy(pool, psd, as_sigma(mid), cal_seeds)
             print(f'  sigma_frame {mid:7.2f} dB -> {acc:.1%} at +{TARGET_SNR} dB  ({time.time() - t0:.0f}s)', flush=True)
             lo, hi = (mid, hi) if acc > TARGET_ACC else (lo, mid)
         sigma = float(np.sqrt(lo * hi))
-        c1 = pb_accuracy(pool, psd, sigma, cal_seeds)
+        c1 = pb_accuracy(pool, psd, as_sigma(sigma), cal_seeds)
         print(f'C1: sigma_frame = {sigma:.2f} dB -> {c1:.1%} (target 90 ± 3%): '
               f'{"MET" if abs(c1 - TARGET_ACC) <= 0.03 else "NOT MET"}', flush=True)
 
@@ -110,7 +129,7 @@ def main():
         hpsd = np.mean([welch(t['of'], fs=EAR_SR, nperseg=LTAS_NPERSEG)[1] for t in tokens], 0)
         talkers = sorted({t['talker'] for t in tokens})
         slim = [dict(talker=t['talker'], vowel=t['vowel'], of=t['of'], ff=t['ff']) for t in tokens]
-        jobs = [(s, f, snr, hpsd, sigma, slim, talkers)
+        jobs = [(s, f, snr, hpsd, as_sigma(sigma), slim, talkers)
                 for s in range(h_seeds) for f in range(FOLDS) for snr in (None, TARGET_SNR)]
         res = pool.map(hill_job, jobs, chunksize=1)
 
@@ -137,9 +156,9 @@ def main():
     print(f'C3 (OF quiet within 10 pts of human 88.5%): {"SUPPORTED" if c3 else "FALSIFIED"} (secondary){note}')
     print(f'done in {(time.time() - t0) / 60:.1f} min')
     d = RESULTS_DIR / (f'{time.strftime("%Y%m%d-%H%M%S")}{"-quick" if args.quick else ""}'
-                       f'{"-a1" if ED.DIAG_WEIGHT == 2.0 else ""}')
+                       f'{"-e0h" if e0h else "-a1" if ED.DIAG_WEIGHT == 2.0 else ""}')
     d.mkdir(parents=True, exist_ok=True)
-    (d / 'results.json').write_text(json.dumps(dict(sigma_frame=sigma, c1=c1, stage2=out,
+    (d / 'results.json').write_text(json.dumps(dict(sigma_frame=sigma, e0h=dict(sigma_s=args.sigma_s, kappa=args.kappa) if e0h else None, c1=c1, stage2=out,
                                                     c2=c2, c3=c3, quick=args.quick), indent=1))
     print(f'outputs in {d}')
 

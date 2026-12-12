@@ -28,6 +28,10 @@ from experiments.lib.ear import excitation_pattern
 
 K_NEAREST = 5
 DIAG_WEIGHT = 2.0     # E0e-A1 (was 1.0 in E0e)
+# E0h: warping penalty kappa. Stretch/squash steps cost (1 + kappa) * c, a match
+# step 2 * c. kappa = 0 is the E0e-A1 ear; kappa = 1 ranks paths exactly as the
+# original E0e ear (all costs x2), so both earlier ears are members of this family.
+KAPPA = 0.0
 
 
 def sequence(audio, sr):
@@ -39,7 +43,7 @@ def perceive(seq, rng, sigma_frame):
 
 
 @njit(cache=True)
-def dtw(a, b):
+def dtw(a, b, kappa=0.0):
     n, m = a.shape[0], b.shape[0]
     D = np.full((n + 1, m + 1), np.inf)
     D[0, 0] = 0.0
@@ -51,10 +55,10 @@ def dtw(a, b):
                 s += d * d
             c = np.sqrt(s)
             best = D[i - 1, j - 1] + (DIAG_WEIGHT - 1.0) * c
-            if D[i - 1, j] < best:
-                best = D[i - 1, j]
-            if D[i, j - 1] < best:
-                best = D[i, j - 1]
+            if D[i - 1, j] + kappa * c < best:
+                best = D[i - 1, j] + kappa * c
+            if D[i, j - 1] + kappa * c < best:
+                best = D[i, j - 1] + kappa * c
             D[i, j] = c + best
     return D[n, m] / (n + m)
 
@@ -73,7 +77,8 @@ def whitener(train, labels, shrink=1e-6):
 
 
 class Listener:
-    def __init__(self, train, labels):
+    def __init__(self, train, labels, kappa=KAPPA):
+        self.kappa = kappa
         self.labels = np.asarray(labels)
         self.mu, self.W = whitener(train, labels)
         self.train = [np.ascontiguousarray((t - self.mu) @ self.W) for t in train]
@@ -81,26 +86,26 @@ class Listener:
 
     def classify(self, seq):
         x = np.ascontiguousarray((seq - self.mu) @ self.W)
-        d = np.array([dtw(x, t) for t in self.train])
+        d = np.array([dtw(x, t, self.kappa) for t in self.train])
         score = [np.mean(np.sort(d[self.labels == c])[:K_NEAREST]) for c in self.cats]
         return self.cats[int(np.argmin(score))]
 
 
 @njit(cache=True)
-def dtw_matrix(X, Y):
+def dtw_matrix(X, Y, kappa=0.0):
     '''DTW distances between every token in X (n, T, F) and Y (m, T2, F).'''
     out = np.empty((X.shape[0], Y.shape[0]))
     for i in range(X.shape[0]):
         for j in range(Y.shape[0]):
-            out[i, j] = dtw(X[i], Y[j])
+            out[i, j] = dtw(X[i], Y[j], kappa)
     return out
 
 
 @njit(cache=True)
-def dtw_matrix_len(X, lx, Y, ly):
+def dtw_matrix_len(X, lx, Y, ly, kappa=0.0):
     '''As dtw_matrix, for zero-padded tokens with true lengths lx, ly.'''
     out = np.empty((X.shape[0], Y.shape[0]))
     for i in range(X.shape[0]):
         for j in range(Y.shape[0]):
-            out[i, j] = dtw(X[i, :lx[i]], Y[j, :ly[j]])
+            out[i, j] = dtw(X[i, :lx[i]], Y[j, :ly[j]], kappa)
     return out

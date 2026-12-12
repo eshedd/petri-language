@@ -50,7 +50,7 @@ def _pad(tokens):
     return A, lens
 
 
-def evaluate(cal, cl, test, tl, rng, k_max):
+def evaluate(cal, cl, test, tl, rng, k_max, kappa=0.0):
     '''cal (P, L, T, F), test (P, R, T, F) zero-padded noisy percepts with
     lengths cl (P, L), tl (P, R).'''
     P = cal.shape[0]
@@ -62,7 +62,7 @@ def evaluate(cal, cl, test, tl, rng, k_max):
     # separability from SEP_TOKENS calibration tokens per item
     S = cal[:, :SEP_TOKENS].reshape(-1, cal.shape[2], F)
     sl = cl[:, :SEP_TOKENS].reshape(-1)
-    D = ED.dtw_matrix_len(S, sl, S, sl).reshape(P, SEP_TOKENS, P, SEP_TOKENS)
+    D = ED.dtw_matrix_len(S, sl, S, sl, kappa).reshape(P, SEP_TOKENS, P, SEP_TOKENS)
     between = D.mean(axis=(1, 3))
     iu = np.triu_indices(SEP_TOKENS, 1)
     spread = np.array([D[p, :, p, :][iu].mean() for p in range(P)])
@@ -80,7 +80,7 @@ def evaluate(cal, cl, test, tl, rng, k_max):
     sel = np.array(order)
     Xt = test[sel].reshape(-1, test.shape[2], F)
     Xc = cal[sel].reshape(-1, cal.shape[2], F)
-    Dt = ED.dtw_matrix_len(Xt, tl[sel].reshape(-1), Xc, cl[sel].reshape(-1)).reshape(len(sel) * test.shape[1], len(sel), cal.shape[1])
+    Dt = ED.dtw_matrix_len(Xt, tl[sel].reshape(-1), Xc, cl[sel].reshape(-1), kappa).reshape(len(sel) * test.shape[1], len(sel), cal.shape[1])
     score = np.sort(Dt, axis=2)[:, :, :ED.K_NEAREST].mean(2)      # (tokens, items)
     y_all = np.repeat(np.arange(len(sel)), test.shape[1])
     acc, control = {}, {}
@@ -95,7 +95,8 @@ def evaluate(cal, cl, test, tl, rng, k_max):
 
 
 def job(args):
-    seed, n, psd, pool, k_max, snrs, timing_cv, sigma = args
+    seed, n, psd, pool, k_max, snrs, timing_cv, sigma, sigma_m, kappa = args
+    sigma_cal = float(np.hypot(sigma, sigma_m))      # E0h: stored exemplars carry memory noise
     rng = np.random.default_rng([seed, 31, n])
     items = [item(rng, n) for _ in range(pool)]
     seqs = {snr: [] for snr in snrs}
@@ -114,14 +115,14 @@ def job(args):
                                 SAMPLE_RATE, EAR_SR)
             for snr in snrs:
                 x = audio if snr is None else add_noise(audio, snr, trng, psd=psd)
-                row[snr].append(ED.perceive(ED.sequence(x, EAR_SR), trng, sigma))
+                row[snr].append(ED.perceive(ED.sequence(x, EAR_SR), trng, sigma_cal if r < L else sigma))
         for snr in snrs:
             seqs[snr].append(row[snr])
     out = {}
     for snr in snrs:
         A, lens = _pad(seqs[snr])                              # (P, L+TEST, Tmax, F)
         erng = np.random.default_rng([seed, 33, n, 0 if snr is None else snr + 50])
-        out['clean' if snr is None else f'{snr:+d} dB'] = evaluate(A[:, :L], lens[:, :L], A[:, L:], lens[:, L:], erng, k_max)
+        out['clean' if snr is None else f'{snr:+d} dB'] = evaluate(A[:, :L], lens[:, :L], A[:, L:], lens[:, L:], erng, k_max, kappa)
     return seed, n, out
 
 
@@ -132,6 +133,9 @@ def main():
                     help='E0f-T: per-segment duration CV (0 = E0f)')
     ap.add_argument('--sigma-frame', type=float, default=SIGMA_FRAME,
                     help='ear internal noise (dB per frame); E0e-A1 value for re-runs')
+    ap.add_argument('--sigma-m', type=float, default=0.0, help='E0h memory noise on stored exemplars (dB)')
+    ap.add_argument('--kappa', type=float, default=0.0, help='E0h warping penalty (0 = E0e-A1 ear)')
+    ap.add_argument('--tag', default='', help='suffix for the results folder')
     ap.add_argument('--noisy-only', action='store_true', help='E0f-T: +5 dB only')
     args = ap.parse_args()
     t0 = time.time()
@@ -140,7 +144,7 @@ def main():
     k_max = 20 if args.quick else K_MAX
     psd = speech_ltas()
     snrs = [5] if args.noisy_only else SNRS
-    jobs = [(s, n, psd, pool, k_max, snrs, args.timing_cv, args.sigma_frame) for s in range(seeds) for n in CONDITIONS]
+    jobs = [(s, n, psd, pool, k_max, snrs, args.timing_cv, args.sigma_frame, args.sigma_m, args.kappa) for s in range(seeds) for n in CONDITIONS]
     jobs.sort(key=lambda j: -j[1])      # heavier first
     res = []
     with Pool() as p:
@@ -175,10 +179,10 @@ def main():
     print(f'done in {(time.time() - t0) / 60:.1f} min')
     d = RESULTS_DIR / (f'{time.strftime("%Y%m%d-%H%M%S")}{"-quick" if args.quick else ""}'
                        f'{f"-tcv{args.timing_cv:g}" if args.timing_cv else ""}'
-                       f'{"-a1" if ED.DIAG_WEIGHT == 2.0 else ""}')
+                       f'{"-a1" if ED.DIAG_WEIGHT == 2.0 and not args.tag else ""}{args.tag}')
     d.mkdir(parents=True, exist_ok=True)
     (d / 'results.json').write_text(json.dumps(dict(
-        summary=summary, h0f=h0f, quick=args.quick, timing_cv=args.timing_cv, sigma_frame=args.sigma_frame, diag_weight=ED.DIAG_WEIGHT,
+        summary=summary, h0f=h0f, quick=args.quick, timing_cv=args.timing_cv, sigma_frame=args.sigma_frame, sigma_m=args.sigma_m, kappa=args.kappa, diag_weight=ED.DIAG_WEIGHT,
         runs=[dict(seed=s, targets=n, results=o) for s, n, o in res],
         elapsed_s=time.time() - t0), indent=1, default=float))
     print(f'outputs in {d}')
