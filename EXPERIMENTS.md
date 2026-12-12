@@ -1651,6 +1651,38 @@ post hoc, from the saved logs).**
   generation) sits at the low end of the human actively-shifting range
   (0.3–0.6).
 
+**Microphone demo, first session (2026-12-11; `mic_demo.py`,
+exploratory).**
+- **Setup:** population seed 60 (E1-A4 rules, 10 agents, 5 objects;
+  trained in 2.2 min; agents' own test 92%). Ethan played without "teach"
+  and without room noise when speaking. The first 3 speak entries and 1
+  quiz entry in the log were the Klatt test inputs and are excluded.
+- **Agents understanding Ethan** (scored attempts): circle 9/20 agent
+  votes, square 5/70, triangle 13/20, star 17/40, diamond 19/140.
+  Overall ≈ 22% of votes (chance 20%). Unscored attempts were mostly
+  heard as triangle or circle. Some attempts got through (star 9/10,
+  diamond 8/10 once), but not reliably.
+- **Ethan understanding agents:** 12/24 (chance 20%); 4/10 in quiet,
+  8/14 with noise.
+  - By word: circle 5/5, triangle 4/8, star 1/1, square 1/6,
+    diamond 1/4.
+  - Square and diamond were confused with each other and with star. They
+    are also the agents' own weakest pair (square 85%).
+- **Formants** (rough; small n; tracker on a real voice):
+  - The agents' words sit at higher F2 than Ethan's (circle F2 ≈ 15.4
+    bark; Ethan's attempts span 10.8–13.4).
+  - Square, triangle and diamond are all in the /ɪ/ region, about 1 bark
+    apart.
+  - Ethan's attempts for different objects overlapped heavily.
+- **Ethan's pitch was 135–146 Hz,** close to the agents' fixed 140 Hz.
+- **Interpretation:**
+  - Ethan learned the most distinct word (circle) quickly.
+  - The agents could barely understand a human voice: they have only
+    ever heard their own vocal tract and have no speaker normalization.
+    Humans routinely normalize across speakers; the literature has not
+    been checked here.
+  - Whether agents adapt when taught ("teach") is untested.
+
 ## E5: Does the task make talking pay off? (text track)
 **Status:** drafted.
 
