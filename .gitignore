@@ -5,3 +5,6 @@ v2/seed_val.txt
 .python-version
 # experiment outputs
 experiments/results/
+
+# raw downloaded archives (data text files are committed)
+experiments/data/**/*.zip

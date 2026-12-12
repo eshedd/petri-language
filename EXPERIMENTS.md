@@ -1441,8 +1441,22 @@ including 6% of random sounds).
   realism. It just isn't producing extreme vocabularies at 5 words.
 
 ## E0e: An ear for sounds that change over time
-**Status:** DRAFT for review (2026-12-11). Not registered. Nothing has
-been implemented or run.
+**Status:** pre-registered 2026-12-11 after the user's go-ahead. Code:
+`experiments/e0e_dynamic_ear.py`, `experiments/lib/ear_dyn.py`,
+`experiments/lib/klatt.py` (`vowel_track`), `experiments/lib/hillenbrand.py`.
+- **Disclosure:** a smoke test (3 calibration seeds, 3 bisection steps,
+  1 stage-2 seed) ran before registration, and its output was seen: C1
+  met at 8.4 dB; OF/FF 78/74% in quiet and 64/65% at +5 dB. The criteria
+  below are exactly as drafted before it.
+- Implementation details were fixed before the smoke test and not
+  changed after it: listener = whitener from token-mean patterns + DTW;
+  category score = mean of the 5 nearest exemplars.
+- **Checks done:** a flat track reproduces the static Klatt vowel (max
+  difference 1.8e-12). A moving track is followed within a few percent
+  up to 70% of the vowel (m28oo F2 992 → 1,440 Hz measured vs 1,470
+  target; 1,486 vs 1,672 at 80%, where the change is fastest).
+- **Data:** 527 men's tokens with complete tracks (45 talkers). Human
+  identification of these natural tokens: 94.5%.
 
 **Why:** the A4 ear averages a sound into one excitation pattern plus
 one pitch. Glides blur into one vowel, and order is lost ("ai" = "ia").

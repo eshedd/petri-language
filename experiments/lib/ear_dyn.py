@@ -1,0 +1,81 @@
+"""
+Time-aware ear (E0e): keeps the A4 excitation pattern per frame instead of
+averaging it.
+
+  sequence()   noise-free percept: (n_frames, 31) excitation in dB
+               (25 ms frames, 10 ms hop, RMS-normalized, as in A4)
+  perceive()   one noisy presentation: independent Gaussian internal noise
+               (sigma_frame dB) on every frame and channel
+  Listener     learns from labelled noisy percepts: a Mahalanobis whitener
+               from the pooled within-category covariance of token-mean
+               patterns (as the A4 listener), applied to every frame;
+               recognition = category whose K_NEAREST closest exemplars have
+               the smallest mean DTW distance (template matching, Jurgens &
+               Brand 2009; "focus on small distances, neglect outliers")
+
+DTW: Euclidean frame distance in the whitened space, symmetric steps
+(match, insertion, deletion), total cost divided by (n + m).
+Pitch is not used (vowel benchmarks; see EXPERIMENTS.md E0e).
+"""
+import numpy as np
+from numba import njit
+
+from experiments.lib.ear import excitation_pattern
+
+K_NEAREST = 5
+
+
+def sequence(audio, sr):
+    return excitation_pattern(audio, sr)
+
+
+def perceive(seq, rng, sigma_frame):
+    return seq + rng.normal(0, sigma_frame, seq.shape)
+
+
+@njit(cache=True)
+def dtw(a, b):
+    n, m = a.shape[0], b.shape[0]
+    D = np.full((n + 1, m + 1), np.inf)
+    D[0, 0] = 0.0
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            s = 0.0
+            for k in range(a.shape[1]):
+                d = a[i - 1, k] - b[j - 1, k]
+                s += d * d
+            c = np.sqrt(s)
+            best = D[i - 1, j - 1]
+            if D[i - 1, j] < best:
+                best = D[i - 1, j]
+            if D[i, j - 1] < best:
+                best = D[i, j - 1]
+            D[i, j] = c + best
+    return D[n, m] / (n + m)
+
+
+def whitener(train, labels, shrink=1e-6):
+    '''Mahalanobis whitener from pooled within-category covariance of
+    token-mean patterns.'''
+    means = np.array([t.mean(0) for t in train])
+    labels = np.asarray(labels)
+    resid = np.concatenate([means[labels == c] - means[labels == c].mean(0)
+                            for c in np.unique(labels)])
+    cov = resid.T @ resid / max(len(resid) - len(np.unique(labels)), 1)
+    cov += shrink * np.trace(cov) / len(cov) * np.eye(len(cov))
+    v, V = np.linalg.eigh(cov)
+    return means.mean(0), V @ np.diag(v ** -0.5) @ V.T
+
+
+class Listener:
+    def __init__(self, train, labels):
+        self.labels = np.asarray(labels)
+        self.mu, self.W = whitener(train, labels)
+        self.train = [np.ascontiguousarray((t - self.mu) @ self.W) for t in train]
+        self.cats = np.unique(self.labels)
+
+    def classify(self, seq):
+        x = np.ascontiguousarray((seq - self.mu) @ self.W)
+        d = np.array([dtw(x, t) for t in self.train])
+        score = [np.mean(np.sort(d[self.labels == c])[:K_NEAREST]) for c in self.cats]
+        return self.cats[int(np.argmin(score))]

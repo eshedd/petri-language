@@ -9,6 +9,7 @@ Source: impulse train at F0 shaped by a 2-pole lowpass (glottal roll-off,
 (first difference). Net spectral slope is about -6 dB/oct.
 """
 import numpy as np
+from numba import njit
 from scipy.signal import lfilter
 
 # Peterson & Barney (1952) adult-male averages (F1, F2, F3), Hz, as widely
@@ -55,4 +56,51 @@ def vowel(formants, f0=120.0, duration=0.4, sr=16000, settle=0.05):
         x = _resonator(x, f, bw, sr)
     x = np.diff(x, prepend=0.0)                   # lip radiation
     x = x[int(sr * settle):]
+    return x / (np.sqrt(np.mean(x ** 2)) + 1e-12)
+
+
+@njit(cache=True)
+def _tv_resonator(x, f, bw, sr):
+    """Klatt resonator with per-sample centre frequency f[n] (Hz)."""
+    y = np.zeros_like(x)
+    T = 1.0 / sr
+    C = -np.exp(-2 * np.pi * bw * T)
+    r = np.exp(-np.pi * bw * T)
+    y1 = 0.0
+    y2 = 0.0
+    for n in range(len(x)):
+        B = 2 * r * np.cos(2 * np.pi * f[n] * T)
+        A = 1 - B - C
+        yn = A * x[n] + B * y1 + C * y2
+        y[n] = yn
+        y2 = y1
+        y1 = yn
+    return y
+
+
+def vowel_track(times, tracks, f0=120.0, duration=0.3, sr=16000, settle=0.05):
+    """
+    Vowel whose formants follow `tracks` (n_points, 3: F1-F3 in Hz) at
+    `times` (fractions of the duration, increasing). Formants are linearly
+    interpolated per sample and held flat before the first and after the
+    last point; F4/F5 fixed as in `vowel`. Same source and radiation as
+    `vowel`. The first `settle` seconds are rendered at the first point's
+    formants and dropped.
+    """
+    n_set, n_dur = int(sr * settle), int(sr * duration)
+    n = n_set + n_dur
+    src = np.zeros(n)
+    period = sr / f0
+    idx = (np.arange(0, n / period) * period).astype(int)
+    src[idx[idx < n]] = 1.0
+    x = _resonator(src, 0.0, 100.0, sr)
+    tt = np.concatenate([np.zeros(n_set), np.arange(n_dur) / max(n_dur - 1, 1)])
+    tracks = np.asarray(tracks, float)
+    for k in range(3):
+        f = np.interp(tt, np.asarray(times, float), tracks[:, k])
+        x = _tv_resonator(x, f, BANDWIDTHS[k], float(sr))
+    for fk, bw in zip((F4, F5), BANDWIDTHS[3:]):
+        x = _resonator(x, fk, bw, sr)
+    x = np.diff(x, prepend=0.0)
+    x = x[n_set:]
     return x / (np.sqrt(np.mean(x ** 2)) + 1e-12)
