@@ -42,9 +42,10 @@ RESULTS_DIR = Path('experiments/results/e6')
 
 
 class Agent:
-    def __init__(self, rng, k, psd, ear_p, method):
+    def __init__(self, rng, k, psd, ear_p, method, imit=(None, 1, 1)):
         self.psd, self.method = psd, method
-        self.bwords, self.ear, self.bfeats = A.babble(rng, k, psd, ear_p)
+        n_babble, self.n_perc, self.n_judge = imit       # E3e/E3f imitation settings
+        self.bwords, self.ear, self.bfeats = A.babble(rng, k, psd, ear_p, n=n_babble)
         self.word = [None] * OBJECTS
         self.mem = [deque(maxlen=MEMORY) for _ in range(OBJECTS)]
         self.stores = np.zeros(OBJECTS, int)
@@ -88,7 +89,8 @@ class Agent:
             return
         self.b[(o, guess)] = min(self.b.get((o, guess), 0.0) + B_STEP, B_CAP)
         self.word[o] = A.imitate(self._target(o, rng), rng, self.psd, self.ear, self.bwords,
-                                 self.bfeats, FAIL_STEPS, self._repel(o), start=self.word[o])
+                                 self.bfeats, FAIL_STEPS, self._repel(o), start=self.word[o],
+                                 n_percepts=self.n_perc, n_judge=self.n_judge)
 
     def store(self, o, raw, rng):
         self.mem[o].append(self.ear.feat(raw, rng, memory=True))
@@ -96,7 +98,7 @@ class Agent:
         if self.stores[o] % REFRESH_EVERY == 1:
             self.word[o] = A.imitate(self._target(o, rng), rng, self.psd, self.ear, self.bwords,
                                      self.bfeats, SEARCH_STEPS if self.method == 'search' else 0,
-                                     self._repel(o))
+                                     self._repel(o), n_percepts=self.n_perc, n_judge=self.n_judge)
 
 
 def reuse_ratio(words):
@@ -118,12 +120,13 @@ def reuse_ratio(words):
 
 
 def run(job):
-    seed, k, method, psd, ear_p, games, objects = job
+    seed, k, method, psd, ear_p, games, objects = job[:7]
+    imit = job[7] if len(job) > 7 else (None, 1, 1)
     global OBJECTS
     OBJECTS = objects                                   # set per worker (spawned processes)
     rng = np.random.default_rng([seed, 60, k])
     t0 = time.time()
-    agents = [Agent(np.random.default_rng([seed, 61, k, i]), k, psd, ear_p, method) for i in range(AGENTS)]
+    agents = [Agent(np.random.default_rng([seed, 61, k, i]), k, psd, ear_p, method, imit) for i in range(AGENTS)]
     success = np.zeros(games, bool)
     for g in range(games):
         s, h = rng.choice(AGENTS, 2, replace=False)
@@ -168,6 +171,9 @@ def main():
     ap.add_argument('--games', type=int, default=GAMES)
     ap.add_argument('--sigma-m', type=float, nargs='*', default=None)
     ap.add_argument('--tag', default='')
+    ap.add_argument('--babble', type=int, default=None)
+    ap.add_argument('--percepts', type=int, default=1)
+    ap.add_argument('--judge', type=int, default=1)
     args = ap.parse_args()
     t0 = time.time()
     psd, ear_p = speech_ltas(), A.load_ear()
@@ -177,7 +183,8 @@ def main():
         jobs = [(s, 1, args.method, psd, dict(ear_p, sigma_m=sm), games, args.objects)
                 for s in seeds for sm in args.sigma_m]
         return diag(jobs, args, t0)
-    jobs = [(s, kk, args.method, psd, ear_p, games, args.objects) for s in seeds for kk in (args.k, 1)]
+    imit = (args.babble, args.percepts, args.judge)
+    jobs = [(s, kk, args.method, psd, ear_p, games, args.objects, imit) for s in seeds for kk in (args.k, 1)]
     res = []
     with Pool(len(jobs)) as p:              # all jobs at once: no slow tail (results unaffected)
         for r in p.imap_unordered(run, jobs):
@@ -205,9 +212,9 @@ def main():
               f'{np.mean([by[args.k][s]["reuse"] for s in by[args.k]]):.2f} vs random '
               f'{np.mean([by[args.k][s]["random_reuse"] for s in by[args.k]]):.2f} '
               f'(diff {rd.mean():+.2f} ± {rse:.2f}) -> {"SUPPORTED" if h6b else "FALSIFIED"}{note}')
-    out = dict(k=args.k, method=args.method, ear=ear_p, h6a=h6a, h6a_diff=float(d.mean()), h6a_se=float(se),
+    out = dict(k=args.k, method=args.method, ear=ear_p, imitation=imit, h6a=h6a, h6a_diff=float(d.mean()), h6a_se=float(se),
                h6b=h6b, runs=res, quick=args.quick, elapsed_s=time.time() - t0)
-    dd = RESULTS_DIR / f'{time.strftime("%Y%m%d-%H%M%S")}{"-quick" if args.quick else ""}'
+    dd = RESULTS_DIR / f'{time.strftime("%Y%m%d-%H%M%S")}{args.tag}{"-quick" if args.quick else ""}'
     dd.mkdir(parents=True, exist_ok=True)
     (dd / 'results.json').write_text(json.dumps(out, default=float))
     print(f'done in {(time.time() - t0) / 60:.1f} min; outputs in {dd}')

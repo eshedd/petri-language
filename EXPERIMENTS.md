@@ -2528,6 +2528,14 @@ E3c rule).
 - **Fails:** E6 will use E3e's 1,000 babble.
 - Either way E6 is proposed, not run automatically.
 
+### E3f results (2026-12-12; `e3c/20261212-102356-p5j3`, 4.1 min)
+- k=2 babble: gen 1 0.54 ± 0.05, relative **0.60 ± 0.03**; search 0.67 ± 0.04
+  (rule: +0.06 ± 0.04 → babble). Held: 0.77 babble, 0.79 search.
+- **H3a FALSIFIED** (0.60). Per the registration, E6 uses E3e's
+  settings: 1,000 babble, 5 percepts, judge 3.
+- Both babble size and averaged judging matter for 2-target words (E3d:
+  1,000 × 1 → 0.51; E3f: 200 × 5 → 0.60; E3e: 1,000 × 5 → 0.73).
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
