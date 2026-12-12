@@ -2446,6 +2446,30 @@ E6-R step 2.
 - **Next step, fixed now:** if H3a passes, propose E6 with 1,000-word
   babble (not run automatically). If it fails, report and stop.
 
+### E3d results (2026-12-12; `e3c/20261212-093328-b1000`, 11.5 min)
+Gen 0 is identical to E6-R step 2, as designed.
+
+| condition | gen 0 | gen 1 | gen 1 relative (vs 200 babble) | paired diff |
+|---|---|---|---|---|
+| k=2, babble | 0.89 | 0.45 ± 0.06 | 0.51 (0.50) | +0.01 ± 0.11 |
+| k=2, search | 0.92 | 0.58 ± 0.06 | 0.62 (0.48) | +0.14 ± 0.04 |
+| k=1, babble | 0.67 | 0.43 ± 0.04 | 0.64 (0.57) | +0.07 ± 0.09 |
+| k=1, search | 0.65 | 0.41 ± 0.05 | 0.64 (0.58) | +0.06 ± 0.11 |
+
+- Method rule: search − babble +0.11 ± 0.09, not > 2 SE → babble.
+- **H3a FALSIFIED** (0.51). **H3d NOT SUPPORTED** for the chosen method
+  (+0.01 ± 0.11). Per the registration: stop, no E6.
+- **Unregistered observation:** with search, 1,000 babbles did help
+  (+0.14 ± 0.04, relative 0.62, near the 2/3 bar). With babble-only
+  they did not.
+- **Likely cause, found on reading the code (post hoc):** `imitate`
+  scores each babble item on its *first* self-heard percept only. The
+  other 4 hearings are stored but unused. Each local-search candidate is
+  likewise judged on one noisy production. Picking the best of 1,000
+  single noisy scores rewards lucky noise (winner's curse), so more
+  babble doesn't help babble-only. Search partly corrects this, because
+  later steps re-test the current word against new candidates.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
