@@ -2648,6 +2648,15 @@ gets from one extra target. Two further values are reported as context.
 - Reported: length distributions per object, success curves, and audio
   of each final vocabulary for listening.
 
+**Scale for λ** (agent-free measurement, 2026-12-12, 120 random 1–6-target
+words, ear `ear_e6r.txt`; DTW distance to 3 tokens of the word):
+- same word, new token: median 41.0, the floor set by sensory noise;
+- the word with one target deleted: 41.9 (+0.9 over the floor);
+- a different random word: 44.2 (+3.2).
+So λ ≈ 0.9 per target makes dropping a target roughly cost-neutral. λ
+from 0.3 to 3 spans "speaking is cheap" to "short words win unless
+confusable".
+
 **Open for review:**
 - whether reduction-through-use is a fair environment property or
   builds in the answer;
