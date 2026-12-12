@@ -34,7 +34,7 @@ M_ID = {'babble': 0, 'search': 1}
 
 
 def job(args):
-    seed, k, method, psd, ear_p, quick = args
+    seed, k, method, psd, ear_p, quick, n_babble = args
     rng = np.random.default_rng([seed, 40, k, M_ID[method]])
     orig = [A.random_word(np.random.default_rng([seed, 41, k, i]), k) for i in range(N_WORDS)]
     ref_words, ref_ear, ref_feats = A.babble(np.random.default_rng([seed, 42, k]), k, psd, ear_p)
@@ -52,7 +52,8 @@ def job(args):
     gens = [orig]
     acc = [identify(orig)]
     for g in range(GENS):
-        b_words, ear, feats = A.babble(np.random.default_rng([seed, 43, k, M_ID[method], g]), k, psd, ear_p)
+        b_words, ear, feats = A.babble(np.random.default_rng([seed, 43, k, M_ID[method], g]), k, psd, ear_p,
+                                       n=n_babble)
         nxt = []
         for w in gens[-1]:
             heard = [ear.feat(ear.raw(A.produce(w, rng, psd), rng), rng, memory=True) for _ in range(HEARD)]
@@ -68,11 +69,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--k', type=int, required=True, help='targets per moving word (from E0f-T rule)')
     ap.add_argument('--quick', action='store_true')
+    ap.add_argument('--babble', type=int, default=None, help='copier babble size (E3d); reference listener keeps 200')
     args = ap.parse_args()
     t0 = time.time()
     psd, ear_p = speech_ltas(), A.load_ear()
     seeds = range(1) if args.quick else SEEDS
-    jobs = [(s, k, m, psd, ear_p, args.quick) for s in seeds for k in (args.k, 1) for m in ('babble', 'search')]
+    jobs = [(s, k, m, psd, ear_p, args.quick, args.babble) for s in seeds for k in (args.k, 1) for m in ('babble', 'search')]
     with Pool() as p:
         res = p.map(job, jobs, chunksize=1)
     note = '  [QUICK: NOT A RESULT]' if args.quick else ''
@@ -101,9 +103,9 @@ def main():
     print(f'search - babble at gen 1 (relative id): {d.mean():+.2f} ± {se:.2f} -> E6 imitation: {method}{note}')
     print(f'H3a (gen-1 copies identified at >= 2/3 of gen-0, {method}): {rel1:.2f} -> {"SUPPORTED" if h3a else "FALSIFIED"}{note}')
     print(f'H3b (gen-4 path length retained >= 50%, {method}): {pl4:.2f} -> {"SUPPORTED" if h3b else "FALSIFIED"}{note}')
-    out = dict(k=args.k, ear=ear_p, summary=summ, search_minus_babble=float(d.mean()), se=float(se),
+    out = dict(k=args.k, ear=ear_p, babble=args.babble, summary=summ, search_minus_babble=float(d.mean()), se=float(se),
                e6_method=method, h3a=bool(h3a), h3b=bool(h3b), quick=args.quick, elapsed_s=time.time() - t0)
-    d_ = RESULTS_DIR / f'{time.strftime("%Y%m%d-%H%M%S")}{"-quick" if args.quick else ""}'
+    d_ = RESULTS_DIR / f'{time.strftime("%Y%m%d-%H%M%S")}{f"-b{args.babble}" if args.babble else ""}{"-quick" if args.quick else ""}'
     d_.mkdir(parents=True, exist_ok=True)
     (d_ / 'results.json').write_text(json.dumps(out, indent=1, default=float))
     print(f'done in {(time.time() - t0) / 60:.1f} min; outputs in {d_}')

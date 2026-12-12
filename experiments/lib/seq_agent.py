@@ -100,11 +100,11 @@ class Ear:
         return float(d[:ED.K_NEAREST].mean())
 
 
-def babble(rng, k, psd, params):
+def babble(rng, k, psd, params, n=None):
     '''Babble repertoire: BABBLE random k-target words, each heard
     SELF_HEARINGS times through the channel. Returns (words, ear,
     per-item list of feature percepts).'''
-    words = [random_word(rng, k) for _ in range(BABBLE)]
+    words = [random_word(rng, k) for _ in range(n or BABBLE)]
     raws = [[ED.perceive(ED.sequence(produce(w, rng, psd), EAR_SR), rng, params['sigma_s'])
              for _ in range(SELF_HEARINGS)] for w in words]
     ear = Ear(params, [r for rs in raws for r in rs],

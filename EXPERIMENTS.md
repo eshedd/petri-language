@@ -2424,6 +2424,28 @@ Identification by generation (closed set of 10, chance 0.10):
   sparse coverage, and the registration's own evidence cites about 10³
   babbles in comparable models.
 
+## E3d: Does more babbling fix copying?
+**Status:** REGISTERED 2026-12-12, before any run (no smoke run; the
+change only sets the copier's babble size).
+
+**Question:** under the E6-R ear, one copy halves identification
+(E6-R step 2). Is the cause the copier's sparse babble (200 random
+words; comparable models use about 10³)?
+
+**Design:** E3c exactly as registered, same seeds, k = 2 and k = 1, both
+methods, ear `experiments/data/ear_e6r.txt`. One change: each **copier**
+babbles **1,000** words (each heard 5×), which also sets its learned
+metric. The reference listener keeps 200, so gen 0 is identical to
+E6-R step 2.
+
+**Hypotheses** (moving condition, method chosen by the E3c rule):
+- **H3a** as registered: gen-1 relative identification ≥ 2/3.
+- **H3d:** gen-1 relative identification exceeds E6-R step 2's value for
+  the same method (0.50 babble, 0.48 search) by > 2 SE, paired on seed.
+  Supported means babble amount matters.
+- **Next step, fixed now:** if H3a passes, propose E6 with 1,000-word
+  babble (not run automatically). If it fails, report and stop.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
