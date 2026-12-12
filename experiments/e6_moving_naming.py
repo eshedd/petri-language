@@ -179,7 +179,7 @@ def main():
         return diag(jobs, args, t0)
     jobs = [(s, kk, args.method, psd, ear_p, games, args.objects) for s in seeds for kk in (args.k, 1)]
     res = []
-    with Pool(min(len(jobs), 8)) as p:
+    with Pool(len(jobs)) as p:              # all jobs at once: no slow tail (results unaffected)
         for r in p.imap_unordered(run, jobs):
             res.append(r)
             print(f'  [{len(res)}/{len(jobs)}] seed {r["seed"]} k={r["k"]} finished ({r["minutes"]:.0f} min)', flush=True)

@@ -2362,6 +2362,33 @@ Held words, 5 objects, seeds 0–4 (0 and 12.32 dB from E6-D):
 - The choice between 0 and 3 dB doesn't matter at this scale. Anything
   ≥ 6 dB costs about 15 points or more.
 
+## E6-R: E6 re-run with memory noise 0
+**Status:** REGISTERED 2026-12-12, before any run under this ear.
+Results labelled "unvalidated ear".
+
+**Ear decision (not a fit):** σ_s = 3.5 dB, κ = 0.25, w = 0, **σ_m = 0**
+(`experiments/data/ear_e6r.txt`). Reasons, in the notes above:
+- C1's 90% human target includes 43 mixed talkers and untrained
+  listeners, and human accuracy is flat from +5 to 0 dB.
+- The closest single-voice, practised-listener data are at ceiling at
+  +5 dB.
+- E6-D2: 0 and 3 dB give the same success at 5 objects.
+
+**Chain** (all registered rules unchanged, re-applied under this ear):
+1. **E0f-T, timing CV 0.10, +5 dB:** k = 3 if 3-target K\* − 2-target
+   K\* > 2 SE, else k = 2.
+2. **E3c** with that k: method rule and H3a/H3b as registered.
+   - **New gate:** if H3a fails (gen-1 copies < 2/3 of gen-0
+     identification), **stop**. E6 is not run, because a naming game
+     can't test word form when copying loses words (lesson from E6).
+3. **E6** with k and the method: design, H6a and H6b as registered.
+   - **H6b is interpreted only if** the moving condition averages ≥ 1
+     communicable object. Otherwise it is reported as uninterpretable,
+     as in E6.
+- Engineering only: E6 runs all 10 jobs at once (no slow tail). Each job
+  has its own seeds, so results don't depend on this. An exact
+  early-abandoning DTW was tried: bit-identical, no speed gain, removed.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
