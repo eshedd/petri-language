@@ -139,6 +139,48 @@ usable as they are.
 - **Scale:** the Python synth runs about 4x faster than real time at 8 kHz.
   Fine for small populations; revisit for tribes.
 
+## Related work (survey 2026-12-11; see EXPERIMENTS.md for citations used in tests)
+**Known results we have rediscovered:**
+- **de Boer 1999/2000** (thesis; *J Phonetics* 28:441): imitation games
+  produce human-like dispersed vowel systems; noise sets inventory size;
+  systems survive population turnover. He exchanged formant values
+  only, with no waveform or ear.
+- **Wedel 2004** (ACL SIGPHON) and **Zuidema & de Boer 2009**
+  (*J Phonetics* 37:125): contrast maintained by competition or
+  confusion between categories. This is our E1-A4 shift mechanism.
+  Z&dB already model *signals as trajectories* and get combinatorial
+  phonology from confusability, which is **the direct precedent for
+  multi-sound words: read before designing that experiment.**
+- **Oudeyer 2005** (*J Theor Biol* 233:435): a shared discrete sound
+  code self-organizes, with an ear model on top of de Boer's vowel
+  model. No naming game.
+- **Steels, Talking Heads:** shared vocabularies from language games;
+  humans interacted with the agents (symbolic words, not audio).
+- **Verhoef 2012:** human iterated learning of whistle sound systems
+  becomes combinatorial.
+
+**Closest modern and audio work:**
+- **Eloff, Räsänen, Engelbrecht, Pretorius & Kamper** (arXiv
+  2111.02827): RL agents communicate through eSpeak phones over a noisy
+  acoustic channel. Fixed roles, no articulators.
+- **Worgan 2010** (PhD, Southampton): articulatory tract plus a
+  biologically plausible auditory system. Not opened yet; possibly the
+  closest architecture.
+- Pink Trombone has been used for inversion and imitation (Südholt et
+  al. DAFx 2023; a differentiable version, arXiv 2611.17181) and as an
+  RL gym (PynkTromboneGym). **No multi-agent or emergent-language use
+  found.**
+- Cheung, Yakpo & Coupé 2022: a naming-game model of contact and the
+  origin of a creole's core lexicon (symbolic). This is the nearest to
+  our contact and etymology goals.
+
+**What seems uncommon here:** the full combination of a waveform
+articulatory synth, an ear calibrated to human data, speech-shaped
+noise, a population naming game, pre-registered tests, a live human
+teaching agents through a microphone, and (planned) inspectable word
+histories. Treat individual mechanisms as known unless shown
+otherwise.
+
 ## References & leads
 - Pink Trombone: https://github.com/zakaton/Pink-Trombone
 - Python port: https://github.com/dkadish/pynktrombone
