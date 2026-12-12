@@ -23,7 +23,7 @@ from experiments.lib.ear import EAR_SR, to_ear_rate
 from experiments.lib.noise import add_noise, speech_ltas
 from experiments.lib.synth import SAMPLE_RATE, Articulation, render_sequence
 
-SIGMA_FRAME = 8.03            # E0e
+SIGMA_FRAME = 8.03            # E0e (original ear); E0e-A1 value passed via --sigma-frame
 JITTER = 0.039                # E0b under A2
 WORD = 0.45
 CONDITIONS = (1, 2, 3)          # targets per word; 1 = held
@@ -95,7 +95,7 @@ def evaluate(cal, cl, test, tl, rng, k_max):
 
 
 def job(args):
-    seed, n, psd, pool, k_max, snrs, timing_cv = args
+    seed, n, psd, pool, k_max, snrs, timing_cv, sigma = args
     rng = np.random.default_rng([seed, 31, n])
     items = [item(rng, n) for _ in range(pool)]
     seqs = {snr: [] for snr in snrs}
@@ -114,7 +114,7 @@ def job(args):
                                 SAMPLE_RATE, EAR_SR)
             for snr in snrs:
                 x = audio if snr is None else add_noise(audio, snr, trng, psd=psd)
-                row[snr].append(ED.perceive(ED.sequence(x, EAR_SR), trng, SIGMA_FRAME))
+                row[snr].append(ED.perceive(ED.sequence(x, EAR_SR), trng, sigma))
         for snr in snrs:
             seqs[snr].append(row[snr])
     out = {}
@@ -130,6 +130,8 @@ def main():
     ap.add_argument('--quick', action='store_true', help='timing/smoke test, not a result')
     ap.add_argument('--timing-cv', type=float, default=TIMING_CV,
                     help='E0f-T: per-segment duration CV (0 = E0f)')
+    ap.add_argument('--sigma-frame', type=float, default=SIGMA_FRAME,
+                    help='ear internal noise (dB per frame); E0e-A1 value for re-runs')
     ap.add_argument('--noisy-only', action='store_true', help='E0f-T: +5 dB only')
     args = ap.parse_args()
     t0 = time.time()
@@ -138,7 +140,7 @@ def main():
     k_max = 20 if args.quick else K_MAX
     psd = speech_ltas()
     snrs = [5] if args.noisy_only else SNRS
-    jobs = [(s, n, psd, pool, k_max, snrs, args.timing_cv) for s in range(seeds) for n in CONDITIONS]
+    jobs = [(s, n, psd, pool, k_max, snrs, args.timing_cv, args.sigma_frame) for s in range(seeds) for n in CONDITIONS]
     jobs.sort(key=lambda j: -j[1])      # heavier first
     res = []
     with Pool() as p:
@@ -172,10 +174,11 @@ def main():
     print(f'secondary (3-target > 2-target by > 2 SE at +5 dB): {"yes" if m3 > 2 * se3 else "no"}{note}')
     print(f'done in {(time.time() - t0) / 60:.1f} min')
     d = RESULTS_DIR / (f'{time.strftime("%Y%m%d-%H%M%S")}{"-quick" if args.quick else ""}'
-                       f'{f"-tcv{args.timing_cv:g}" if args.timing_cv else ""}')
+                       f'{f"-tcv{args.timing_cv:g}" if args.timing_cv else ""}'
+                       f'{"-a1" if ED.DIAG_WEIGHT == 2.0 else ""}')
     d.mkdir(parents=True, exist_ok=True)
     (d / 'results.json').write_text(json.dumps(dict(
-        summary=summary, h0f=h0f, quick=args.quick, timing_cv=args.timing_cv,
+        summary=summary, h0f=h0f, quick=args.quick, timing_cv=args.timing_cv, sigma_frame=args.sigma_frame, diag_weight=ED.DIAG_WEIGHT,
         runs=[dict(seed=s, targets=n, results=o) for s, n, o in res],
         elapsed_s=time.time() - t0), indent=1, default=float))
     print(f'outputs in {d}')

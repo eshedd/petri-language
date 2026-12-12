@@ -14,7 +14,11 @@ averaging it.
                Brand 2009; "focus on small distances, neglect outliers")
 
 DTW: Euclidean frame distance in the whitened space, symmetric steps
-(match, insertion, deletion), total cost divided by (n + m).
+(match, insertion, deletion), total cost divided by (n + m). Amendment
+E0e-A1: a match step is weighted 2 (Sakoe & Chiba 1978 symmetric form), so
+every path's weights sum to n + m and the normalized cost is a true
+per-frame average, insensitive to length mismatch. (The original E0e ear
+weighted it 1, which made the cost grow with length mismatch alone.)
 Pitch is not used (vowel benchmarks; see EXPERIMENTS.md E0e).
 """
 import numpy as np
@@ -23,6 +27,7 @@ from numba import njit
 from experiments.lib.ear import excitation_pattern
 
 K_NEAREST = 5
+DIAG_WEIGHT = 2.0     # E0e-A1 (was 1.0 in E0e)
 
 
 def sequence(audio, sr):
@@ -45,7 +50,7 @@ def dtw(a, b):
                 d = a[i - 1, k] - b[j - 1, k]
                 s += d * d
             c = np.sqrt(s)
-            best = D[i - 1, j - 1]
+            best = D[i - 1, j - 1] + (DIAG_WEIGHT - 1.0) * c
             if D[i - 1, j] < best:
                 best = D[i - 1, j]
             if D[i, j - 1] < best:

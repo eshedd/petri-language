@@ -1726,6 +1726,31 @@ length.
 - **Fix before E6:** switch to diagonal weight 2, then re-validate E0e
   (C1–C3) and re-run E0f/E0f-T.
 
+### E0e-A1: fix the ear's length bias, re-validate, re-run E0f
+**Status:** REGISTERED 2026-12-11, before any run with the fixed ear.
+
+**Change (one line):** the DTW match step is weighted 2 instead of 1
+(Sakoe & Chiba 1978 symmetric form), so the n + m normalization gives a
+true per-frame average. Check on pure-noise sequences of the same sound
+(lengths 45 vs 45/41/36/27 frames): mean distance 6.83 / 6.82 / 6.85 /
+6.87 (+0.6%), vs +16% with the old weighting. Nothing else changes.
+
+**Plan, with criteria unchanged from E0e and E0f/E0f-T:**
+1. **E0e re-run:**
+   - Stage 1 re-fits σ_frame by the same bisection for C1 (held P&B
+     vowels 90 ± 3% at +5 dB).
+   - Stage 2 tests C2 (onset-to-offset tracks beat flat ones by > 2 SE,
+     quiet and +5 dB) and C3 (secondary, within 10 points of human
+     88.5%).
+   - **If C1 can't be met or C2 fails,** the fixed ear is not adopted,
+     and E6 waits for a rethink of the ear.
+2. **If C1 and C2 hold:** re-run E0f (H0f, secondary (a)–(e)) and
+   E0f-T (T1, T2, the 3-vs-2 decision rule) with the new σ_frame, same
+   seeds and hypotheses. Outputs are tagged `-a1`.
+   - The original results stay above as the record.
+   - **The A1 results supersede them** for decisions (E6 word format,
+     capacity figures).
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:

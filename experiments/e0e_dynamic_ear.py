@@ -136,7 +136,8 @@ def main():
     print(f'C2 (OF > FF by > 2 SE, quiet and +5 dB): {"SUPPORTED" if c2 else "FALSIFIED"}{note}')
     print(f'C3 (OF quiet within 10 pts of human 88.5%): {"SUPPORTED" if c3 else "FALSIFIED"} (secondary){note}')
     print(f'done in {(time.time() - t0) / 60:.1f} min')
-    d = RESULTS_DIR / f'{time.strftime("%Y%m%d-%H%M%S")}{"-quick" if args.quick else ""}'
+    d = RESULTS_DIR / (f'{time.strftime("%Y%m%d-%H%M%S")}{"-quick" if args.quick else ""}'
+                       f'{"-a1" if ED.DIAG_WEIGHT == 2.0 else ""}')
     d.mkdir(parents=True, exist_ok=True)
     (d / 'results.json').write_text(json.dumps(dict(sigma_frame=sigma, c1=c1, stage2=out,
                                                     c2=c2, c3=c3, quick=args.quick), indent=1))
