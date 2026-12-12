@@ -2236,6 +2236,34 @@ a fresh random vocabulary is hard to tell apart (28–37% for 10 words),
 and imitation loses most of a word in one step. The bottleneck is
 upstream of E6.
 
+### E6-D: Why did no language form? (diagnostic; held words, memory noise on/off)
+**Status:** REGISTERED 2026-12-12, before the full run. **Disclosure:** the
+timing smoke test (1 seed, 300 games, `e6/*-e6d-smoke-quick`) printed its
+scores before this registration: σ_m 0 → 40%, σ_m 12.3 → 25%. Those are
+too short to count; they are reported here only so the leak is on record.
+
+**Question:** E6's held condition reached 12% (20 objects), against E1-A4's
+45%. Is the cause the chosen ear's memory noise (σ_m 12.3 dB), or
+something else in the sequence game (DTW ear, per-agent whitener,
+local-search shift rule)?
+
+**Design:** `e6_moving_naming.py` diagnostic mode (`--sigma-m 0 12.3158
+--objects 5 --games 10000 --k 1`). Same code as E6, held words only.
+- World of E1-A4 H1b: 10 agents, 5 objects, 10,000 games. Reference:
+  E1-A4 H1b reached 91.1 ± 4.7% (summary ear, different code).
+- Two arms, paired on seeds 0–4: σ_m = 0 and σ_m = 12.32 (chosen ear).
+  Everything else as the chosen ear (σ_s 3.5, κ 0.25, w 0).
+- Measure: test success, as in E6 (5 tokens per speaker × object).
+
+**Pre-set reading** (bar 80%, as E1 H1b; difference by paired SE):
+- **A, memory noise is the main cause:** σ_m 0 ≥ 80%, σ_m 12.3 < 80%, and
+  σ_m 0 − σ_m 12.3 > 2 SE.
+- **B, the sequence game itself fails:** both arms < 80%. Next step:
+  check the pieces that differ from E1-A4.
+- **C, the setup works at 5 objects:** both arms ≥ 80%. E6's failure is
+  about scale (20 objects, 20,000 games), not noise or code.
+- Any other pattern is reported as is, without a verdict.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:

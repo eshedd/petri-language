@@ -118,7 +118,9 @@ def reuse_ratio(words):
 
 
 def run(job):
-    seed, k, method, psd, ear_p, games = job
+    seed, k, method, psd, ear_p, games, objects = job
+    global OBJECTS
+    OBJECTS = objects                                   # set per worker (spawned processes)
     rng = np.random.default_rng([seed, 60, k])
     t0 = time.time()
     agents = [Agent(np.random.default_rng([seed, 61, k, i]), k, psd, ear_p, method) for i in range(AGENTS)]
@@ -161,12 +163,21 @@ def main():
     ap.add_argument('--k', type=int, required=True)
     ap.add_argument('--method', choices=['babble', 'search'], required=True)
     ap.add_argument('--quick', action='store_true')
+    # E6-D diagnostic: held only, smaller world, memory-noise override
+    ap.add_argument('--objects', type=int, default=OBJECTS)
+    ap.add_argument('--games', type=int, default=GAMES)
+    ap.add_argument('--sigma-m', type=float, nargs='*', default=None)
+    ap.add_argument('--tag', default='')
     args = ap.parse_args()
     t0 = time.time()
     psd, ear_p = speech_ltas(), A.load_ear()
-    games = 300 if args.quick else GAMES
+    games = 300 if args.quick else args.games
     seeds = range(1) if args.quick else SEEDS
-    jobs = [(s, kk, args.method, psd, ear_p, games) for s in seeds for kk in (args.k, 1)]
+    if args.sigma_m is not None:                        # E6-D: k=1 only, one arm per sigma_m
+        jobs = [(s, 1, args.method, psd, dict(ear_p, sigma_m=sm), games, args.objects)
+                for s in seeds for sm in args.sigma_m]
+        return diag(jobs, args, t0)
+    jobs = [(s, kk, args.method, psd, ear_p, games, args.objects) for s in seeds for kk in (args.k, 1)]
     res = []
     with Pool(min(len(jobs), 8)) as p:
         for r in p.imap_unordered(run, jobs):
@@ -200,6 +211,45 @@ def main():
     dd.mkdir(parents=True, exist_ok=True)
     (dd / 'results.json').write_text(json.dumps(out, default=float))
     print(f'done in {(time.time() - t0) / 60:.1f} min; outputs in {dd}')
+
+
+def diag(jobs, args, t0):
+    '''E6-D: held-word game under several memory-noise levels.'''
+    res = []
+    with Pool(min(len(jobs), 8)) as p:
+        for r in p.imap_unordered(diag_run, jobs):
+            res.append(r)
+            print(f'  [{len(res)}/{len(jobs)}] seed {r["seed"]} sigma_m={r["sigma_m"]:.2f} '
+                  f'test {r["test_success"]:.1%} ({r["minutes"]:.0f} min)', flush=True)
+    note = '  [QUICK: NOT A RESULT]' if args.quick else ''
+    by = {}
+    for r in res:
+        by.setdefault(r['sigma_m'], {})[r['seed']] = r
+    for sm in sorted(by):
+        ts = [by[sm][s]['test_success'] for s in sorted(by[sm])]
+        se = np.std(ts, ddof=1) / np.sqrt(len(ts)) if len(ts) > 1 else float('nan')
+        last = [np.mean(by[sm][s]['success'][-WINDOW:]) for s in sorted(by[sm])]
+        nc = [by[sm][s]['n_communicable'] for s in sorted(by[sm])]
+        print(f'sigma_m={sm:.2f}: test success {np.mean(ts):.1%} ± {se:.1%} (per seed '
+              f'{", ".join(f"{t:.0%}" for t in ts)})  communicable {np.mean(nc):.1f}/{args.objects}  '
+              f'last-{WINDOW} {np.mean(last):.1%}{note}')
+    if len(by) == 2:
+        lo, hi = sorted(by)
+        d = np.array([by[lo][s]['test_success'] - by[hi][s]['test_success'] for s in sorted(by[lo])])
+        se = d.std(ddof=1) / np.sqrt(len(d)) if len(d) > 1 else float('nan')
+        print(f'sigma_m {lo:.2f} minus {hi:.2f}: {d.mean():+.1%} ± {se:.1%} (paired SE){note}')
+    out = dict(design='e6d', objects=args.objects, games=jobs[0][5], runs=res, quick=args.quick,
+               elapsed_s=time.time() - t0)
+    dd = RESULTS_DIR / f'{time.strftime("%Y%m%d-%H%M%S")}-e6d{args.tag}{"-quick" if args.quick else ""}'
+    dd.mkdir(parents=True, exist_ok=True)
+    (dd / 'results.json').write_text(json.dumps(out, default=float))
+    print(f'done in {(time.time() - t0) / 60:.1f} min; outputs in {dd}')
+
+
+def diag_run(job):
+    r = run(job)
+    r['sigma_m'] = job[4]['sigma_m']
+    return r
 
 
 if __name__ == '__main__':
