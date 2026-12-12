@@ -107,8 +107,9 @@ compute.
 
 **Levers, in order:**
 1. **Batch rendering** (exact): many independent utterances side by
-   side using vector instructions or a GPU. Expected 5–20×. Do this
-   before moving sounds.
+   side using vector instructions or a GPU. Measured on this M1:
+   about 1.3–1.5×, not the 5–20× first guessed. Worth having, but not
+   a lever that changes what is feasible.
 2. **A validated stand-in for synth + ear:** a fast model of what the
    ear perceives (with jitter and noise) for an articulation or
    movement. Expected 100–1,000×.
