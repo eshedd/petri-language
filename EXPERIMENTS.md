@@ -1525,6 +1525,32 @@ speech-shaped noise and quiet, L = 40):**
 kept in its own folder as untrusted data); check that the Klatt
 synthesizer can follow formant tracks; a timing test.
 
+**E0e results (2026-12-11).** 0.7 min.
+- **C1 MET:** σ_frame = **8.03 dB** gives 90.2% for held Peterson &
+  Barney vowels at +5 dB (L = 40, 20 seeds).
+- **Stage 2,** Hillenbrand men (527 tokens, 9-fold by talker, 5 seeds):
+
+| | original contour (OF) | flat formants (FF) | OF − FF |
+|---|---|---|---|
+| quiet | 80.0% | 75.4% | **+4.7 ± 0.8** |
+| +5 dB SSN | 67.3% | 64.2% | **+3.1 ± 1.0** |
+
+- **C2 SUPPORTED:** formant movement helps the ear, in quiet and in
+  noise (> 2 SE both), with no tuning beyond C1.
+- **C3 SUPPORTED (secondary), narrowly:** 80.0% vs human 88.5% for
+  original-contour synthesis (tolerance 10 points).
+- **Caveats:**
+  - The size of the human OF − FF advantage was not verified ("FF"
+    percentage unknown), so only the direction is tested.
+  - The ear is somewhat worse than humans on these vowels (80 vs 88.5%
+    in quiet), consistent with A4 being pessimistic below +5 dB.
+  - No human data in noise exists for these stimuli.
+  - Pitch is not part of the time-aware ear yet. Agents' pitch was
+    fixed in E1, so this is not needed until pitch is allowed to vary.
+- **Consequence:** the time-aware ear (σ_frame 8.03 dB, DTW, 5-nearest
+  exemplars) is the calibrated ear for multi-sound words. It keeps
+  held-vowel performance identical to A4 at the fit point.
+
 ## E2: Does noise push words apart?
 **Status:** absorbed into E1 (2026-12-11), not to be run separately.
 In E1, noise alone did *not* push words apart (E1-A2, E1-A3; the
