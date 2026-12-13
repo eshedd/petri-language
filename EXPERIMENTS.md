@@ -2881,6 +2881,40 @@ Run: `scratchpad/chain_e8b.sh` (three invocations of
 `e8_generations --conds turnover --seeds 8 --procs 8 --every E --quiet Q
 --turnovers T --tag=-lifeE`, then `e8b_analysis`). About 4–5 h.
 
+### E8b results (2026-12-13; `e8/*-life75`, `-life50`, `-life25`, 227 min; unvalidated ear)
+Chance is 20%. Means over seeds 0–7, 1,800 games after founding (T0 test
+success 94.9% everywhere).
+
+| replacement every | lifespan | final test success | founders understand | test − ancestors |
+|---|---|---|---|---|
+| never (control) | – | 99.3% | 79.8% | 19.5 |
+| 150 | 900 | 94.8% | 73.6% | 21.2 |
+| 75 | 450 | 84.4% | 62.3% | 22.1 |
+| 50 | 300 | 67.0% | 41.6% | 25.4 |
+| 25 | 150 | 43.5% | 25.7% | 17.8 |
+
+- **H8c SUPPORTED:** every 25 vs control, ancestors −54.1% ± 6.9%.
+- **H8d SUPPORTED:** ρ(interval, ancestor intelligibility) +0.77 ± 0.12.
+- **H8e: the language does not survive** any of the shorter lifespans
+  (final − T0: −10.5% ± 3.5% at 75, −27.9% ± 2.8% at 50, −51.4% ± 4.0%
+  at 25). It degrades, but it doesn't vanish. At every 25, success
+  falls over the first 4 turnovers and then holds at about 38–47% (twice
+  chance) for the last 8. That is a stable, impoverished language.
+- **Caveat (post hoc, important):** H8c and H8d were meant to measure
+  drift, but ancestor intelligibility also falls when the population
+  stops understanding itself. The last column shows the gap between the
+  two stays at 18–25 points in every condition. So shorter lives
+  mainly **break** the language. They do not, by this measure, make an
+  intact language change faster. Separating drift from breakdown needs
+  a measure that doesn't depend on coherence (e.g. word movement in
+  articulation space among objects still communicable).
+- **Interpretation:** lifespan is a strong dial. Between 900 and 450
+  games per life (10 and 5 learning-heavy turnovers' worth of
+  listening), transmission goes from almost lossless to clearly lossy.
+  The lossy regime settles into a smaller working vocabulary rather than
+  collapsing, which is where a learning bottleneck could start to favour
+  easier-to-learn (more structured) words, if the world offered any.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
