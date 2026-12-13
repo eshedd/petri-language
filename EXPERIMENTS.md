@@ -2699,6 +2699,46 @@ the Mac because floating-point results differ between CPUs.
   unchanged except for 10 jobs at a time (`--procs 10`). No results from
   the stopped launch exist or were looked at.
 
+### E7 results (2026-12-13; `e7/20261213-041549`, thanos, 462 min; unvalidated ear)
+20 objects, chance 5%. Means over seeds 0–4. ρ is Spearman ρ(object
+frequency, word length) per agent, averaged; negative means common
+objects have shorter words.
+
+| λ | mean length (targets) | length SD across objects | ρ(freq, length) | test success | freq-weighted | communicable |
+|---|---|---|---|---|---|---|
+| 0 | 3.16 | 2.12 | **−0.30** | 53.3% | 68.2% | 4.8 |
+| 0.3 (context) | 1.97 | 1.32 | −0.27 | 47.4% | 60.4% | 5.4 |
+| 0.9 | 1.17 | 0.40 | +0.15 | 38.9% | 57.5% | 4.0 |
+| 3 (context) | 1.00 | 0.00 | undefined | 32.8% | 53.5% | 2.2 |
+
+- **H7a SUPPORTED:** λ 0.9 words are 1.99 ± 0.10 targets shorter.
+- **H7b FALSIFIED:** at λ 0.9, ρ = +0.15 (the wrong sign), +0.44 ± 0.09
+  above λ 0. There, almost every word has collapsed to one target, so
+  there is little length left to vary.
+- **H7c FALSIFIED:** λ 0.9 test success is 14.4 ± 2.3 points below λ 0.
+- **The agent-free scale misjudged λ.** It predicted λ ≈ 0.9 would make
+  dropping a target cost-neutral. In the game, 0.9 drove words to one
+  target, and even 0.3 halved their length. One-target words are held
+  vowels, which hit the ~9-word ceiling (E1-A4 H1c). At λ 0.9 the ~8
+  most frequent objects are understood 63–85% of the time and the rest
+  14% or less. **Common objects claimed the few short words that work,
+  and rare objects were left without a usable name.**
+- **Not predicted (post hoc, needs its own test):** with no effort cost
+  (λ 0), common objects already have shorter words. ρ = −0.30, negative
+  in all 5 seeds (−0.14 to −0.42). Mean length also falls over the run
+  (3.71 → 3.16) without any cost. A candidate mechanism: frequent
+  objects are re-imitated more often, and each imitation picks the
+  babble word that best matches a memory of many speakers' tokens, which
+  may favour short words. Rare objects keep their invented random
+  lengths for longer. This is shortening through use, and it came out of
+  the existing rules, not one built in for it (the draft's
+  reduction-through-use was dropped).
+- **Interpretation:** an effort cost, at any level tried, trades away
+  vocabulary size for shortness, and nothing here rewards being short
+  except the cost itself. A task that makes slow messages fail (the
+  planned time pressure) would let the agents find that trade-off
+  themselves instead of us setting it with λ.
+
 `SEQ_SEG_S=0.15 EAR_FILE=experiments/data/ear_e6r.txt python -u -m
 experiments.e7_effort --effort 0 0.9 0.3 3`
 
