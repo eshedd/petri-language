@@ -2821,6 +2821,28 @@ machine).
 experiments.e7_effort --effort 0 --uniform --single-source
 --tag=-single` About 4 h.
 
+### E7b results (2026-12-13; `e7/20261213-122019-single`, thanos, 235 min; unvalidated ear)
+
+| imitation target | length start → end | final length | test success | communicable |
+|---|---|---|---|---|
+| whole memory (E7u) | 3.73 → 2.53 | 2.53 | 57.7% | 6.6 |
+| last speaker only (E7b) | 3.81 → 2.93 | 2.93 | 45.7% | 3.6 |
+
+- **H7b-len SUPPORTED, narrowly:** words end +0.39 ± 0.19 targets longer
+  without blending (2 SE = 0.37). Per seed −0.17 to +0.78; 1 of 5 seeds
+  goes the other way.
+- **Words still shorten without blending** (3.81 → 2.93), about 70% as
+  much as with it. So blending accounts for part of the shortening at
+  most. Something else in the game also shortens words. Candidates:
+  the shift away after a misunderstanding (it can delete targets), and
+  the self-monitoring redraws.
+- Single-source imitation also hurts communication (−12 points, 3
+  fewer communicable objects). It copies from fewer tokens (about 4),
+  so the comparison mixes "no blend" with "less data".
+- **Overall (E7, E7u, E3m, E7b):** frequent use shortens words in this
+  system. Blended memories are one shown contributor; most of the
+  shortening has another cause, not yet identified.
+
 ## E3m: Do copies made from a blended memory come out shorter?
 **Status:** REGISTERED 2026-12-13, before any run (thanos).
 
