@@ -2937,6 +2937,14 @@ So at 10 objects, a 1,800-game lifespan (replacement every 300, quiet
 `e8_generations --objects 10 --found 3000 --conds turnover --every 300
 --quiet 200 --turnovers 1 --tag=-L300` (Mac, about 2 h).
 
+**E8L2 results** (`e8/20261213-101220-L300`, 43 min; unvalidated ear):
+final test 86.5% (T0 89.3%), final − T0 = −2.8% ± 2.1% → **H8L2
+SUPPORTED**. Founders understand the final population 66.6% (control
+74.2%, every 150: 50.3%). Doubling the lifespan restores transmission
+at double the vocabulary, consistent with hearings per word per
+lifetime being what matters (two vocabulary sizes only; not a
+scaling law).
+
 ## E8p: Does a language survive when its speakers are replaced? (pilot)
 **Status:** REGISTERED 2026-12-12, before any run. One timing run (1
 seed, shortened) was made; only its run times were viewed, no scores.
