@@ -2777,6 +2777,34 @@ which now carries no frequency.
 experiments.e7_effort --effort 0 --uniform --tag=-uniform` (thanos;
 the code change only adds the `--uniform` option).
 
+## E8L: Does a bigger vocabulary survive turnover? (10 objects)
+**Status:** REGISTERED 2026-12-13, before any run (Mac).
+
+**Why:** Ethan wants larger languages. E8p/E8b used 5 objects. Does
+survival hold with twice the vocabulary, and does the lossless-to-lossy
+boundary (between lifespans 900 and 450 at 5 objects) move?
+
+**Design:** E8p with 10 objects and 3,000 founding games (the same
+exposures per agent per object as E8p). Seeds 0–3. Conditions:
+control; replacement every 150 (quiet 100, 2 turnovers); every 75
+(quiet 50, 4 turnovers). All play 1,800 post-founding games.
+
+**Gate:** founding test success ≥ 60% (chance 10%). Otherwise not read.
+
+**Hypotheses** (paired SE over 4 seeds):
+- **H8La:** every 150 survives: final test − T0, − 2 SE, > −10 points
+  (it did at 5 objects).
+- **H8Lb:** every 75 does not survive: final test − T0 + 2 SE < −10
+  points (it lost 10.5 points at 5 objects).
+- Reported: test and ancestor intelligibility per turnover, and the
+  same table as E8b.
+
+Commands (run at the same time, 12 jobs):
+`e8_generations --objects 10 --found 3000 --conds turnover control
+--every 150 --quiet 100 --turnovers 2 --tag=-L150` and
+`e8_generations --objects 10 --found 3000 --conds turnover --every 75
+--quiet 50 --turnovers 4 --tag=-L75`. About 3–4 h.
+
 ## E8p: Does a language survive when its speakers are replaced? (pilot)
 **Status:** REGISTERED 2026-12-12, before any run. One timing run (1
 seed, shortened) was made; only its run times were viewed, no scores.
