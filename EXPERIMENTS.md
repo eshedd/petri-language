@@ -2842,6 +2842,45 @@ control T2 test 99.2%, ancestors 78.4%.
   `listen-turnover-seed5.wav` (most drift of the new seeds, ancestors
   69%) and `listen-turnover-seed7.wav` (least, 84%).
 
+## E8b: Do shorter lives make the language drift faster, or break it?
+**Status:** REGISTERED 2026-12-12, before any run (overnight).
+
+**Why:** E8p/E8p2 found that turnover adds little drift beyond use,
+because newborns learn the current language almost perfectly. In
+iterated-learning work, change comes from a learning bottleneck: little
+data per learner. Shorter lives are the simplest such bottleneck here.
+Each newborn hears less before speaking and has less time to settle
+before it is replaced.
+
+**Design:** E8p unchanged except the replacement interval ("every") and
+listening period (2/3 of the interval), with turnovers set so every
+condition plays the same 1,800 post-founding games:
+
+| every | quiet | full turnovers | agent lifespan (games) |
+|---|---|---|---|
+| 150 (E8p/E8p2, reused) | 100 | 2 | 900 |
+| 75 | 50 | 4 | 450 |
+| 50 | 33 | 6 | 300 |
+| 25 | 17 | 12 | 150 |
+| control (E8p/E8p2, reused) | – | 0 | – |
+
+Seeds 0–7. Reused runs come from the same code (the later word-saving
+change doesn't touch randomness), seeds and machine.
+
+**Hypotheses** (`e8b_analysis.py`, written before the run; measured at
+the end, 1,800 games after founding; paired SE over 8 seeds):
+- **H8c:** with every 25, ancestor intelligibility is below the control
+  by > 2 SE.
+- **H8d, dose:** the per-seed Spearman ρ(interval, ancestor
+  intelligibility) over 150/75/50/25 is positive on average by > 2 SE.
+  In words: the shorter the lives, the further the language drifts.
+- **H8e, survival** (per interval): final test success minus T0, minus
+  2 SE, is above −10 points. No prediction is made about where it breaks.
+
+Run: `scratchpad/chain_e8b.sh` (three invocations of
+`e8_generations --conds turnover --seeds 8 --procs 8 --every E --quiet Q
+--turnovers T --tag=-lifeE`, then `e8b_analysis`). About 4–5 h.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
