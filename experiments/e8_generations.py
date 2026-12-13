@@ -42,6 +42,11 @@ def freeze(ag):
     return f
 
 
+def words(agents):
+    '''Unit-space articulatory targets (A.to_unit) of every agent's word for every object (for rendering).'''
+    return [[None if w is None else [A.to_unit(a).tolist() for a in w] for w in ag.word] for ag in agents]
+
+
 def test(speakers, listeners, objects, rng, same):
     '''Mean recognition over speaker x listener x object x TEST_TOKENS.
     same=True: listeners are the speakers (skip self).'''
@@ -75,7 +80,7 @@ def run(job):
         if g >= found and (g - found) % (n * every) == 0:      # check before this game's replacement
             checks.append(dict(turnover=(g - found) // (n * every), game=g,
                                test=test(agents, agents, objects, trng, True),
-                               ancestor=test(agents, ancestors, objects, trng, False)))
+                               ancestor=test(agents, ancestors, objects, trng, False), words=words(agents)))
         if cond == 'turnover' and g >= found and (g - found) % every == 0:
             i = int(np.argmin(born))                     # oldest (founders first, in order)
             agents[i] = E6.Agent(np.random.default_rng([seed, 81, nb]), k, psd, ear_p, 'babble', imit)
@@ -93,7 +98,7 @@ def run(job):
             agents[s].failed(o, guess, rng)
         agents[h].store(o, raw, rng)
     checks.append(dict(turnover=turnovers, game=total, test=test(agents, agents, objects, trng, True),
-                       ancestor=test(agents, ancestors, objects, trng, False)))
+                       ancestor=test(agents, ancestors, objects, trng, False), words=words(agents)))
     return dict(seed=seed, cond=cond, success=success, checks=checks, born=born,
                 minutes=(time.time() - t0) / 60)
 
@@ -108,6 +113,7 @@ def main():
     ap.add_argument('--quiet', type=int, default=100)
     ap.add_argument('--turnovers', type=int, default=2)
     ap.add_argument('--seeds', type=int, default=4)
+    ap.add_argument('--seed0', type=int, default=0)
     ap.add_argument('--conds', nargs='+', default=['turnover', 'control'])
     ap.add_argument('--babble', type=int, default=1000)
     ap.add_argument('--procs', type=int, default=None)
@@ -117,7 +123,7 @@ def main():
     t0 = time.time()
     psd, ear_p = speech_ltas(), A.load_ear()
     imit = (args.babble, 5, 3)
-    seeds = range(1) if args.quick else range(args.seeds)
+    seeds = range(1) if args.quick else range(args.seed0, args.seed0 + args.seeds)
     jobs = [(s, c, args.k, psd, ear_p, args.objects, args.found, args.every, args.quiet, args.turnovers, imit, args.agents)
             for s in seeds for c in args.conds]
     res = []

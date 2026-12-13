@@ -2794,6 +2794,26 @@ Chance is 20% (5 objects). Means over 4 seeds.
   keep working. Whether turnover speeds up change beyond what use alone
   causes is open: it needs more seeds or longer runs.
 
+## E8p2: Does turnover speed up drift? (4 more seeds)
+**Status:** REGISTERED 2026-12-12, before any run. **Disclosure:** the
+E8p results for seeds 0–3 are already known (H8b −8.4% ± 9.6%).
+
+**Design:** E8p unchanged, seeds 4–7 (`--seed0 4`). The only code change
+records every agent's words at T0, T1 and T2 (no effect on randomness),
+so founders' and descendants' words can be rendered.
+
+**Hypotheses** (re-tested on all 8 seeds, 0–7, pooled):
+- **H8b:** ancestor intelligibility at T2 is lower with turnover than in
+  the control by > 2 paired SE.
+- **H8a:** turnover T2 test success is no more than 10 points below T0
+  (mean − 2 SE > −10 points).
+- Seeds 4–7 alone are also reported. The pooled test is the one read.
+- Gate as E8p, applied to the pooled T0.
+
+**Listening (after the run):** for the new seed with the lowest and the
+one with the highest turnover ancestor intelligibility at T2, a file
+plays each object's founder word, then its T2 word.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
