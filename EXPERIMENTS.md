@@ -2554,6 +2554,34 @@ moving k = 2 vs held, paired), with every setting fixed by earlier tests:
   success vs chance (5%) for each condition.
 - Estimated 3–5 h, all 10 jobs at once.
 
+### E6-R2 results (2026-12-12; `e6/20261212-181424-r2`, 415 min; unvalidated ear)
+20 objects, so chance is 5%. ± is SD over the 5 seeds.
+
+| condition | test success | communicable objects (of 20) | last-1,000 games |
+|---|---|---|---|
+| moving (k=2) | **63.3% ± 6.4%** | 6.8 (5–8) | 64.3% |
+| held (k=1) | 46.3% ± 3.4% | 4.8 (3–6) | 46.5% |
+
+Per seed, moving beat held in every seed (moving 55–74%, held 43–52%).
+
+- **H6a SUPPORTED:** moving − held = +17.0% ± 2.7% (paired SE).
+- **H6b SUPPORTED** (readable: moving averages 6.8 communicable
+  objects): 1.11 targets per cluster vs random 1.01 (+0.10 ± 0.02).
+  The excess is small; it says agents' words share targets somewhat
+  more than random words do. It does not yet show reuse of parts as
+  meaningful units.
+- **Language formed** in both conditions, unlike E6. Every run has
+  objects at 96–100% and objects near 0%.
+- **Success curves** (mean success per 2,000-game bin):
+  - moving: 18 34 46 54 61 62 63 60 58 63%. It levels off by about
+    game 10,000.
+  - held: 17 30 37 38 39 39 42 44 44 46%. It is still slowly rising
+    at 20,000.
+  - So the gap at 20,000 games is as registered. It is not shown
+    that held would stay behind with longer runs.
+- Fixing memory noise and imitation (E6-D, E3e) moved held from 11.6%
+  to 46%, and moving from 9.1% to 63%.
+
 ## E3v: Can agents copy words whose length they must also guess?
 **Status:** REGISTERED 2026-12-12. A smoke run (1 seed) checked the code
 and timing; only its error count and final line were viewed, no scores.
