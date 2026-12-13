@@ -2693,6 +2693,11 @@ hypotheses.
 cores), all 20 jobs at once. All conditions run on the same machine, so
 paired comparisons are unaffected; numbers can differ in detail from
 the Mac because floating-point results differ between CPUs.
+- 2026-12-12 20:31: the first launch (20 jobs at once) was stopped
+  after 13 minutes, before any job finished, because memory was running
+  out on thanos (about 0.8 GB per job and growing). It was relaunched
+  unchanged except for 10 jobs at a time (`--procs 10`). No results from
+  the stopped launch exist or were looked at.
 
 `SEQ_SEG_S=0.15 EAR_FILE=experiments/data/ear_e6r.txt python -u -m
 experiments.e7_effort --effort 0 0.9 0.3 3`
