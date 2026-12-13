@@ -2751,6 +2751,32 @@ So λ ≈ 0.9 per target makes dropping a target roughly cost-neutral. λ
 from 0.3 to 3 spans "speaking is cheap" to "short words win unless
 confusable".
 
+## E7u: Is the λ = 0 length–frequency pattern caused by frequency?
+**Status:** REGISTERED 2026-12-13, before any run (overnight, thanos).
+
+**Why:** E7 found, post hoc, that with no effort cost common objects had
+shorter words (ρ = −0.30, all 5 seeds negative). Object index is
+also frequency rank there, so anything else tied to object index (for
+instance, order of first use: common objects are named first) could
+cause it. This control removes the frequency difference and keeps
+everything else.
+
+**Design:** E7 at λ = 0, seeds 0–4, with all 20 objects equally frequent
+(`--uniform`). ρ is still computed against the E7 rank (object index),
+which now carries no frequency.
+
+**Hypothesis:**
+- **H7u:** ρ(rank, length) is closer to 0 than in E7 λ 0: uniform ρ
+  minus E7 λ 0 ρ > 2 paired SE (seeds 0–4). If supported, frequency
+  (through use) is the likely cause. If not, the E7 pattern is not
+  evidence of a frequency effect.
+- Also reported: uniform ρ itself, mean length and its change over the
+  run.
+
+`SEQ_SEG_S=0.15 EAR_FILE=experiments/data/ear_e6r.txt python -u -m
+experiments.e7_effort --effort 0 --uniform --tag=-uniform` (thanos;
+the code change only adds the `--uniform` option).
+
 ## E8p: Does a language survive when its speakers are replaced? (pilot)
 **Status:** REGISTERED 2026-12-12, before any run. One timing run (1
 seed, shortened) was made; only its run times were viewed, no scores.

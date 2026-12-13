@@ -81,9 +81,11 @@ class Agent(E6.Agent):
 
 
 def run(job):
-    seed, lam, psd, ear_p, games, objects, imit = job
+    seed, lam, psd, ear_p, games, objects, imit = job[:7]
+    uniform = job[7] if len(job) > 7 else False
     E6.OBJECTS = objects                                # set per worker (spawned processes)
-    p_obj = 1 / np.arange(1, objects + 1)
+    p_obj = np.ones(objects) if uniform else 1 / np.arange(1, objects + 1)
+    p_rank = 1 / np.arange(1, objects + 1)              # rank used for rho (= p_obj unless uniform)
     p_obj /= p_obj.sum()
     rng = np.random.default_rng([seed, 70])             # same world events for every lam
     t0 = time.time()
@@ -111,7 +113,7 @@ def run(job):
                                                for a in toks])
     per_obj = np.nanmean(succ, axis=(0, 1))
     L = np.array([[np.nan if w is None else len(w) for w in ag.word] for ag in agents], float)
-    rhos = [spearmanr(p_obj[~np.isnan(l)], l[~np.isnan(l)])[0] for l in L]
+    rhos = [spearmanr(p_rank[~np.isnan(l)], l[~np.isnan(l)])[0] for l in L]
     return dict(seed=seed, lam=lam, success=success.tolist(),
                 test_success=float(np.nanmean(succ)),
                 test_success_weighted=float(per_obj @ p_obj), per_object=per_obj.tolist(),
@@ -142,6 +144,7 @@ def main():
     ap.add_argument('--procs', type=int, default=None)
     ap.add_argument('--quick', action='store_true')
     ap.add_argument('--tag', default='')
+    ap.add_argument('--uniform', action='store_true', help='E7u: all objects equally frequent')
     args = ap.parse_args()
     assert A.SEG_S, 'set SEQ_SEG_S (variable-length words)'
     t0 = time.time()
@@ -149,7 +152,7 @@ def main():
     games = 300 if args.quick else args.games
     seeds = range(1) if args.quick else range(args.seeds)
     imit = (args.babble, args.percepts, args.judge)
-    jobs = [(s, lam, psd, ear_p, games, args.objects, imit) for s in seeds for lam in args.effort]
+    jobs = [(s, lam, psd, ear_p, games, args.objects, imit, args.uniform) for s in seeds for lam in args.effort]
     res = []
     with Pool(args.procs or len(jobs)) as p:
         for r in p.imap_unordered(run, jobs):
