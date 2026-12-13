@@ -2824,6 +2824,28 @@ Measure: copy length minus mean source length, averaged per seed.
 `SEQ_SEG_S=0.15 EAR_FILE=experiments/data/ear_e6r.txt python -u -m
 experiments.e3m_blend` (15 jobs at once).
 
+### E3m results (2026-12-13; `e3m/20261213-081957`, thanos, 5 min; unvalidated ear)
+Copy length minus mean source length (targets), mean over seeds:
+
+| memory | sources (mean length) | copies | copy − source |
+|---|---|---|---|
+| single word | 3.49 | 3.46 | −0.03 |
+| near blend | 3.49 | 3.29 | −0.20 |
+| far blend | 3.37 | 2.90 | −0.47 |
+
+- **H3m-far SUPPORTED:** −0.44 ± 0.09 vs single.
+- **H3m-near SUPPORTED:** −0.17 ± 0.01 vs single (all 5 seeds).
+- In far blends, the copy is no longer than the shorter source 74% of
+  the time: imitation settles on the shorter of two competing words,
+  or shorter still.
+- **Interpretation:** this is a candidate mechanism for E7/E7u's
+  shortening through use. Each re-imitation from a mixed memory trims a
+  little (about 0.2 targets when speakers nearly agree). More frequent
+  words are re-imitated more often, so they shorten more. It is shown
+  for isolated copies here, not yet inside the game. It is also a
+  property of this ear and imitation (DTW to a mixture favours shorter
+  words), not a claim about human learners.
+
 ## E8L: Does a bigger vocabulary survive turnover? (10 objects)
 **Status:** REGISTERED 2026-12-13, before any run (Mac).
 
