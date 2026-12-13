@@ -2901,6 +2901,32 @@ Commands (run at the same time, 12 jobs):
 `e8_generations --objects 10 --found 3000 --conds turnover --every 75
 --quiet 50 --turnovers 4 --tag=-L75`. About 3–4 h.
 
+### E8L results (2026-12-13; `e8/20261213-092535-L150`, `-092838-L75`, 112 min; unvalidated ear)
+Chance 10%. Means over seeds 0–3; 1,800 games after founding.
+
+| replacement every | lifespan | final test success | founders understand | final − T0 |
+|---|---|---|---|---|
+| never (control) | – | 89.9% | 74.2% | +0.6 |
+| 150 | 900 | 70.5% | 50.3% | −18.8 ± 3.8 |
+| 75 | 450 | 46.7% | 23.8% | −42.6 ± 3.3 |
+
+- Gate passed (T0 89.3%).
+- **H8La FALSIFIED:** with 10 objects, a 900-game lifespan no longer
+  carries the language intact (−18.8 ± 3.8). At 5 objects it lost
+  nothing (E8p2).
+- **H8Lb SUPPORTED:** 450-game lives lose 42.6 ± 3.3 points (5 objects:
+  10.5).
+- Run as E8p, H8b also printed: turnover lowers ancestor
+  intelligibility vs control by 23.8 ± 5.5 (passes > 2 SE). As in E8b,
+  this mostly tracks the loss of coherence.
+- **Interpretation:** the lossless-to-lossy boundary moves with
+  vocabulary size. Doubling the words halves each newborn's hearings of
+  each word per lifetime, and transmission breaks at a longer lifespan.
+  A bigger language needs longer-lived (or better-taught) learners. This
+  is the learning bottleneck that iterated-learning theory says should
+  favour reusable structure, if the world gave words parts worth
+  reusing.
+
 ## E8p: Does a language survive when its speakers are replaced? (pilot)
 **Status:** REGISTERED 2026-12-12, before any run. One timing run (1
 seed, shortened) was made; only its run times were viewed, no scores.
