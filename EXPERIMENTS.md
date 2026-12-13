@@ -2908,9 +2908,8 @@ success 94.9% everywhere).
   intact language change faster. Separating drift from breakdown needs
   a measure that doesn't depend on coherence (e.g. word movement in
   articulation space among objects still communicable).
-- **Interpretation:** lifespan is a strong dial. Between 900 and 450
-  games per life (10 and 5 learning-heavy turnovers' worth of
-  listening), transmission goes from almost lossless to clearly lossy.
+- **Interpretation:** lifespan is a strong dial. Between lifespans of 900 and
+  450 games, transmission goes from almost lossless to clearly lossy.
   The lossy regime settles into a smaller working vocabulary rather than
   collapsing, which is where a learning bottleneck could start to favour
   easier-to-learn (more structured) words, if the world offered any.
