@@ -2794,6 +2794,36 @@ the code change only adds the `--uniform` option).
   full of many speakers' tokens, and shorter words may match such
   mixtures better.
 
+## E3m: Do copies made from a blended memory come out shorter?
+**Status:** REGISTERED 2026-12-13, before any run (thanos).
+
+**Why:** E7/E7u found that more frequently used words become shorter
+with no length cost. Candidate mechanism: in the game, a hearer's memory
+of an object mixes tokens of different speakers' versions of the word,
+and imitation (best babble match to that memory) may favour short words
+for mixtures. A copy from a single word does not drift in length (E3v).
+
+**Design** (`e3m_blend.py`): per seed (0–4) and condition, a fresh
+copier (variable-length babble 1,000 × 5 percepts, judge 3; ear
+`ear_e6r.txt`; 1–6 targets × 150 ms) imitates 60 memories of 10 tokens:
+- **single:** 10 tokens of a random word A;
+- **near blend:** 5 tokens of A, 5 of A′ (A after 2 random nudge, insert
+  or delete moves): speakers who nearly agree;
+- **far blend:** 5 tokens of A, 5 of an unrelated random word B:
+  speakers who don't agree yet.
+Source words are the same across conditions within a seed.
+Measure: copy length minus mean source length, averaged per seed.
+
+**Hypotheses** (paired over seeds):
+- **H3m-far:** far-blend copies are shorter (relative to sources) than
+  single copies, by > 2 SE.
+- **H3m-near:** the same for near blends.
+- If neither holds, blending is not the mechanism, and the use-shortening
+  in E7/E7u needs another explanation.
+
+`SEQ_SEG_S=0.15 EAR_FILE=experiments/data/ear_e6r.txt python -u -m
+experiments.e3m_blend` (15 jobs at once).
+
 ## E8L: Does a bigger vocabulary survive turnover? (10 objects)
 **Status:** REGISTERED 2026-12-13, before any run (Mac).
 
