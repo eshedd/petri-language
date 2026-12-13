@@ -2814,6 +2814,34 @@ so founders' and descendants' words can be rendered.
 one with the highest turnover ancestor intelligibility at T2, a file
 plays each object's founder word, then its T2 word.
 
+### E8p2 results (2026-12-12; `e8/20261212-231055-s4-7`, 51 min; unvalidated ear)
+Seeds 4–7 alone: T0 93.2%; turnover T2 test 95.1%, ancestors 74.3%;
+control T2 test 99.2%, ancestors 78.4%.
+
+**Pooled, seeds 0–7** (the registered test):
+
+| | T0 | T1 | T2 |
+|---|---|---|---|
+| turnover: test success | 94.9% | 94.0% | 94.8% |
+| turnover: ancestors understand | 95.0% | 83.6% | **73.6%** |
+| control: test success | 94.9% | 99.2% | 99.3% |
+| control: ancestors understand | 95.0% | 86.4% | **79.8%** |
+
+- Gate passed (94.9%).
+- **H8a SUPPORTED:** T2 − T0 = −0.1% ± 2.3%. The language survives two
+  complete replacements of its speakers.
+- **H8b FALSIFIED:** turnover − control ancestor intelligibility at T2 =
+  −6.3% ± 5.1%. Turnover was lower in 6 of 8 seeds, but the effect is
+  not separable from seed-to-seed spread. If turnover speeds drift
+  here, the effect is small next to drift from use alone (−15 points
+  over the same games in the control).
+- **Conclusion:** in this small world, most change comes from use, not
+  from generations. Newborns learn the current language well enough
+  that replacing every speaker barely matters.
+- Listening files (turnover; typical word per object at T0, T1, T2):
+  `listen-turnover-seed5.wav` (most drift of the new seeds, ancestors
+  69%) and `listen-turnover-seed7.wav` (least, 84%).
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
