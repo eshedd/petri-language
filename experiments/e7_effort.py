@@ -16,6 +16,7 @@ Run:  SEQ_SEG_S=0.15 python -u -m experiments.e7_effort --effort 0 0.9 [0.3 3] [
 import experiments  # noqa: F401
 
 import argparse
+from collections import deque
 import json
 import os
 import time
@@ -59,9 +60,17 @@ def imitate_eff(lam, target, rng, psd, ear, words, feats, steps, repel=(), start
 
 
 class Agent(E6.Agent):
-    def __init__(self, rng, psd, ear_p, imit, lam):
+    def __init__(self, rng, psd, ear_p, imit, lam, single_source=False):
         super().__init__(rng, 0, psd, ear_p, 'babble', imit)
         self.lam = lam
+        self.single_source = single_source              # E7b: imitate from the last speaker's tokens only
+        self.src = [deque(maxlen=E6.MEMORY) for _ in range(E6.OBJECTS)]
+
+    def _target(self, o, rng):
+        if not (self.single_source and self.mem[o]):
+            return super()._target(o, rng)
+        mem, src = list(self.mem[o]), list(self.src[o])
+        return [m for m, sp in zip(mem, src) if sp == src[-1]][-E6.TARGET_LAST:]
 
     def failed(self, o, guess, rng):
         if guess == o or self.word[o] is None:
@@ -71,8 +80,9 @@ class Agent(E6.Agent):
                                    self.bfeats, E6.FAIL_STEPS, self._repel(o), start=self.word[o],
                                    n_percepts=self.n_perc, n_judge=self.n_judge)
 
-    def store(self, o, raw, rng):
+    def store(self, o, raw, rng, speaker=-1):
         self.mem[o].append(self.ear.feat(raw, rng, memory=True))
+        self.src[o].append(speaker)
         self.stores[o] += 1
         if self.stores[o] % E6.REFRESH_EVERY == 1:
             self.word[o] = imitate_eff(self.lam, self._target(o, rng), rng, self.psd, self.ear, self.bwords,
@@ -83,13 +93,14 @@ class Agent(E6.Agent):
 def run(job):
     seed, lam, psd, ear_p, games, objects, imit = job[:7]
     uniform = job[7] if len(job) > 7 else False
+    single = job[8] if len(job) > 8 else False
     E6.OBJECTS = objects                                # set per worker (spawned processes)
     p_obj = np.ones(objects) if uniform else 1 / np.arange(1, objects + 1)
     p_rank = 1 / np.arange(1, objects + 1)              # rank used for rho (= p_obj unless uniform)
     p_obj /= p_obj.sum()
     rng = np.random.default_rng([seed, 70])             # same world events for every lam
     t0 = time.time()
-    agents = [Agent(np.random.default_rng([seed, 71, i]), psd, ear_p, imit, lam) for i in range(E6.AGENTS)]
+    agents = [Agent(np.random.default_rng([seed, 71, i]), psd, ear_p, imit, lam, single) for i in range(E6.AGENTS)]
     success = np.zeros(games, bool)
     lens = []                                           # mean word length over agents, every 1,000 games
     for g in range(games):
@@ -100,7 +111,7 @@ def run(job):
         success[g] = guess == o
         if not success[g]:
             agents[s].failed(o, guess, rng)
-        agents[h].store(o, raw, rng)
+        agents[h].store(o, raw, rng, int(s))
         if (g + 1) % 1000 == 0:
             lens.append(float(np.mean([len(w) for ag in agents for w in ag.word if w is not None])))
     succ = np.full((E6.AGENTS, E6.AGENTS, objects), np.nan)
@@ -145,6 +156,7 @@ def main():
     ap.add_argument('--quick', action='store_true')
     ap.add_argument('--tag', default='')
     ap.add_argument('--uniform', action='store_true', help='E7u: all objects equally frequent')
+    ap.add_argument('--single-source', action='store_true', help='E7b: imitate from the last speaker only')
     args = ap.parse_args()
     assert A.SEG_S, 'set SEQ_SEG_S (variable-length words)'
     t0 = time.time()
@@ -152,7 +164,7 @@ def main():
     games = 300 if args.quick else args.games
     seeds = range(1) if args.quick else range(args.seeds)
     imit = (args.babble, args.percepts, args.judge)
-    jobs = [(s, lam, psd, ear_p, games, args.objects, imit, args.uniform) for s in seeds for lam in args.effort]
+    jobs = [(s, lam, psd, ear_p, games, args.objects, imit, args.uniform, args.single_source) for s in seeds for lam in args.effort]
     res = []
     with Pool(args.procs or len(jobs)) as p:
         for r in p.imap_unordered(run, jobs):

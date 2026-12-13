@@ -2794,6 +2794,33 @@ the code change only adds the `--uniform` option).
   full of many speakers' tokens, and shorter words may match such
   mixtures better.
 
+## E7b: Does shortening through use stop without blended memories?
+**Status:** REGISTERED 2026-12-13, before any run (thanos). A smoke run
+checked the code; only its exit status and final line were viewed.
+
+**Why:** E3m showed that copies from blended memories come out shorter.
+If that is what shortens words in the game (E7/E7u), removing the blend
+inside the game should stop or slow the shortening.
+
+**Design:** E7u exactly (λ 0, 20 equally frequent objects, seeds 0–4),
+except one rule: when an agent re-imitates or shifts a word, its target
+is only the tokens (of the last 10) that came from the **last speaker**
+it heard name that object (`--single-source`). Recognition still uses
+the whole memory. E7u is the comparison (same code otherwise, seeds and
+machine).
+- Side effect: targets hold fewer tokens (about 4 rather than 10 on
+  average, with 10 agents). Noted; not controlled.
+
+**Hypothesis:**
+- **H7b-len:** final mean word length is longer with single-source
+  imitation than in E7u, by > 2 paired SE. Not supported means blending
+  is not the main cause in the game.
+- Reported: length curve, test success, communicable objects.
+
+`SEQ_SEG_S=0.15 EAR_FILE=experiments/data/ear_e6r.txt python -u -m
+experiments.e7_effort --effort 0 --uniform --single-source
+--tag=-single` About 4 h.
+
 ## E3m: Do copies made from a blended memory come out shorter?
 **Status:** REGISTERED 2026-12-13, before any run (thanos).
 
