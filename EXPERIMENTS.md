@@ -2711,6 +2711,58 @@ So λ ≈ 0.9 per target makes dropping a target roughly cost-neutral. λ
 from 0.3 to 3 spans "speaking is cheap" to "short words win unless
 confusable".
 
+## E8p: Does a language survive when its speakers are replaced? (pilot)
+**Status:** REGISTERED 2026-12-12, before any run. One timing run (1
+seed, shortened) was made; only its run times were viewed, no scores.
+
+**Why:** watching a language survive and change across generations is
+Ethan's top priority (2026-12-12). This is a small, under-an-hour pilot
+of that, run on the Mac while E7 runs on thanos.
+
+**Design** (`e8_generations.py`): E6-R2's game and settings (2-target
+moving words, babble imitation 1,000 × 5, judge 3, ear `ear_e6r.txt`)
+in a small world: 6 agents, 5 objects, objects equally frequent.
+1. **Founding:** 1,500 games.
+2. **Ancestors:** frozen copies of the founders are kept. They keep
+   their memories and ears but stop learning, and are used only as
+   listeners.
+3. **Turnover** (condition `turnover`): every 150 games the oldest agent
+   is replaced by a newborn, with its own babble and an empty memory.
+   A newborn only listens for its first 100 games (it is never picked to
+   speak), then plays normally. A newborn that must name an object it has
+   never heard invents a word, as founders did.
+   - 2 full turnovers (12 replacements, 1,800 games): at the end no
+     founder or first-generation newborn is left.
+4. **Control** (condition `control`): the same 1,800 games, no
+   replacement.
+
+Seeds 0–3, paired. Choices made by me (Ethan left them open): the
+replacement rate, listening period and world size. They are set for run
+time, not from any human data.
+
+**Measured** at the end of founding (T0) and after each full turnover
+(T1, T2):
+- test success among the current population (as E6);
+- **ancestor intelligibility:** frozen founders recognise current
+  speakers. This measures drift from the founding language.
+
+**Gate:** founding test success (turnover condition, T0) ≥ 60%.
+Otherwise no language formed to survive, and H8a/H8b are not
+interpreted.
+
+**Hypotheses** (paired SE over 4 seeds):
+- **H8a, it survives:** turnover T2 test success is no more than 10
+  points below T0 (mean difference − 2 SE > −10 points).
+- **H8b, generations change it:** ancestor intelligibility at T2 is
+  lower with turnover than in the control by > 2 SE.
+- Reported: success curves, test and ancestor intelligibility at T0,
+  T1 and T2 for both conditions.
+
+Expected run time 45–60 min on the Mac (8 jobs at once).
+
+`EAR_FILE=experiments/data/ear_e6r.txt python -u -m
+experiments.e8_generations`
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
