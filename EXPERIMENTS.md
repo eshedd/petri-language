@@ -2629,8 +2629,10 @@ copying works (lesson from E6).
   makes length maximally informative here.
 - **Gate passed:** E7 (draft) goes to review. Not run.
 
-## E7 (DRAFT, for review, not registered): words find their own length
-**Status:** DRAFT 2026-12-12. Runs only if E3v passes, and after review.
+## E7: Do words find their own length under an effort cost?
+**Status:** REGISTERED 2026-12-12, after Ethan's review of the draft. A
+smoke run (5 objects, 300 games, small babble) checked the code; only
+its exit status and final line were viewed, no scores.
 
 **Framing** (Ethan, 2026-12-12): a progression of environments, each
 adding a pressure people live with, rather than a parameter sweep:
@@ -2640,41 +2642,60 @@ adding a pressure people live with, rather than a parameter sweep:
 Each stage keeps the previous ones. Word length, and later structure,
 should come out of these pressures, not be set.
 
-**World:** 10 agents, 10 objects. Objects come up with **uneven
-frequency**: object of rank r is chosen with probability ∝ 1/r, as with
-common and rare things in real environments (a world property; logged
-in the deviation log if adopted).
+**Review decisions (Ethan, 2026-12-12):**
+- **Reduction through use is dropped.** Forcing words to try shorter
+  forms assumes the answer. Nothing in the environment shortens or
+  lengthens words except the effort cost acting on choices that agents
+  already make.
+- **λ set from the agent-free scale below** for now (λ = 0.9 makes
+  dropping a target roughly cost-neutral). Grounding the cost in a task
+  (time pressure) is the next stage.
+- **20 objects** (my choice; Ethan had no preference): same world size
+  as E6-R2, and 20 frequency ranks give the length–frequency test more
+  points than 10.
 
-**Words:** 1–6 targets × 150 ms (E3v). Invented words are random babble
-items, so they start at a mix of lengths.
+**World:** E6-R2 exactly (10 agents, 20,000 games, ear `ear_e6r.txt`,
+babble-only imitation, 1,000 babbles × 5 percepts, judge 3), plus:
+- **Uneven object frequency:** object of rank r is chosen with
+  probability ∝ 1/r (a world property; logged in the deviation log).
+- **Words:** 1–6 targets × 150 ms (E3v). Invented words are random
+  babble items, so they start at a mix of lengths (mean 3.5).
 
 **Pressures:**
 - **Effort:** every place an agent chooses a word adds λ × (number of
-  targets) to its objective. That covers adopting a word for an object,
-  re-imitating it, and shifting away after a misunderstanding.
-- **Reduction through use** (draft choice): after a successful game, the
-  speaker sometimes (p = 0.1) tries its word with one target deleted. It
-  keeps the shorter form only if its own self-monitoring still
-  recognises it as that object (3 of 3 productions). Frequent words get
-  more chances to shrink simply because they're used more. This is the
-  usage-based account of why common words are short (Bybee; Zipf),
-  modelled as an opportunity, not a rule about frequency.
-- **Confusion** still pushes words apart (shift away, E1-A4/E6). Insert
-  moves let a word grow when that helps.
+  targets) to its objective. That covers the babble pick in imitation
+  and the shift away after a misunderstanding. The shift's local-search
+  moves (nudge, insert, delete a target) are equally likely, so words
+  can grow when that helps against confusion.
+- **Confusion** still pushes words apart (shift away, E1-A4/E6).
 
-**Conditions:** λ = 0 (speaking is free) and one λ > 0, fixed before the
-run by a calibration with no agents: about the distance gain the ear
-gets from one extra target. Two further values are reported as context.
+**Conditions:** λ = 0 (speaking is free) and λ = 0.9 (primary, paired
+on seeds 0–4). λ = 0.3 and 3 are run alongside as context, with no
+hypotheses.
 
-**Hypotheses (draft):**
-- **H7a, words differ in length:** final vocabularies with λ > 0 use
-  more than one length (between-object SD of length > 0.5 targets).
-- **H7b, abbreviation:** Spearman ρ(object frequency, word length) < 0,
-  more negative than the λ = 0 control by > 2 SE (paired on seed). This
-  is the Zipf's-law-of-abbreviation test.
-- **H7c, it still works:** test success ≥ 80%, as E1 H1b (10 agents).
-- Reported: length distributions per object, success curves, and audio
-  of each final vocabulary for listening.
+**Hypotheses** (λ 0.9 vs 0, paired SE over 5 seeds):
+- **H7a, the cost bites:** mean word length at λ 0.9 is shorter than at
+  λ 0 by > 2 SE. This is a check that the pressure does anything.
+  - The draft's "more than one length" test is dropped: random babble
+    already has lengths 1–6, so it would pass with no pressure at all.
+- **H7b, abbreviation:** Spearman ρ(object frequency, word length),
+  computed per agent and averaged, is < 0 at λ 0.9, and lower than at
+  λ 0 by > 2 SE. This is the Zipf's-law-of-abbreviation test.
+- **H7c, it still works:** test success at λ 0.9 is no more than 10
+  points below λ 0 (mean difference − 2 SE > −10 points).
+- Reported: length per object and over time, between-object length SD,
+  test success (unweighted and frequency-weighted), communicable
+  objects, success curves, and the context λ values.
+- Not comparable with E6-R2 numbers: frequencies and word lengths both
+  differ.
+
+**Machine:** run on the second computer (thanos: Linux, Intel i9, 24
+cores), all 20 jobs at once. All conditions run on the same machine, so
+paired comparisons are unaffected; numbers can differ in detail from
+the Mac because floating-point results differ between CPUs.
+
+`SEQ_SEG_S=0.15 EAR_FILE=experiments/data/ear_e6r.txt python -u -m
+experiments.e7_effort --effort 0 0.9 0.3 3`
 
 **Scale for λ** (agent-free measurement, 2026-12-12, 120 random 1–6-target
 words, ear `ear_e6r.txt`; DTW distance to 3 tokens of the word):
@@ -2684,12 +2705,6 @@ words, ear `ear_e6r.txt`; DTW distance to 3 tokens of the word):
 So λ ≈ 0.9 per target makes dropping a target roughly cost-neutral. λ
 from 0.3 to 3 spans "speaking is cheap" to "short words win unless
 confusable".
-
-**Open for review:**
-- whether reduction-through-use is a fair environment property or
-  builds in the answer;
-- how λ should be set;
-- 10 objects as a start (compute; longer words cost more).
 
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked

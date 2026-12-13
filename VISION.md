@@ -56,6 +56,9 @@ have to invent it.
 | Ear's sensory noise from one listener's ABX data; no ear version beat a per-category baseline | Further listening judged not worth its cost; the ear is a documented choice, not validated | E0i |
 | Imitation: 1,000 babbles, each self-heard 5×; choices judged on averaged self-hearings | Single noisy judgements made copying fail (E3d–E3f) | E3e |
 | Words of fixed length (2 targets, 450 ms) | Tractability. **To be replaced** by variable-length utterances with a cost of speaking | E6 |
+| Words of 1–6 targets, each held 150 ms; no other timing control | Lets length vary without letting duration per sound vary too | E3v |
+| Effort cost per target (λ), set by an agent-free scale, not by a task | A placeholder until time pressure grounds the cost in a task | E7 |
+| Object frequency ∝ 1/rank (Zipf-like world) | Real environments mix common and rare things; needed to test whether common things get short names | E7 |
 | Everyday noise fixed at +5 dB SNR speech-shaped | A typical everyday level; distance and overlapping talkers not modelled | A3 |
 
 ### Imposed constraints (keep this list honest and short)
