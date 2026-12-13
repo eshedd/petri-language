@@ -2927,6 +2927,16 @@ Chance 10%. Means over seeds 0–3; 1,800 games after founding.
   favour reusable structure, if the world gave words parts worth
   reusing.
 
+### E8L2: Does doubling the lifespan restore it? (registered 2026-12-13, before any run)
+**Prediction from E8L:** what matters is hearings per word per lifetime.
+So at 10 objects, a 1,800-game lifespan (replacement every 300, quiet
+200) should carry the language as a 900-game lifespan did at 5 objects.
+- Same 1,800 post-founding games, so only 1 full turnover. Seeds 0–3.
+  E8L's control is the comparison.
+- **H8L2:** final test − T0, − 2 SE, > −10 points (survives).
+`e8_generations --objects 10 --found 3000 --conds turnover --every 300
+--quiet 200 --turnovers 1 --tag=-L300` (Mac, about 2 h).
+
 ## E8p: Does a language survive when its speakers are replaced? (pilot)
 **Status:** REGISTERED 2026-12-12, before any run. One timing run (1
 seed, shortened) was made; only its run times were viewed, no scores.
