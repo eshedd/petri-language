@@ -2777,6 +2777,23 @@ which now carries no frequency.
 experiments.e7_effort --effort 0 --uniform --tag=-uniform` (thanos;
 the code change only adds the `--uniform` option).
 
+### E7u results (2026-12-13; `e7/20261213-080918-uniform`, thanos, 231 min; unvalidated ear)
+- **H7u SUPPORTED:** with equal frequencies, ρ(rank, length) = −0.01
+  (seeds −0.19 to +0.21), vs −0.30 in E7 λ 0; difference +0.28 ± 0.07.
+  The E7 pattern comes from frequency, not from object order.
+- Words still shorten over the run, and further than in E7: mean length
+  3.73 → 2.53 (E7 λ 0: 3.71 → 3.16). With equal frequencies every
+  object is used about 1,000 times; in E7 the rarest got about 280.
+  This fits shortening driven by how often a word is used.
+- Test success 57.7%, communicable 6.6 of 20 (E7 λ 0: 53.3%, 4.8).
+- **Together with E7:** with no cost on length and no rule that shortens
+  words, more frequently used words become shorter. This is the
+  direction of Zipf's law of abbreviation, produced by repeated
+  imitation alone. The mechanism is not yet identified; one candidate
+  is that imitation picks the babble word that best matches a memory
+  full of many speakers' tokens, and shorter words may match such
+  mixtures better.
+
 ## E8L: Does a bigger vocabulary survive turnover? (10 objects)
 **Status:** REGISTERED 2026-12-13, before any run (Mac).
 
