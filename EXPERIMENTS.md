@@ -2763,6 +2763,37 @@ Expected run time 45–60 min on the Mac (8 jobs at once).
 `EAR_FILE=experiments/data/ear_e6r.txt python -u -m
 experiments.e8_generations`
 
+### E8p results (2026-12-12; `e8/20261212-220803`, 51 min; unvalidated ear)
+Chance is 20% (5 objects). Means over 4 seeds.
+
+| | T0 (founders) | T1 (1 turnover) | T2 (2 turnovers) |
+|---|---|---|---|
+| turnover: test success | 96.6% | 94.7% | 94.5% |
+| turnover: ancestors understand | 96.8% | 86.9% | **72.9%** |
+| control: test success | 96.6% | 99.6% | 99.4% |
+| control: ancestors understand | 96.8% | 88.6% | **81.2%** |
+
+- **Gate passed** (96.6%).
+- **H8a SUPPORTED:** the language survives two complete replacements of
+  its speakers. T2 − T0 = −2.1% ± 2.3%. Newborns cost a few points
+  during play (last 300 games: 87–92% with turnover vs 96–100% in the
+  control).
+- **H8b FALSIFIED:** turnover lowers ancestor intelligibility by
+  −8.4% ± 9.6% vs control, not > 2 SE. The seeds disagree widely: with
+  turnover, ancestors understand 42% (seed 3) to 94% (seed 2) at T2.
+  Four seeds are too few to separate an effect this size from the
+  seed-to-seed spread.
+- **Not predicted:** the language drifts **without** any turnover.
+  Founders frozen at T0 understand the unchanged population only 81% of
+  the time 1,800 games later (75–95% by seed), while that population
+  understands itself at 99%. Words keep moving through re-imitation and
+  the shift away from confusions, and the speakers move together.
+  This is language change from use alone.
+- **Interpretation:** in this world, transmission across generations is
+  not the bottleneck; the language passes to newborns intact enough to
+  keep working. Whether turnover speeds up change beyond what use alone
+  causes is open: it needs more seeds or longer runs.
+
 ## E6: When words can move, do they reuse parts, and do more words fit?
 **Status:** ON HOLD (2026-12-11), after a design review. It stacked
 untested pieces:
