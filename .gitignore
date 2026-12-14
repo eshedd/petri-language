@@ -8,3 +8,6 @@ experiments/results/
 
 # raw downloaded archives (data text files are committed)
 experiments/data/**/*.zip
+
+# Claude Code worktrees
+.claude/worktrees/
