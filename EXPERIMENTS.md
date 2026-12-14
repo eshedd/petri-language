@@ -2794,6 +2794,72 @@ the code change only adds the `--uniform` option).
   full of many speakers' tokens, and shorter words may match such
   mixtures better.
 
+## E9: Do words take on parts when objects share features?
+**Status:** REGISTERED 2026-12-13, before any full run. Smoke runs (tiny:
+200 founding games) checked the code. The random-invention smoke's
+summary lines were seen (not a result: test 34–38%, TopSim −0.03 to
+−0.05 at that size); the analogy smoke was checked only for errors and
+that analogy was used.
+
+**Why:** E8L showed bigger vocabularies strain transmission. In
+iterated-learning theory, that strain favours words with reusable parts,
+but only if meanings have parts and learners can generalise. Ethan's
+priority: larger, more structured languages.
+
+**World** (`e9_features.py`): 16 objects = 4 colours × 4 shapes, equally
+frequent. 6 agents, E7 agents at λ 0 (words 1–6 targets × 150 ms, babble
+imitation 1,000 × 5, judge 3), ear `ear_e6r.txt`. Founding 4,800 games
+(50 hearings per agent per object, as E8).
+
+**How an agent names an object it has never heard named:**
+- **random** (E9-1, baseline): a random babble item, as in every earlier
+  run.
+- **analogy** (E9-2): from words it knows for objects sharing a feature.
+  For colour and for shape: if two or more related words are known, the
+  longest run of targets two of them share (DTW-aligned, unit distance
+  < 0.15); otherwise, or if nothing is shared, one related word whole.
+  The two parts are joined in an order the agent has from birth
+  (random), and trimmed to 6 targets. With only one feature's relatives,
+  its part plus one random target. With none, random babble.
+  - Deviation log: a learner ability (analogy), not a rule of the
+    language. Borrowed words survive only if others understand and copy
+    them. The per-agent order is a modelling choice.
+
+**Conditions** (seeds 0–4, paired):
+- thanos: {random, analogy} × {turnover every 240 (quiet 160, 4 full
+  turnovers, lifespan 1,440), control (no replacement)}: 20 jobs.
+- Mac (E9-tight, overnight): {random, analogy} × turnover every 120
+  (quiet 80, 8 full turnovers, lifespan 720): 10 jobs.
+- All conditions play 5,760 games after founding.
+
+**Measures** at the end of founding and after each full turnover: test
+success, ancestor intelligibility, mean length, and **TopSim**: per
+agent, Spearman ρ(number of differing features, DTW distance between the
+two words' unit targets) over object pairs, averaged over agents. 0 means
+no relation between meaning and form.
+
+**Gate:** founding test success ≥ 40% (chance 6.25%), per invention
+rule. Otherwise that rule's hypotheses are not read.
+
+**Hypotheses** (paired SE over 5 seeds; final = after the last
+turnover):
+- **H9a, analogy gives structure:** final TopSim, analogy minus random,
+  both with turnover every 240, > 2 SE.
+- **H9b, generations grow it:** with analogy, TopSim change (final − T0)
+  is larger with turnover every 240 than in the control, by > 2 SE.
+  (Founders also invent by analogy, so some structure exists at T0;
+  this asks whether passing the language on adds to it.)
+- **H9c, the baseline has none:** with random invention, |final TopSim|
+  < 0.05 in both thanos conditions (mean over seeds).
+- **H9d, tighter is stronger** (Mac vs thanos, across machines; only
+  floating-point differences expected): with analogy, final TopSim with
+  turnover every 120 exceeds every 240 by > 2 SE (unpaired).
+- Reported: everything per turnover, analogy inventions counted.
+
+Commands: thanos `e9_features --invent random` and `--invent analogy`
+(each 10 jobs, run together); Mac `e9_features --invent random|analogy
+--conds turnover --every 120 --quiet 80 --turnovers 8 --tag=-tight`.
+
 ## E7b: Does shortening through use stop without blended memories?
 **Status:** REGISTERED 2026-12-13, before any run (thanos). A smoke run
 checked the code; only its exit status and final line were viewed.
