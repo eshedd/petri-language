@@ -2879,6 +2879,35 @@ shapes that sound alike.
 `SEQ_SEG_S=0.15 EAR_FILE=experiments/data/ear_e6r.txt python -u -m
 experiments.e9e_sound_topsim`
 
+### E9e results (2026-12-14; `e9e/20261214-122540`, Mac, 7.7 min; unvalidated ear)
+- **Calibration PASSED.** E9s sources, sound TopSim: structured +0.540,
+  holistic +0.093, difference +0.446 ± 0.016. (Articulatory: 0.795 vs
+  0.089.) The sound measure sees built-in structure, at about two thirds
+  of its articulatory strength.
+- **H9e NOT SUPPORTED:** final sound TopSim, analogy − random (every
+  240): +0.014 ± 0.023.
+- Sound TopSim stays between −0.03 and +0.05 at every check in every E9
+  arm, as the articulatory measure did:
+
+| arm | T0 | final | articulatory final |
+|---|---|---|---|
+| random, every 240 | −0.030 | −0.014 | −0.030 |
+| random, control | −0.030 | +0.037 | +0.053 |
+| random, every 120 | −0.030 | −0.021 | −0.003 |
+| analogy, every 240 | +0.007 | −0.001 | +0.005 |
+| analogy, control | +0.007 | +0.006 | +0.002 |
+| analogy, every 120 | +0.007 | +0.015 | +0.009 |
+
+- Articulatory distance predicts sound distance well over word pairs
+  (Spearman ρ 0.68–0.73 in every arm). Mouth shapes that sound alike
+  exist (E1), but they are not common enough to hide structure.
+- Reported: E9s copy-3 sets, sound TopSim structured +0.152 vs holistic
+  +0.071 (articulatory +0.110 vs +0.071). Slightly more of the copied
+  structure survives in sound than in mouth shape, but it is still
+  mostly lost.
+- **Reading:** E9's null is not a measurement artefact. The case for
+  changing the learner's copying stands.
+
 ### EH1: Can Ethan learn the current words?
 **Status:** REGISTERED 2026-12-14, before anyone listens. Stimuli are
 built. **Disclosures:**
@@ -3029,6 +3058,66 @@ batches of 1,000 episodes, 4,000 iterations):
 - Deviation log: a learned network learner (text track only).
 
 `python -u -m experiments.e5_task` (Mac; minutes).
+
+### E5 results (2026-12-14; `e5/20261214-124324`, Mac, 17.6 min)
+Means over seeds 0–9. Ideal codes: direction REL +0.68, place names −0.70.
+
+| learner, arm | success | listen drop | I(m; f, p) | name-ness | direction-ness | REL |
+|---|---|---|---|---|---|---|
+| mlp, guide-V5 | 97.0% | +71.9 | 2.06 | 0.53 | 0.53 | −0.00 |
+| mlp, guide-V25 | 96.5% | +71.6 | 3.12 | 0.71 | 0.40 | −0.31 |
+| mlp, guide-muted | 41.6% | +0.2 | 1.11 | 0.38 | 0.22 | −0.16 |
+| mlp, oneshot-V25 | 82.4% | +78.2 | 4.26 | 1.00 | 0.28 | −0.71 |
+| tab, guide-V5 | 100% | +75.7 | 1.27 | 0.05 | 0.13 | +0.08 |
+| tab, guide-V25 | 100% | +76.8 | 1.78 | 0.11 | 0.21 | +0.09 |
+| tab, guide-muted | 41.3% | −0.2 | 1.28 | 0.05 | 0.15 | +0.11 |
+| tab, oneshot-V25 | 87.9% | +83.7 | 4.15 | 0.16 | 0.35 | +0.19 |
+
+mlp (primary):
+- **Calibration PASSED:** oneshot REL − muted −0.552 ± 0.055. The naming
+  world gives pure place names (name-ness 1.00).
+- **H5 SUPPORTED** (V5 +55.3 ± 1.5 points, V25 +54.9 ± 1.2): talking
+  pays.
+- **H5-sig SUPPORTED** (V5 +0.94 ± 0.20 bits, V25 +2.01 ± 0.13) and
+  **H5-lis SUPPORTED** (swapping messages costs 71.9 ± 1.4 and
+  71.6 ± 1.2 points).
+- **H5-rel:**
+  - **V5: SUPPORTED** (+0.158 ± 0.066 over the muted prior). With 5
+    symbols, though, the code's absolute REL is 0: half direction, half
+    place.
+  - **V25: NOT SUPPORTED, and reversed** (−0.153 ± 0.045; absolute
+    −0.31 ± 0.04). With symbols to spare, the agents name places, and
+    the fetcher works out the way there from where it stands.
+
+tab (reported): calibration FAILED (oneshot − muted +0.086), so its REL
+is not read. As on the tuning seed, each fetcher position gets its own
+private code: success is high, but no symbol has one meaning. Its
+H5-sig fails at V5 (−0.01 ± 0.02 bits): the muted speaker's drifting
+table carries as much information about the situation as a useful one.
+Mutual information alone is a weak test of signalling (Lowe et al.
+2019's point); the listen drop is the robust one.
+
+Post hoc (not registered): the mlp V5 codes, seen from a fetcher in the
+centre cell, divide the grid into direction-like sectors (seeds 0 and 2
+look like N/S/W/E; seed 1 uses two main sectors).
+
+**Reading:**
+- A task where talking pays works at once on the text track:
+  - every positive-signalling and positive-listening test passes;
+  - it takes minutes of compute.
+- **But this task does not by itself give relation words.**
+  - Directions appear only when the vocabulary is too small to name
+    places, and even then mixed with place meaning.
+  - Given enough symbols, agents prefer names: the same words a naming
+    game gives.
+  - So "a task" is not enough. Relation words need a world where names
+    can't do the job, for example:
+    - the fetcher doesn't know where it is (a dark cave);
+    - positions are not fixed, so a place name has nothing to refer to
+      (relations among moving objects);
+    - places are too many to name.
+- The learner matters as much as the world. Tabular agents never form a
+  shared word at all.
 
 ## E7u: Is the λ = 0 length–frequency pattern caused by frequency?
 **Status:** REGISTERED 2026-12-13, before any run (overnight, thanos).
