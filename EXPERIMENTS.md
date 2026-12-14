@@ -2794,6 +2794,42 @@ the code change only adds the `--uniform` option).
   full of many speakers' tokens, and shorter words may match such
   mixtures better.
 
+## E9s: Do shared word parts survive imitation?
+**Status:** REGISTERED 2026-12-14, before any run (thanos). A smoke run
+(1 set of 4 words, 1 generation) was checked only for errors; its
+numbers were not read. Source-set TopSim (no agents involved) was
+computed before registration: structured 0.76–0.85 per seed,
+holistic −0.02 to +0.17.
+
+**Why:** in E9, no structure appeared, even where founders built words
+by analogy (T0 TopSim ≈ 0). If imitation erases shared parts, no
+pressure can build structure, and a bigger E9 (a heard-objects
+bottleneck) is pointless until that is fixed. This isolates one copy.
+
+**Design** (`e9s_parts.py`): per seed (0–4), 4 word sets of 16 words for
+a 4 colours × 4 shapes world:
+- **structured:** word = colour part + shape part, each part 1–3 random
+  targets, so words for objects sharing a feature share that part
+  exactly;
+- **holistic:** a random word per object, same length as its structured
+  word.
+Each generation, a fresh copier (babble 1,000 × 5 percepts, judge 3; ear
+`ear_e6r.txt`; 1–6 targets × 150 ms) imitates each word from 10 tokens
+of it, one speaker (as E3m "single"). Generations 2 and 3 copy the
+previous copies. Measure: TopSim (as E9) per set, averaged per seed.
+
+**Hypotheses** (generation 1; paired over seeds):
+- **H9s-a, parts survive:** structured copies' TopSim exceeds holistic
+  copies' by > 2 SE.
+- **H9s-b, mostly intact:** structured copies keep at least half the
+  source TopSim (mean gen-1 ÷ mean source ≥ 0.5).
+- If H9s-a fails, imitation erases parts and E9h should not run as
+  planned. If H9s-a holds but H9s-b fails, parts survive but erode.
+- Reported: generations 2–3, lengths.
+
+`SEQ_SEG_S=0.15 EAR_FILE=experiments/data/ear_e6r.txt python -u -m
+experiments.e9s_parts` (10 jobs at once).
+
 ## E9: Do words take on parts when objects share features?
 **Status:** DONE 2026-12-14. No structure appeared; H9a, H9b, H9d not
 supported, H9c falsified as written (narrowly, by noise). Ear is
