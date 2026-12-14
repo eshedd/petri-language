@@ -38,20 +38,21 @@ ARMS = ('turnover', 'control', 'turnover-frozen', 'control-frozen')
 
 
 def drift_job(args):
-    run_by_arm, seed, li, k, psd, ear_p = args
+    run_by_arm, seed, li, k, psd, ear_p, fix = args
+    ag_key = (lambda i: [i]) if fix else (lambda i: [])   # post hoc fix: a separate render stream per agent
     ear = SD.listener(li, k, psd, ear_p)
     found = run_by_arm['turnover']['checks'][0]['words']
     n_obj = len(found[0])
-    F = [sum((SD.renders(ag[o], ear, psd, np.random.default_rng([seed, li, o, 0]), RENDERS)
-              for ag in found if ag[o] is not None), []) for o in range(n_obj)]
+    F = [sum((SD.renders(ag[o], ear, psd, np.random.default_rng([seed, li, o, 0, *ag_key(i)]), RENDERS)
+              for i, ag in enumerate(found) if ag[o] is not None), []) for o in range(n_obj)]
     Wf = [SD.within(f, ear) for f in F]
     out = {}
     for ai, arm in enumerate(ARMS):
         for ci, c in enumerate(run_by_arm[arm]['checks'][1:], 1):
             per = []
             for o in range(n_obj):
-                C = sum((SD.renders(ag[o], ear, psd, np.random.default_rng([seed, li, o, 1 + ai, ci]), RENDERS)
-                         for ag in c['words'] if ag[o] is not None), [])
+                C = sum((SD.renders(ag[o], ear, psd, np.random.default_rng([seed, li, o, 1 + ai, ci, *ag_key(i)]),
+                                    RENDERS) for i, ag in enumerate(c['words']) if ag[o] is not None), [])
                 per.append(SD.cross(F[o], C, ear) - Wf[o])
             out[(arm, ci)] = per
     return seed, li, out
@@ -61,6 +62,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('results')
     ap.add_argument('--procs', type=int, default=8)
+    ap.add_argument('--fix-rng', action='store_true',
+                    help='post hoc (2026-12-14): separate render streams per agent; the registered version shared '
+                         'one stream across agents, which shrinks W(F) and offsets every arm by the same amount')
     args = ap.parse_args()
     assert A.SEG_S is None, 'unset SEQ_SEG_S for E8p words'
     d = json.loads((Path(args.results) / 'results.json').read_text())
@@ -68,7 +72,7 @@ def main():
     by = {(r['cond'], r['seed']): r for r in d['runs']}
     seeds = sorted({r['seed'] for r in d['runs']})
     psd, ear_p = speech_ltas(), A.load_ear()
-    jobs = [({a: by[(a, s)] for a in ARMS}, s, li, k, psd, ear_p) for s in seeds for li in range(LISTENERS)]
+    jobs = [({a: by[(a, s)] for a in ARMS}, s, li, k, psd, ear_p, args.fix_rng) for s in seeds for li in range(LISTENERS)]
     with Pool(args.procs) as p:
         res = p.map(drift_job, jobs, chunksize=1)
     T = len(by[('turnover', seeds[0])]['checks']) - 1
@@ -146,16 +150,17 @@ def main():
     report('drift T - C (reported)', lambda s: dr('turnover', s) - dr('control', s), hi, 'drift T2, T - C > 2 SE')
     report('TF survives (reported)', lambda s: tst('turnover-frozen', s) - tst('turnover-frozen', s, 0) + 0.10,
            lambda m, se: m - 2 * se > 0, 'TF T2 test - T0 + 10 points, - 2 SE > 0')
-    mT = np.nanmean([dr('turnover', s) for s in seeds])
-    out['shares'] = dict(use_only=float(np.nanmean([dr('control', s) for s in seeds]) / mT),
-                         generations_only=float(np.nanmean([dr('turnover-frozen', s) for s in seeds]) / mT))
-    print(f'drift relative to turnover (use + generations): control (use only) '
+    z = np.nanmean([dr('control-frozen', s) for s in seeds])      # empirical zero: words that cannot change
+    mT = np.nanmean([dr('turnover', s) for s in seeds]) - z
+    out['shares'] = dict(use_only=float((np.nanmean([dr('control', s) for s in seeds]) - z) / mT),
+                         generations_only=float((np.nanmean([dr('turnover-frozen', s) for s in seeds]) - z) / mT))
+    print(f'drift above control-frozen, relative to turnover (use + generations): control (use only) '
           f'{out["shares"]["use_only"]:.2f}, turnover-frozen (generations only) '
           f'{out["shares"]["generations_only"]:.2f}')
     if not out['H8f-b']['differs_on']:
         print('READING: TF does not differ from T on either measure -> the lifelong-relearning '
               'explanation is wrong or incomplete.')
-    (Path(args.results) / 'e8f_analysis.json').write_text(json.dumps(out, default=float, indent=1))
+    (Path(args.results) / ('e8f_analysis_fixrng.json' if args.fix_rng else 'e8f_analysis.json')).write_text(json.dumps(out, default=float, indent=1))
 
 
 if __name__ == '__main__':

@@ -2762,7 +2762,9 @@ default reproduces the old behaviour. All audio results carry the
 unvalidated-ear label.
 
 ### E8f: Does freezing adult learning make generations matter?
-**Status:** REGISTERED 2026-12-14, before any non-smoke run. A smoke
+**Status:** DONE 2026-12-14: generations matter once adults are frozen,
+but add no change (the relearning explanation is wrong as stated).
+Registered 2026-12-14, before any non-smoke run. A smoke
 run (2 seeds, 60 founding games, babble 50) was checked for errors only;
 its numbers were not read. A regression check on a tiny run showed that
 the default code path reproduces the old `e8_generations.py` exactly
@@ -2836,8 +2838,69 @@ experiments.e8_generations --seeds 8 --freeze 300 --conds turnover
 control turnover-frozen control-frozen --procs 16 --tag=-e8f`, then
 `python -m experiments.e8f_analysis <run>`.
 
+### E8f results (2026-12-14; `e8/20261214-140823-e8f`, thanos, 110 min; unvalidated ear)
+Turnover and control reproduce E8p2's pooled numbers exactly (ancestors
+73.6% and 79.8% at T2), so the frozen arms sit on the same runs.
+
+**Drift-measure error, found at analysis, fixed post hoc.** The
+registered drift gave every agent's renders the same random stream.
+Renders within the founder set then share noise and look artificially
+close: control-frozen, whose words can't change, read +6.83 instead of
+~0.
+- This is the same offset in every arm. So the registered paired tests
+  (each against control-frozen or against turnover) are unaffected.
+- The absolute values and the "shares" are not.
+- Re-run with a separate stream per agent (`--fix-rng`; no other change):
+  control-frozen reads −0.03, and every verdict is identical.
+- The table shows the corrected drift (sound units; 0 = the founders'
+  words).
+
+| arm | T2 test | T2 ancestors | drift T1 | drift T2 |
+|---|---|---|---|---|
+| turnover (T) | 94.8% | 73.6% | +0.30 | +0.57 |
+| control (C) | 99.3% | 79.8% | +0.31 | +0.54 |
+| turnover-frozen (TF) | 93.5% | 75.0% | +0.27 | +0.51 |
+| control-frozen (CF) | 98.2% | 94.7% | −0.05 | −0.03 |
+
+Registered tests (registered drift; corrected drift in brackets):
+- **H8f-a SUPPORTED:** with adults frozen, turnover changes the language.
+  Ancestors TF − CF −19.7 ± 3.9 points; drift +0.50 ± 0.07 [+0.55 ±
+  0.05].
+- **H8f-b: TF does not differ from T on either measure.** Ancestors
+  +1.5 ± 6.5 points; drift −0.02 ± 0.11 [−0.06 ± 0.09].
+- **H8f-c SUPPORTED:** (TF − CF) − (T − C) drift +0.49 ± 0.14 [+0.51 ±
+  0.13]. On ancestors, −13.4 ± 6.8 (reported, just short of 2 SE).
+- Reported:
+  - T − C, ancestors −6.3 ± 5.1 (E8p2's H8b again); drift +0.01 ±
+    0.14 [+0.04 ± 0.14].
+  - TF survives (T2 − T0 test −1.4 points).
+  - Corrected drift above CF, relative to T: control (use only) 0.94,
+    turnover-frozen (generations only) 0.90.
+
+**Reading** (the registered rule applies: TF does not differ from T):
+- **The lifelong-relearning explanation is wrong as stated.** Freezing
+  adults does not make turnover add change.
+- Instead:
+  - **use alone** (C) gives 94% of the change in T;
+  - **generations alone** (TF) give 90%;
+  - **both together** (T) give no more than either.
+- Generations do matter once adults are frozen (H8f-a, H8f-c). Then
+  they carry nearly all the change, at the same rate that use did. E4
+  and E8's "turnover adds nothing beyond use" is not because adults hide
+  the generations. Both routes produce the same change, and it doesn't
+  add up.
+- **Inference, not tested:** whatever sets that rate is common to both
+  routes. The step both share is re-imitation: a learner (a newborn,
+  or a plastic adult) resets its word to the nearest item of its own
+  random babble.
+  - The suspect moves from plasticity to the copy step, the audit's
+    other candidate.
+  - Lowering plasticity with age alone is unlikely to change E8's
+    picture.
+
 ### E9e: Is E9's "no structure" partly the measure?
-**Status:** REGISTERED 2026-12-14, before the analysis ran. A smoke run
+**Status:** DONE 2026-12-14: calibration passed, H9e not supported.
+Registered 2026-12-14, before the analysis ran. A smoke run
 (8 word sets) checked the code; its numbers were not read. E9's and
 E9s's articulatory TopSim results are already known (E9 ≈ 0 everywhere;
 E9s sources 0.795 structured vs 0.089 holistic).
@@ -2972,7 +3035,9 @@ exactly as the agents receive it. Replays are allowed and counted.
 `... analyse`.
 
 ### E5: Does a task make talking pay, and give words beyond names? (text track)
-**Status:** REGISTERED 2026-12-14 (replaces the E5 draft below).
+**Status:** DONE 2026-12-14 (mlp: H5, H5-sig, H5-lis supported; H5-rel
+supported at V5, reversed at V25). Registered 2026-12-14 (replaces the
+E5 draft below).
 **Disclosure: tuning on seed 100**, which is not a registered seed:
 - A first tabular run learned nothing, because its step size was
   divided by the batch size. With a per-visit step of 0.1 it learned.
@@ -3118,6 +3183,58 @@ look like N/S/W/E; seed 1 uses two main sectors).
     - places are too many to name.
 - The learner matters as much as the world. Tabular agents never form a
   shared word at all.
+
+### Summary of the four tests, for Ethan (2026-12-14)
+
+| test | question | answer |
+|---|---|---|
+| 1, E8f | Is lifelong relearning why generations add nothing? | **No.** Frozen adults: generations then make ~90% of the same change, at the same rate; use alone makes 94%; together no more. The relearning story is wrong as stated. |
+| 2, E9e | Was E9's "no structure" the measure? | **No.** The sound measure calibrates (+0.54 vs +0.09 on E9s) and still finds nothing in E9 (analogy − random +0.014 ± 0.023). |
+| 3, EH1 | Can Ethan learn the words? | **Pending.** Page built and registered; needs Ethan's ~15 minutes. |
+| 4, E5 | Does a task give words beyond names? | **Only partly.** Talking pays at once (+55 points; every listening and signalling test passes). Directions appear only when there are too few symbols to name places, and are mixed even then; with spare symbols agents name places. Tabular agents form no shared words at all. |
+
+**Explanations that survived:**
+- **Copying by babble lookup** (each copy jumps to one of the
+  learner's own random words) survives, and grows stronger:
+  - E9s/E9e: structure is lost in copying, in sound as well as in mouth
+    shape;
+  - E8f: change happens at the same rate wherever re-imitation happens.
+- **Age-dependent plasticity, as the explanation** for E4/E8, is
+  refuted. Freezing gives generations a role, but adds no change.
+- **Measurement artefact** for E9: refuted.
+- New, from E5: **the world must make names fail.** A task where
+  talking pays is not enough for relation words. The learner must also
+  be able to give a symbol one meaning across situations.
+
+**What each test implies for the next step:**
+- **A learner change:** the copy step, not plasticity. A copier that
+  refines toward what it heard, or reuses parts of words it knows.
+  - First decisive test: E9s with the new copier (does copy 1 keep at
+    least half the structure?).
+  - Second: re-run E8f's arms (does change become generational?).
+- **The task world:** cheap on the text track, so design it there
+  first. Next: a world where place names can't work:
+  - the fetcher doesn't know where it is (the dark cave);
+  - or the landmarks move between episodes.
+  - Register "direction words appear with spare symbols" as the test.
+- **The human side:** run EH1 (15 minutes) before building more on
+  these words.
+- **The stand-in channel:** no test here needed it. Every test ran in
+  under 2 hours, so compute is not what's blocking these questions yet.
+
+**Recommendation:**
+1. Ethan does the EH1 session now.
+2. Then a learner change to the copy step, judged on E9s and E8f.
+3. In parallel, E5b on the text track: a cave-style world where names
+   fail, to settle "what world for relations".
+
+**What would change this:**
+- If EH1 shows the words can't be learned, put human learnability ahead
+  of the learner work. Building on words a person can't learn works
+  against priority 4.
+- If a part-reusing copier still loses most structure on E9s, the
+  problem is in the channel or ear, not the copier. Then reconsider the
+  ear, or a validated stand-in.
 
 ## E7u: Is the λ = 0 length–frequency pattern caused by frequency?
 **Status:** REGISTERED 2026-12-13, before any run (overnight, thanos).
