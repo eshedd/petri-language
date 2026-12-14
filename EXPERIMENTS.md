@@ -2795,7 +2795,9 @@ the code change only adds the `--uniform` option).
   mixtures better.
 
 ## E9: Do words take on parts when objects share features?
-**Status:** REGISTERED 2026-12-13, before any full run. Smoke runs (tiny:
+**Status:** DONE 2026-12-14. No structure appeared; H9a, H9b, H9d not
+supported, H9c falsified as written (narrowly, by noise). Ear is
+unvalidated (as all runs since E6). Registered 2026-12-13, before any full run. Smoke runs (tiny:
 200 founding games) checked the code. The random-invention smoke's
 summary lines were seen (not a result: test 34–38%, TopSim −0.03 to
 −0.05 at that size); the analogy smoke was checked only for errors and
@@ -2859,6 +2861,65 @@ turnover):
 Commands: thanos `e9_features --invent random` and `--invent analogy`
 (each 10 jobs, run together); Mac `e9_features --invent random|analogy
 --conds turnover --every 120 --quiet 80 --turnovers 8 --tag=-tight`.
+
+
+### E9 results (2026-12-14)
+thanos runs took 313 / 345 min (20 jobs together); Mac E9-tight 253 /
+281 min. Results in `experiments/results/e9/20261214-*`.
+
+**Gate:** passed for both rules. Founding test success random 68–78%,
+analogy 66–81% per seed.
+
+Final TopSim (mean ± SE over 5 seeds):
+
+| invention | every 240 | control | every 120 |
+|---|---|---|---|
+| random | −0.030 ± 0.026 | +0.053 ± 0.054 | −0.003 ± 0.021 |
+| analogy | +0.005 ± 0.025 | +0.002 ± 0.030 | +0.009 ± 0.019 |
+
+- **H9a not supported:** analogy − random, every 240: +0.035 ± 0.032.
+- **H9b not supported:** analogy, (final − T0) turnover − control:
+  +0.003 ± 0.030.
+- **H9c falsified as written:** random every 240 −0.030 (passes), but
+  control +0.053 (> 0.05). Its SE is 0.054, so this is noise, not
+  structure; the registered rule still fails it.
+- **H9d not supported:** every 120 − every 240: +0.005 ± 0.032.
+
+Per turnover (mean over seeds), test / ancestor / TopSim / length:
+
+| run | T0 | final |
+|---|---|---|
+| random, every 240 | 73.4 / 73.0 / −0.025 / 2.99 | 62.1 / 29.7 / −0.030 / 2.96 |
+| random, control | same T0 | 75.5 / 37.9 / +0.053 / 2.98 |
+| analogy, every 240 | 72.6 / 72.6 / +0.011 / 3.37 | 62.2 / 25.8 / +0.005 / 3.06 |
+| analogy, control | same T0 | 65.5 / 35.3 / +0.002 / 2.79 |
+| random, every 120 (T8) | 73.4 / 73.0 / −0.025 / 2.99 | 38.1 / 11.2 / −0.003 / 3.45 |
+| analogy, every 120 (T8) | 72.6 / 72.6 / +0.011 / 3.37 | 36.0 / 9.7 / +0.009 / 4.18 |
+
+TopSim stayed within −0.04…+0.07 at every check in every condition.
+
+**Analogy inventions** (counter lives on each agent, so turnover counts
+cover only the agents alive at the end, not the whole run; a reporting
+limit, found at analysis): control 34–42 per seed (6 agents × 16 objects
+= 96 first namings, so about 40% were analogies); every 240, 5–11; every
+120, 18–23.
+
+**Reading:**
+- Analogy fires mostly at founding. Newborns hear the language for 160
+  (or 80) games before speaking, so by then they have heard nearly every
+  word and rarely need to invent. The learner ability was there, but the
+  bottleneck almost never made anyone use it.
+- Where founders did invent by analogy, the parts did not survive: T0
+  TopSim was already ~0 with analogy (+0.011). Borrowed parts are
+  reshaped by imitation and alignment in later games, like any word.
+- At every 120 the language breaks down (test 36–38%, ancestors ~10%),
+  as E8L predicted for this vocabulary size; analogy words grow longer
+  (3.37 → 4.18) without growing structure: joining whole words, not
+  shared parts.
+- Next candidates: a bottleneck in what learners *hear* (each newborn
+  hears only some objects named before it must speak), so analogy is
+  actually needed; and checking whether analogy-built words keep their
+  parts across a single copy (an E3m-style test).
 
 ## E7b: Does shortening through use stop without blended memories?
 **Status:** REGISTERED 2026-12-13, before any run (thanos). A smoke run
