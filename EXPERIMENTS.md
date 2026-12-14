@@ -2795,7 +2795,8 @@ the code change only adds the `--uniform` option).
   mixtures better.
 
 ## E9s: Do shared word parts survive imitation?
-**Status:** REGISTERED 2026-12-14, before any run (thanos). A smoke run
+**Status:** DONE 2026-12-14: parts survive but mostly erode (H9s-a
+supported, H9s-b not). Registered 2026-12-14, before any run (thanos). A smoke run
 (1 set of 4 words, 1 generation) was checked only for errors; its
 numbers were not read. Source-set TopSim (no agents involved) was
 computed before registration: structured 0.76–0.85 per seed,
@@ -2829,6 +2830,32 @@ previous copies. Measure: TopSim (as E9) per set, averaged per seed.
 
 `SEQ_SEG_S=0.15 EAR_FILE=experiments/data/ear_e6r.txt python -u -m
 experiments.e9s_parts` (10 jobs at once).
+
+### E9s results (2026-12-14; `e9s/20261214-080221`, thanos, 15 min; unvalidated ear)
+TopSim, mean over seeds (length in targets):
+
+| words | source | copy 1 | copy 2 | copy 3 |
+|---|---|---|---|---|
+| structured | +0.795 (4.16) | +0.201 (4.09) | +0.146 (4.02) | +0.110 (3.93) |
+| holistic | +0.089 (4.16) | +0.049 (4.13) | +0.052 (4.10) | +0.071 (4.03) |
+
+- **H9s-a SUPPORTED:** copy 1, structured − holistic +0.153 ± 0.030
+  (every seed: structured 0.15–0.26, holistic 0.02–0.11).
+- **H9s-b NOT SUPPORTED:** copy 1 keeps 0.25 of the source TopSim.
+  Three copies leave +0.11, near the holistic level.
+- **Why (from the code, not a new test):** a copy is the single babble
+  item, of 1,000 random words, whose productions sound most like the
+  memory (`imitate` with 0 refinement steps, as in every game since
+  E6). The copier cannot reuse a part: two words sharing a part are
+  each matched to an unrelated random babble item, and only sound
+  similarity carried through that match survives. So shared parts are
+  a little better than chance after one copy and fade over three.
+- **Consequence:** E9's null result is explained at least in part by
+  this. Structure can't build up while each copy keeps about a quarter
+  of it. E9h (heard-objects bottleneck) as planned would hit the same
+  wall. A learner that can copy by parts (refining toward the memory,
+  or reusing pieces of words it already knows) is the next thing to
+  test, before any bigger run.
 
 ## E9: Do words take on parts when objects share features?
 **Status:** DONE 2026-12-14. No structure appeared; H9a, H9b, H9d not
