@@ -2751,6 +2751,285 @@ So λ ≈ 0.9 per target makes dropping a target roughly cost-neutral. λ
 from 0.3 to 3 spans "speaking is cheap" to "short words win unless
 confusable".
 
+## Four tests before choosing a direction (2026-12-14)
+From `audits/2026-12-14-handoff.md`. The audit traced the recent nulls
+(E4/E8 generations add little; E8b short lives break the language; E9/E9s
+no structure) to the learner: babble-lookup copying and a 40-token FIFO
+memory at every age. It also said it may be anchored on that story. These
+four cheap tests can each show the story is wrong, or that another
+direction matters more. Learner changes appear only behind flags whose
+default reproduces the old behaviour. All audio results carry the
+unvalidated-ear label.
+
+### E8f: Does freezing adult learning make generations matter?
+**Status:** REGISTERED 2026-12-14, before any non-smoke run. A smoke
+run (2 seeds, 60 founding games, babble 50) was checked for errors only;
+its numbers were not read. A regression check on a tiny run showed that
+the default code path reproduces the old `e8_generations.py` exactly
+(same success sequence, test scores and words).
+
+**Tests:** "lifelong relearning is why turnover adds nothing" (E4, E8p,
+E8p2).
+
+**Design:** E8p unchanged (6 agents, 5 objects, 2-target words, ear
+`ear_e6r.txt`, 1,500 founding games, replacement every 150, quiet 100, 2
+full turnovers), seeds 0–7, four arms in one launch on thanos:
+- **turnover** (T) and **control** (C): as E8p.
+- **turnover-frozen** (TF): as turnover, but after founding an agent
+  older than **N = 300 games** (twice the replacement interval; a third
+  of the 900-game lifespan) stops re-imitating. It no longer refreshes its
+  word after storing a token, and no longer shifts it after a
+  misunderstanding. Its words are fixed. It still stores what it hears,
+  so it still recognises words; it still invents a word for an object it
+  has never heard. Founders are all older than N, so they freeze at the
+  end of founding. Founding is identical in all arms.
+- **control-frozen** (CF): no replacement, everyone frozen after
+  founding. Words cannot change, so this is the zero point for the
+  frozen arms: it shows what the measures read when nothing changes.
+
+**Measures** at T2 (and T1, reported):
+- **Ancestor intelligibility** (primary, as E8p).
+- **Drift, independent of coherence**, defined before running
+  (`e8f_analysis.py`). For each object still communicable in that arm at
+  T2 (the population's per-object test success ≥ 80%):
+  drift_o = D(F_o, C_o) − W(F_o). F_o is the six founders' T0 words, and
+  C_o is the six current words. D is the mean DTW between renders of
+  the two sets; W is the mean DTW between distinct founder renders.
+  - Renders are heard by 3 reference listeners. Each is built as an
+    agent's ear is, from its own 1,000-word babble (`lib/sound_dist.py`).
+    Each word is rendered 4 times.
+  - Founder renders use the same random stream in every arm.
+  - The arm's drift is the mean over communicable objects and
+    listeners. A seed with no communicable object drops out of tests
+    that use that arm's drift.
+  - 0 means the words sound like the founders' words.
+
+**Hypotheses** (paired SE over 8 seeds):
+- **H8f-a, generations change the language when adults are frozen:**
+  TF − CF ancestor intelligibility at T2 < −2 SE **and** TF − CF drift
+  > 2 SE.
+- **H8f-b (the brief's test):** TF vs T differ by > 2 SE (two-sided) on
+  ancestor intelligibility, and separately on drift.
+- **H8f-c, freezing exposes a generational effect:** the turnover effect
+  on drift is larger when adults are frozen:
+  (TF − CF) − (T − C) > 2 SE.
+- Reported: the same contrast on ancestor intelligibility; T − C on both
+  measures (replicating E8p2's H8b); TF survival (T2 − T0 test > −10
+  points); drift for each arm relative to T. Control drift is change
+  from use alone. TF drift is change from generations alone.
+
+**Reading (decided now):**
+- If TF does not differ from T on either measure (H8f-b fails on both),
+  the lifelong-relearning explanation is wrong or incomplete. Say so
+  plainly.
+- If H8f-a and H8f-c hold, freezing makes generations matter. Report what
+  share of E8's change from use the generational change replaces.
+- If H8f-a fails, newborns copy the frozen language too faithfully for
+  generations to change it. Then the bottleneck, not plasticity, is what
+  is missing.
+
+**Deviation log:** age-limited plasticity is a learner ability, tested
+here behind a flag (`--freeze`; default off). See VISION.md.
+
+`EAR_FILE=experiments/data/ear_e6r.txt python -u -m
+experiments.e8_generations --seeds 8 --freeze 300 --conds turnover
+control turnover-frozen control-frozen --procs 16 --tag=-e8f`, then
+`python -m experiments.e8f_analysis <run>`.
+
+### E9e: Is E9's "no structure" partly the measure?
+**Status:** REGISTERED 2026-12-14, before the analysis ran. A smoke run
+(8 word sets) checked the code; its numbers were not read. E9's and
+E9s's articulatory TopSim results are already known (E9 ≈ 0 everywhere;
+E9s sources 0.795 structured vs 0.089 holistic).
+
+**Tests:** whether TopSim over mouth shapes (articulatory unit targets)
+missed structure that exists in sound. E1's trace found different mouth
+shapes that sound alike.
+
+**Design** (`e9e_sound_topsim.py`, saved words only, no new games):
+- TopSim as E9: per agent (or per word set), Spearman ρ between meaning
+  distance (number of differing features) and word distance, over object
+  pairs, then the mean over agents.
+- **Word distance in sound:** the mean DTW over 3 × 3 renders of the two
+  words, through the channel (+5 dB noise), heard by a reference agent
+  ear. Three reference listeners, each built from its own 1,000-word
+  babble as agents' ears are; the same three for every word set. A
+  set's sound TopSim is the mean over the three.
+- **Calibration** on E9s source sets (regenerated exactly with
+  `e9s_parts.word_sets`; seeds 0–4, 4 sets each). It passes only if all
+  three hold:
+  - structured sound TopSim ≥ 0.30 (mean over seeds);
+  - |holistic| ≤ 0.15;
+  - structured − holistic > 2 paired SE.
+  - If calibration fails, the sound measure is broken, and nothing else
+    from this test is read.
+- Then every saved check of all four E9 runs (`e9/20261214-*`).
+
+**Hypothesis** (paired SE over 5 seeds):
+- **H9e:** final sound TopSim, analogy − random, both with turnover every
+  240, > 2 SE. If supported, E9's null was partly a measurement artefact,
+  and the case for a learner rebuild weakens.
+- Reported:
+  - sound TopSim for every arm at every check, beside articulatory
+    TopSim;
+  - E9s copy-3 sets;
+  - how well articulatory distance predicts sound distance (Spearman ρ
+    over word pairs).
+
+`SEQ_SEG_S=0.15 EAR_FILE=experiments/data/ear_e6r.txt python -u -m
+experiments.e9e_sound_topsim`
+
+### EH1: Can Ethan learn the current words?
+**Status:** REGISTERED 2026-12-14, before anyone listens. Stimuli are
+built. **Disclosures:**
+- The analysis code was dry-run on fake random responses. That run
+  showed one real number: agent-like model listeners, given the same
+  tokens Ethan will train on, score **100%** on both test blocks. So
+  their confusion matrix is empty. A human-vs-model confusion
+  correlation is undefined and is not registered as a test.
+- The comparison with the agents is registered as below instead.
+
+**Tests:** whether today's words are worth building on for priority 4 (a
+person hearing, learning and speaking the language).
+
+**Words** (`eh1_learn.py build`):
+- From E7u (λ 0, 1–6 targets × 150 ms). Seed 4 has the most
+  communicable objects (8 of 20; test success 62.8%).
+- Its 8 objects with the highest agent test success: objects 13, 15,
+  12, 16, 19, 11, 14 and 3. The agents themselves get 86–100% on these.
+- One word per object: the medoid of the 10 agents' words (articulatory
+  DTW). Lengths in targets: 1, 1, 2, 6, 2, 1, 6, 1.
+- This picks the population's working vocabulary, not a random sample
+  of its words.
+
+**Session** (one fixed, seeded order; about 15 minutes; local page
+`eh1_learn.py serve`, port 8767). It logs only clicks, response times
+and replay counts.
+1. Introduction: each word twice, with its picture.
+2. Four training blocks of 16 trials (each object twice), with feedback.
+3. A test block of 32 trials (4 per object) in +5 dB speech-shaped
+   noise, as the agents hear it, with no feedback.
+4. A quiet test block of 16 trials (2 per object), no feedback.
+
+Every token is a fresh production with motor and timing jitter, rendered
+exactly as the agents receive it. Replays are allowed and counted.
+
+**Learning criterion** (noise test block, chance 12.5%):
+- **Learnable:** accuracy ≥ 60%.
+- **Partly learnable:** above chance (one-sided binomial p < 0.01) but
+  below 60%.
+- **Not learned:** otherwise.
+- Also: the first training block with ≥ 75% (or "not reached"), and
+  quiet-block accuracy.
+
+**Comparison with the agents:**
+- Human accuracy minus model-listener accuracy on the same test tokens.
+  Three agent-like reference ears hold exactly the tokens Ethan heard in
+  the introduction and training, and recognise by K-nearest DTW, as
+  agents do.
+- Per object: human test accuracy vs the E7u agents' own success
+  (Spearman, descriptive, 8 objects).
+- Reported: the human confusion matrix.
+
+**Reading:**
+- Learnable: the current words can carry priority 4; porting the
+  microphone demo to sequence agents (about a day) is worth proposing.
+- Partly learnable or not learned: priority 4 needs a pressure toward
+  human learnability (a human in the loop, or an ear closer to a
+  person's) before more dynamics are built on these words.
+- One listener, one session: a scoping result, not a population claim.
+
+`SEQ_SEG_S=0.15 python -m experiments.eh1_learn serve` (Ethan), then
+`... analyse`.
+
+### E5: Does a task make talking pay, and give words beyond names? (text track)
+**Status:** REGISTERED 2026-12-14 (replaces the E5 draft below).
+**Disclosure: tuning on seed 100**, which is not a registered seed:
+- A first tabular run learned nothing, because its step size was
+  divided by the batch size. With a per-visit step of 0.1 it learned.
+- Both learners were then run once at 6,000 iterations, and all their
+  summary numbers were seen. Three choices below come from that:
+  - **The primary learner is a small network.** Tabular agents learned
+    a private code for each fetcher position, so no symbol kept one
+    meaning (calibration REL +0.19, where names were expected).
+  - **REL is compared with the muted arm, not with 0.** The network's
+    own prior leans toward names: its muted speaker scored REL −0.30.
+  - **4,000 iterations,** where training had flattened.
+
+**Tests:** whether a world where talking pays (design principle 3,
+rung 3) gives meanings that a naming game can't, such as directions.
+This informs Ethan's "what world for relations" question.
+
+**World** (`e5_task.py`): no audio, a discrete symbol channel.
+- A 5 × 5 grid. Food is in a random cell; the fetcher starts in another
+  random cell.
+- The speaker sees both. The fetcher knows only its own cell and the
+  symbol it hears.
+
+**Arms** (seeds 0–9, paired):
+- **guide-V5:** each step, the speaker sends 1 of 5 symbols and the
+  fetcher moves N/S/W/E. Up to 10 steps; return 0.9^t on reaching the
+  food.
+  - With 5 symbols, a direction code is close to forced: 5 symbols can't
+    name 25 cells.
+- **guide-V25:** the same with 25 symbols. Naming the food's cell would
+  serve as well as directions, so this is the informative arm.
+- **guide-muted:** the fetcher always hears symbol 0. The speaker still
+  learns from the rewards, so its statistics give a noise floor.
+- **oneshot-V25** (the naming world, calibration): one symbol, then the
+  fetcher picks a cell outright.
+
+**Learners** (REINFORCE on the shared return, running-mean baseline,
+batches of 1,000 episodes, 4,000 iterations):
+- **mlp** (primary): one hidden layer of 64 tanh units. Inputs are
+  one-hot: the speaker gets food cell and fetcher cell; the fetcher gets
+  its cell and the symbol. Adam, learning rate 0.01.
+  - No grid geometry is given.
+  - A symbol's effect on the fetcher is shared across positions.
+- **tab** (reported): one softmax per input pair; nothing is shared
+  across positions.
+
+**Measures** (exact from final policies over all start states, plus
+20,000 sampled episodes):
+- **Success.**
+- **Listen drop:** success lost when the fetcher hears the message the
+  speaker would send for another food cell. This is positive listening,
+  measured on behaviour.
+- **I(m; f, p):** positive signalling (Lowe et al. 2019).
+- **I(m; a | p).**
+- **name-ness** = I(m; food cell) / I(m; f, p).
+- **direction-ness** = I(m; food − fetcher) / I(m; f, p).
+- **REL** = direction-ness − name-ness. Ideal codes, exact: a 4-symbol
+  direction code scores +0.68; a 25-symbol place-name code scores −0.70.
+
+**Calibration:**
+- The ideal codes are signed correctly.
+- oneshot REL − muted REL < −2 SE: the naming world pushes symbols
+  toward names.
+- If calibration fails, H5-rel is not read.
+
+**Hypotheses** (mlp; paired SE over 10 seeds; for V5 and V25 each):
+- **H5, talking pays:** success − muted success > 2 SE.
+- **H5-sig:** I(m; f, p) − muted > 2 SE.
+- **H5-lis:** listen drop > 2 SE.
+- **H5-rel, words beyond names:** REL − muted REL > 2 SE. The task
+  pulls symbols toward directions, beyond the learner's prior.
+  - V25 is the informative case. V5 is partly built in by the small
+    vocabulary.
+- Reported: the same for tab; absolute REL in guide-V25 (two-sided);
+  each symbol's share of use and mean offset.
+
+**Reading:**
+- If H5 holds but H5-rel fails in V25, the task makes talking pay but
+  still gives place names, and relations need a world that asks for
+  them more directly.
+- If H5-rel holds in V25, a task world gives direction words where
+  naming can't. That is evidence for the cave or task route to relations
+  (rung 3).
+- Deviation log: a learned network learner (text track only).
+
+`python -u -m experiments.e5_task` (Mac; minutes).
+
 ## E7u: Is the λ = 0 length–frequency pattern caused by frequency?
 **Status:** REGISTERED 2026-12-13, before any run (overnight, thanos).
 
@@ -3726,7 +4005,7 @@ exploratory).**
     person, one population.
 
 ## E5: Does the task make talking pay off? (text track)
-**Status:** drafted.
+**Status:** drafted; registered and superseded 2026-12-14 (see "Four tests", E5).
 
 - **H5:** In a hidden-information task (one agent sees where the food is,
   the other must fetch it), agents with a discrete-symbol channel beat

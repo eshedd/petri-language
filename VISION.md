@@ -60,6 +60,10 @@ have to invent it.
 | Effort cost per target (λ), set by an agent-free scale, not by a task | A placeholder until time pressure grounds the cost in a task | E7 |
 | Object frequency ∝ 1/rank (Zipf-like world) | Real environments mix common and rare things; needed to test whether common things get short names | E7 |
 | Everyday noise fixed at +5 dB SNR speech-shaped | A typical everyday level; distance and overlapping talkers not modelled | A3 |
+| Copying resets a word to the single nearest of the agent's 1,000 private babble words; no reuse of parts of known words (recorded 2026-12-14, from the audit) | de Boer-style babble lookup, kept from held vowels; cheap. Suspected cause of E9/E9s's lost structure | E6 |
+| Memory: a 40-token FIFO per object at every age; adults relearn all their lives, with no critical period (recorded 2026-12-14, from the audit) | Simplicity. Humans lose plasticity with age (Lenneberg 1967; Johnson & Newport 1989), though adults still shift a little (Harrington et al. 2000) | E1 |
+| **Test only (E8f, flag `--freeze N`, default off):** agents older than N games stop re-imitating (words fixed, still listening) | Age-limited plasticity (critical period; refs above). Complete freezing is stronger than in humans. Control: a frozen no-turnover arm, where nothing can change | E8f |
+| **Text track only (E5):** a small network learner (one hidden layer, one-hot inputs), which shares a symbol's meaning across situations | A learned model is one answer to the open "agent mind" question. Tabular agents can't share meaning across situations. Controls: muted channel, tabular learner | E5 |
 
 ### Imposed constraints (keep this list honest and short)
 | Constraint | Status | Notes |

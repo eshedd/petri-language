@@ -10,6 +10,12 @@ ear_e6r.txt), small world. Phases:
      replaced by a newborn (own babble, empty memory). A newborn only
      listens (is never chosen as speaker) for its first QUIET games.
      Condition 'control': the same games, no replacement.
+  E8f (--freeze N): conditions 'turnover-frozen' / 'control-frozen' are the
+     same, except that after founding an agent older than N games (founders:
+     all of them) stops re-imitating: no refresh after storing, no shift after
+     a misunderstanding. It keeps storing heard tokens (so it still
+     recognises words) and still invents a word for an object never heard.
+     Default (no --freeze, or a condition without '-frozen'): unchanged.
 Measured at the end of founding (T0) and after each full turnover (every
 AGENTS*EVERY games): test success among the current population, and
 ancestor intelligibility (frozen founders recognising current speakers).
@@ -47,10 +53,11 @@ def words(agents):
     return [[None if w is None else [A.to_unit(a).tolist() for a in w] for w in ag.word] for ag in agents]
 
 
-def test(speakers, listeners, objects, rng, same):
+def test(speakers, listeners, objects, rng, same, per_object=None):
     '''Mean recognition over speaker x listener x object x TEST_TOKENS.
-    same=True: listeners are the speakers (skip self).'''
-    out = []
+    same=True: listeners are the speakers (skip self). per_object: optional
+    list, filled with the mean per object (no change to randomness).'''
+    out, obj = [], []
     for si, sp in enumerate(speakers):
         for o in range(objects):
             toks = [sp.speak(o, rng) for _ in range(E6.TEST_TOKENS)]
@@ -58,11 +65,23 @@ def test(speakers, listeners, objects, rng, same):
                 if same and li == si:
                     continue
                 out.append(np.mean([ls.recognize(ls.ear.feat(ls.ear.raw(a, rng)), rng) == o for a in toks]))
+                obj.append(o)
+    if per_object is not None:
+        per_object[:] = [float(np.mean([x for x, oo in zip(out, obj) if oo == o])) for o in range(objects)]
     return float(np.mean(out))
 
 
+def check(agents, ancestors, objects, trng, **kw):
+    po, pa = [], []
+    return dict(kw, test=test(agents, agents, objects, trng, True, po),
+                ancestor=test(agents, ancestors, objects, trng, False, pa),
+                test_obj=po, ancestor_obj=pa, words=words(agents))
+
+
 def run(job):
-    seed, cond, k, psd, ear_p, objects, found, every, quiet, turnovers, imit, n_agents = job
+    seed, cond, k, psd, ear_p, objects, found, every, quiet, turnovers, imit, n_agents = job[:12]
+    freeze_n = job[12] if len(job) > 12 else None
+    frozen_cond = freeze_n is not None and cond.endswith('-frozen')
     E6.OBJECTS, E6.AGENTS = objects, n_agents
     rng = np.random.default_rng([seed, 80])
     trng = np.random.default_rng([seed, 82])             # test randomness, separate stream
@@ -78,10 +97,8 @@ def run(job):
         if g == found:
             ancestors = [freeze(a) for a in agents]
         if g >= found and (g - found) % (n * every) == 0:      # check before this game's replacement
-            checks.append(dict(turnover=(g - found) // (n * every), game=g,
-                               test=test(agents, agents, objects, trng, True),
-                               ancestor=test(agents, ancestors, objects, trng, False), words=words(agents)))
-        if cond == 'turnover' and g >= found and (g - found) % every == 0:
+            checks.append(check(agents, ancestors, objects, trng, turnover=(g - found) // (n * every), game=g))
+        if cond.startswith('turnover') and g >= found and (g - found) % every == 0:
             i = int(np.argmin(born))                     # oldest (founders first, in order)
             agents[i] = E6.Agent(np.random.default_rng([seed, 81, nb]), k, psd, ear_p, 'babble', imit)
             born[i] = g
@@ -94,12 +111,17 @@ def run(job):
         raw = agents[h].ear.raw(agents[s].speak(o, rng), rng)
         guess = agents[h].recognize(agents[h].ear.feat(raw), rng)
         success.append(bool(guess == o))
-        if guess != o:
+        def frozen(i):
+            return frozen_cond and g >= found and g - born[i] >= freeze_n
+        if guess != o and not frozen(s):
             agents[s].failed(o, guess, rng)
-        agents[h].store(o, raw, rng)
-    checks.append(dict(turnover=turnovers, game=total, test=test(agents, agents, objects, trng, True),
-                       ancestor=test(agents, ancestors, objects, trng, False), words=words(agents)))
-    return dict(seed=seed, cond=cond, success=success, checks=checks, born=born,
+        if frozen(h):                                     # E8f: keep the token, no re-imitation
+            agents[h].mem[o].append(agents[h].ear.feat(raw, rng, memory=True))
+            agents[h].stores[o] += 1
+        else:
+            agents[h].store(o, raw, rng)
+    checks.append(check(agents, ancestors, objects, trng, turnover=turnovers, game=total))
+    return dict(seed=seed, cond=cond, success=success, checks=checks, born=born, freeze=freeze_n,
                 minutes=(time.time() - t0) / 60)
 
 
@@ -119,13 +141,15 @@ def main():
     ap.add_argument('--procs', type=int, default=None)
     ap.add_argument('--quick', action='store_true')
     ap.add_argument('--tag', default='')
+    ap.add_argument('--freeze', type=int, default=None, help='E8f: age (games) after which agents stop re-imitating')
     args = ap.parse_args()
     t0 = time.time()
     psd, ear_p = speech_ltas(), A.load_ear()
     imit = (args.babble, 5, 3)
     seeds = range(1) if args.quick else range(args.seed0, args.seed0 + args.seeds)
-    jobs = [(s, c, args.k, psd, ear_p, args.objects, args.found, args.every, args.quiet, args.turnovers, imit, args.agents)
-            for s in seeds for c in args.conds]
+    jobs = [(s, c, args.k, psd, ear_p, args.objects, args.found, args.every, args.quiet, args.turnovers, imit, args.agents,
+             args.freeze) for s in seeds for c in args.conds]
+    jobs.sort(key=lambda j: j[1].endswith('-frozen'))   # slow (unfrozen) jobs first
     res = []
     with Pool(args.procs or len(jobs)) as p:
         for r in p.imap_unordered(run, jobs):
