@@ -3156,6 +3156,29 @@ Reported:
     much each language changes across generations);
   - agreement at every check.
 
+**E11n (the bottleneck with pieces agents; REGISTERED 2026-12-17 ~04:45, before running).**
+- **Why:** E8n found that a tight bottleneck makes a whole-recording
+  language harder to learn. The likely reason is that the learner
+  doesn't generalise. Pieces agents merge similar sounds into shared
+  categories, which is the kind of learner iterated learning needs.
+- **Run:**
+  - E8n's design with `--pieces 8`: words of 1–6 pieces × 150 ms
+    (E8n's words were k = 2);
+  - tight (listen 50 games, stop re-copying at age 100) vs wide
+    (listen 100, stop at 600);
+  - 4 turnovers, seeds 0–7, thanos.
+  - The probe uses pieces learners, which hear 3 tokens per word (their
+    categories learn as they hear) and say the medoid string.
+  - Frozen pieces agents still update their categories from what they
+    hear, but stop re-copying words.
+- **H11n:** learn_say gain (T4 − T0), tight − wide > 2 SE.
+- **Reported:**
+  - the learn_hear gain;
+  - test success;
+  - founders' understanding;
+  - comparison with E8n's numbers. Not paired: the worlds differ in
+    word form.
+
 ## E10: The dark cave in sound: do the sound agents form direction words?
 **Status:** DONE 2026-12-17: yes, all tests supported (REL dark − lit
 +0.64 ± 0.02); sharing across agents weak. Registered 2026-12-16, before

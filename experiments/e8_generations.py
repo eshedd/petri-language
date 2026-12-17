@@ -74,21 +74,29 @@ def test(speakers, listeners, objects, rng, same, per_object=None):
     return float(np.mean(out))
 
 
-def learnability(agents, objects, n_ex, lrng, k, psd, ear_p, imit, seed, tag):
+def learnability(agents, objects, n_ex, lrng, k, psd, ear_p, imit, seed, tag, pieces_k=None):
     '''E8n probe: LEARNERS fresh agents each hear n_ex tokens per object (random current speakers),
     then (hear) recognise the current speakers' tokens, and (say) produce a word copied from those
     n_ex tokens (babble lookup, as a refresh) that the current agents must recognise.'''
     hear, say = [], []
     for j in range(LEARNERS):
-        ln = E6.Agent(np.random.default_rng([seed, 83, tag, j]), k, psd, ear_p, 'babble', imit)
+        if pieces_k:                                      # E11n: a pieces learner (its categories learn as it hears)
+            from experiments.lib.pieces import PieceAgent, medoid
+            ln = PieceAgent(np.random.default_rng([seed, 83, tag, j]), psd, ear_p, pieces_k)
+        else:
+            ln = E6.Agent(np.random.default_rng([seed, 83, tag, j]), k, psd, ear_p, 'babble', imit)
         for o in range(objects):
             for _ in range(n_ex):
                 sp = agents[int(lrng.integers(len(agents)))]
-                ln.mem[o].append(ln.ear.feat(ln.ear.raw(sp.speak(o, lrng), lrng), lrng, memory=True))
+                x = ln.ear.feat(ln.ear.raw(sp.speak(o, lrng), lrng), lrng, memory=True)
+                ln.mem[o].append(ln.label(x, learn=True) if pieces_k else x)
         hear.append(test(agents, [ln], objects, lrng, False))
         for o in range(objects):
-            ln.word[o] = A.imitate(ln._target(o, lrng), lrng, ln.psd, ln.ear, ln.bwords, ln.bfeats, 0,
-                                   n_percepts=ln.n_perc, n_judge=ln.n_judge)
+            if pieces_k:
+                ln.word[o] = medoid(list(ln.mem[o]))
+            else:
+                ln.word[o] = A.imitate(ln._target(o, lrng), lrng, ln.psd, ln.ear, ln.bwords, ln.bfeats, 0,
+                                       n_percepts=ln.n_perc, n_judge=ln.n_judge)
         say.append(test([ln], agents, objects, lrng, False))
     return float(np.mean(hear)), float(np.mean(say))
 
@@ -102,7 +110,8 @@ def check(agents, ancestors, objects, trng, learn=None, **kw):
                ancestor=test(agents, ancestors, objects, trng, False, pa),
                test_obj=po, ancestor_obj=pa, words=words(agents))
     if learn is not None:                                 # E8n; separate randomness, so the rest is unchanged
-        out['learn_hear'], out['learn_say'] = learnability(agents, objects, *learn, tag=kw['turnover'])
+        out['learn_hear'], out['learn_say'] = learnability(agents, objects, *learn, tag=kw['turnover'],
+                                                           pieces_k=getattr(agents[0], 'K', None))
     return out
 
 
@@ -153,7 +162,8 @@ def run(job):
         if guess != o and not frozen(s):
             agents[s].failed(o, guess, rng)
         if frozen(h):                                     # E8f: keep the token, no re-imitation
-            agents[h].mem[o].append(agents[h].ear.feat(raw, rng, memory=True))
+            x = agents[h].ear.feat(raw, rng, memory=True)
+            agents[h].mem[o].append(agents[h].label(x, learn=True) if pieces_k else x)   # pieces: categories still learn
             agents[h].stores[o] += 1
         else:
             agents[h].store(o, raw, rng)
