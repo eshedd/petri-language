@@ -2814,7 +2814,9 @@ vowel, repeats merged), EM1 population:
   for a person.
 
 ## E8n: Does a learning bottleneck make the language easier to learn?
-**Status:** REGISTERED 2026-12-16, before any non-smoke run.
+**Status:** DONE 2026-12-17: no, the reverse (H8n −0.112 ± 0.046): with
+this learner a tight bottleneck makes words harder to learn and speeds
+change. Registered 2026-12-16, before any non-smoke run.
 - The probe's default-off path is bit-identical to the old code. With
   the probe on, the run itself is also identical; only the probe uses
   extra randomness.
@@ -2863,6 +2865,37 @@ newborn's word is fixed from only the few tokens it heard by then.
 --found 1500 --every 150 --turnovers 4 --seeds 8 --learn 3 --conds
 turnover-frozen --quiet 50 --freeze 100 --tag=-e8n-tight` (and `--quiet
 100 --freeze 600 --tag=-e8n-wide`; `--conds turnover --tag=-e8n-plastic`).
+
+### E8n results (2026-12-17; `e8/20261217-023027-e8n-tight`, `-030703-e8n-wide`, `-032925-e8n-plastic`; thanos; unvalidated ear)
+Means over 8 seeds at T0 → T1 → T2 → T3 → T4:
+
+| arm | test success | founders understand | learn from 3, hear | learn from 3, say |
+|---|---|---|---|---|
+| tight | 95 → 90 → 86 → 84 → 83% | 95 → 83 → 68 → 57 → 43% | 92 → 84 → 76 → 75 → 73% | 93 → 85 → 78 → 80 → 74% |
+| wide | 95 → 94 → 92 → 89 → 92% | 95 → 89 → 80 → 65 → 59% | 92 → 91 → 88 → 85 → 88% | 93 → 92 → 86 → 83 → 85% |
+| plastic | 95 → 94 → 95 → 93 → 90% | 95 → 84 → 74 → 67 → 63% | 92 → 91 → 91 → 90 → 86% | 93 → 88 → 91 → 92 → 87% |
+
+- **H8n NOT SUPPORTED, and reversed.** learn_say gain, tight − wide:
+  −0.112 ± 0.046.
+- **H8n-hear NOT SUPPORTED, reversed:** −0.156 ± 0.048.
+- Through the tight bottleneck the language becomes *harder* to learn
+  from 3 examples (learn_say −18.8 ± 4.0 points from T0 to T4), less
+  shared (test −12.2 ± 3.7), and changes fastest (founders understand
+  43% at T4, against 59% wide and 63% plastic).
+
+**Reading** (the registered "if not" case): with this learner, the
+bottleneck only adds noise.
+- A newborn copies its word from about one token by babble lookup. That
+  copy is a random nearby babble word, not a regularised one, so every
+  generation adds error, and nothing makes the errors fall toward
+  something easier.
+- Iterated-learning effects need a learner that generalises, merging
+  similar inputs into a simpler shared form. Categorical hearing (E11)
+  is such a learner. So E8n's tight arm with pieces agents is the
+  natural follow-up.
+- Post hoc: the tight arm does give the fastest *change* (founders
+  understand 43% after 4 generations). If the goal is a language that
+  changes, a short critical period produces it, at a cost to sharedness.
 
 **D1b (control, 2026-12-16; `d1b_stability.py`).** Each word was
 transcribed (nearest English vowel per target, repeats merged; 5 renders
