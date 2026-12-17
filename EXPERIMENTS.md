@@ -2810,6 +2810,44 @@ isn't acting, a later step.
 `python -u -m experiments.e5_task --arms guide-V25 guide-muted cave-V5
 cave-V25 cave-muted --tag=-e5b` (Mac).
 
+### E9c results (2026-12-16; `e9s/20261216-200151-e9c`, thanos, 88 min; unvalidated ear)
+Articulatory TopSim, mean over seeds (source structured +0.795, holistic
++0.089). The babble arm reproduces E9s exactly (+0.201 at copy 1).
+
+| copier | copy 1 | kept | copy 3 | holistic copy 1 | control | fidelity (copy 1) |
+|---|---|---|---|---|---|---|
+| babble | +0.201 | 0.25 | +0.110 | +0.049 | n/a | 0.315 |
+| refine40 | +0.192 | 0.24 | +0.116 | +0.051 | passed | 0.315 |
+| reuse40 | +0.248 | 0.31 | +0.091 | +0.073 | passed | 0.315 |
+| refine120 | +0.227 | 0.29 | +0.124 | +0.075 | passed | 0.313 |
+
+Registered tests:
+- **H9c-a NOT SUPPORTED:** refine40 keeps 0.24 (bar 0.5).
+- **H9c-b SUPPORTED:** reuse40 − refine40 +0.056 ± 0.003.
+- **H9c-c:**
+  - reuse40 − babble +0.047 ± 0.017 (SUPPORTED);
+  - refine40 −0.009 ± 0.017 (not supported);
+  - refine120 +0.025 ± 0.019 (not supported).
+- All three controls passed: no copier invents structure in holistic
+  sets.
+
+**Decision rule** (registered: "if none reaches 0.5, the loss is in the
+channel or ear, not in the copier"): **none reaches 0.5.** Reusing parts
+helps a little at one copy (0.31), but over three copies it keeps no more
+than babble (0.11).
+
+The fidelity column says why:
+- Every copier's copy is equally far from its source in mouth shape
+  (unit DTW 0.31). 120 refining steps make no copy any closer.
+- The search is judged by the ear's distance to the heard tokens, and it
+  finds no improvement. Either the starting babble word already sounds
+  as close to the heard tokens as this ear can tell, or the ear's noise
+  hides the difference.
+- So the copy is limited by what the ear can distinguish, not by how
+  the copier searches.
+- A post hoc check (sound TopSim and sound fidelity of copy 1, E9e's
+  measure) is running.
+
 ## EM1: Do sequence agents understand Ethan's voice, before and after teaching?
 **Status:** REGISTERED 2026-12-16, before any session. Exploratory in
 spirit (one person, one population), like the 2026-12-11 microphone
@@ -2859,7 +2897,9 @@ these kinds of words by ear (90.6% in noise).
 experiments.mic_seq serve` (Mac), then open http://127.0.0.1:8765.
 
 ## E9c: Does a copier that refines, or reuses known parts, keep word structure?
-**Status:** REGISTERED 2026-12-16, before any non-smoke run (thanos).
+**Status:** DONE 2026-12-16: no copier keeps half (H9c-a not supported);
+reuse adds a little (H9c-b). Registered 2026-12-16, before any non-smoke
+run (thanos).
 Ethan chose the copy step as the next learner change after the four
 tests (E8f pointed at re-imitation, not plasticity).
 
