@@ -2884,7 +2884,19 @@ words:
   still understood 57–69% of the time.
 - Caveats: LPC on a human voice in a room is rough. Post hoc throughout.
 
-## E11 (DRAFT for Ethan's review, not registered): Words as pieces: agents that hear in categories
+## E11: Words as pieces: agents that hear in categories
+**Status:** REGISTERED 2026-12-16 (overnight).
+- Ethan asked for runs to be queued overnight, so I registered it with
+  my defaults for the three open questions below:
+  - yes, build categorical hearing in;
+  - fixed K, with 4, 8 and 16 compared;
+  - known 150 ms boundaries.
+- These defaults are mine, not Ethan's choices. His answers may change
+  a follow-up.
+- **Smoke leak:** one smoke run (seed 300, 150 games) printed its test
+  success. At 150 games it says nothing about the result; disclosed
+  anyway.
+- Code: `lib/pieces.py`, `e11_pieces.py`.
 **Why:**
 - D1/D1b: to human vowel categories, agents' versions of a long word are
   different sequences. Ethan could not hold or say them.
@@ -2926,9 +2938,21 @@ unchanged):
 **Runs:**
 - E7u's setting (10 agents, 20 equally frequent objects, 20,000 games,
   λ 0), seeds 0–9.
-- K = 8 primary; K = 4 and 16 reported.
-- Control: the existing E7u whole-recording agents (seeds 0–4), re-run
-  for seeds 5–9.
+  - K = 8 primary (Mac);
+  - K = 4 and 16 reported (thanos, after E10).
+- Control: the existing E7u whole-recording agents, seeds 0–4. Pieces
+  seeds 0–4 are compared with them by seed index; they share no random
+  streams, so the comparison is paired by index only.
+- Copy test (parts mode): E9s's word sets, seeds 0–4, both conditions,
+  3 generations.
+  - Each generation, one fresh pieces learner (K categories, own babble)
+    is copied for each set.
+  - It hears 10 renders of every word in the set, and its categories
+  learn from all of them in random order. It then copies each word as
+  the medoid of its 10 strings.
+- Agreement (H11-agree) is computed after the runs with D1b's
+  transcriber, on the saved words: mean pairwise agreement between
+  agents' versions of each object's word.
 
 **Proposed hypotheses** (paired over seeds where possible):
 - **H11-com:** test success is no worse than whole-recording agents by
@@ -2947,7 +2971,7 @@ unchanged):
   Does Ethan learn the words faster than EH1's 4 training rounds? Can he
   say them (EM1)?
 
-**Open questions for Ethan:**
+**Open questions for Ethan** (defaults above):
 1. Is categorical hearing an ability we're happy to give the agents?
    It's a big human-like step, but it is built in, not emergent; only
    the categories themselves emerge.
