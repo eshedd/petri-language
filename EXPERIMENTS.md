@@ -2813,6 +2813,98 @@ vowel, repeats merged), EM1 population:
   is what would make words both shareable piece by piece and learnable
   for a person.
 
+**D1b (control, 2026-12-16; `d1b_stability.py`).** Each word was
+transcribed (nearest English vowel per target, repeats merged; 5 renders
+with motor jitter). Agreement, 1 − normalised edit distance, mean over
+words:
+
+| comparison | agreement |
+|---|---|
+| same agent, two renders | 0.73 |
+| different agents, same object | 0.39 |
+| different objects | 0.14 |
+
+- D1's finding is not noise: the agents' versions of a word really do
+  transcribe differently.
+- Ethan's EM1 recordings, transcribed per 150 ms, agree with the agents
+  at 0.24–0.49 per word, about the level at which agents agree with each
+  other.
+- Triangle: Ethan said "ee" while the agents mostly say "oh". He was
+  still understood 57–69% of the time.
+- Caveats: LPC on a human voice in a room is rough. Post hoc throughout.
+
+## E11 (DRAFT for Ethan's review, not registered): Words as pieces: agents that hear in categories
+**Why:**
+- D1/D1b: to human vowel categories, agents' versions of a long word are
+  different sequences. Ethan could not hold or say them.
+- E9/E9s/E9c: word structure does not survive copying, because copies
+  are whole recordings matched by ear.
+- People hear speech in a small learned set of sound categories and
+  remember words as sequences of them (categorical perception: Kuhl
+  1991; shared vowel systems self-organise in populations: de Boer 2000,
+  Oudeyer 2005; combinatorial structure emerges under transmission:
+  Zuidema & de Boer 2009, Verhoef et al. 2014).
+
+**The agent** (a new class behind a flag; the default agent is
+unchanged):
+- **Sound categories:** K prototypes in the ear's feature space, one per
+  150 ms piece.
+  - They start from k-means on the agent's own babble.
+  - Every piece it hears moves the nearest prototype a little toward it
+    (online competitive learning, rate 0.05). Prototypes can be shared
+    across agents only through hearing.
+- **Mouth shape per category:** the babble mouth shape whose self-heard
+  sound is nearest the prototype (babble lookup, per piece), updated as
+  the prototypes move.
+- **Hearing a word:** cut into 150 ms pieces, each labelled with its
+  nearest category, giving a string such as 3-7-7-2.
+  - This uses the known timing, a deviation to be logged. People
+    segment from acoustic landmarks; our words have fixed-length targets.
+- **Memory:** the last 40 strings per object (strings, not recordings).
+- **Recognising:** as now (K-nearest), with edit distance between strings
+  in place of DTW.
+- **Speaking:** say the word's string, one category's mouth shape per
+  piece.
+- **Copying** (every 10th store): the word becomes the string closest to
+  the last 10 heard (the medoid).
+- **Inventing:** a random string of 1–6 categories. Self-monitoring
+  redraws stay.
+- **Change from the old agent:** the shift away after a misunderstanding
+  is replaced by plain re-copying.
+
+**Runs:**
+- E7u's setting (10 agents, 20 equally frequent objects, 20,000 games,
+  λ 0), seeds 0–9.
+- K = 8 primary; K = 4 and 16 reported.
+- Control: the existing E7u whole-recording agents (seeds 0–4), re-run
+  for seeds 5–9.
+
+**Proposed hypotheses** (paired over seeds where possible):
+- **H11-com:** test success is no worse than whole-recording agents by
+  more than 5 points.
+- **H11-agree:** D1b's agreement between agents' versions of a word,
+  pieces − whole > 2 SE.
+- **H11-parts** (E9s's test, the E9c bar): one copy by a fresh pieces
+  agent keeps ≥ half the source's structure (articulatory TopSim, and in
+  sound), with no invented structure in holistic sets.
+- **Reported:**
+  - categories in use;
+  - mouth shapes inside human vowel ellipses (vs random 31% outside);
+  - word lengths;
+  - D1 reuse (by construction here).
+- **Human check after:** an EH1-style session with a pieces population.
+  Does Ethan learn the words faster than EH1's 4 training rounds? Can he
+  say them (EM1)?
+
+**Open questions for Ethan:**
+1. Is categorical hearing an ability we're happy to give the agents?
+   It's a big human-like step, but it is built in, not emergent; only
+   the categories themselves emerge.
+2. Should K be fixed, or should agents be able to add and drop
+   categories?
+3. Segmenting by known timing (simple), or making them find the piece
+   boundaries (harder, more human)?
+
 ## E10: The dark cave in sound: do the sound agents form direction words?
 **Status:** REGISTERED 2026-12-16, before any non-smoke run.
 - One smoke run (seed 300, 200 iterations) checked for errors and
