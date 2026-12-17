@@ -2751,6 +2751,90 @@ So λ ≈ 0.9 per target makes dropping a target roughly cost-neutral. λ
 from 0.3 to 3 spans "speaking is cheap" to "short words win unless
 confusable".
 
+## E10: The dark cave in sound: do the sound agents form direction words?
+**Status:** REGISTERED 2026-12-16, before any non-smoke run.
+- One smoke run (seed 300, 200 iterations) checked for errors and
+  timing only; its results were not read.
+- Settings are E5's and E7's, except where listed under Design. Nothing
+  was tuned.
+
+**Why:** In text, the dark made the same learner switch from place names
+to direction words (E5b, +0.57 ± 0.04). E10 asks whether this survives
+when the symbols are the sound agents' own words, heard through their
+ears. The words can be confused, they drift, and they are linked across
+agents only by how they sound. It is also the first test where the sound
+agents talk because a task pays, rather than through the naming game's
+success signal (VISION "shared incentives").
+
+**Design** (`e10_sound_cave.py`):
+- 4 E7 sound agents (λ 0), each with 25 words.
+- Every agent is both speaker and fetcher, with its own E5 networks:
+  - **speaker:** food cell + fetcher cell → which of its words to say;
+  - **fetcher:** (its cell in the lit arm; nothing in the dark) + which
+    of *its own* words it heard the sound as → move.
+- **No telepathy:** a fetcher files a sound under its nearest own word,
+  and that is both what its network sees and what it stores the sound
+  under (every 10th store re-copies that word, as always).
+- **Two timescales,** because the ear is too slow for E5's 4×10⁷ heard
+  words:
+  - every 100 learning iterations (B = 2,000 episodes; random pairs),
+    a sound phase;
+  - each speaker produces each word 6 times if it used it > 1%, else
+    once;
+  - every other agent hears and recognises it, which gives a measured
+    table of who hears what as what;
+  - 10 of those tokens per pair, drawn by usage, are stored.
+  - Learning episodes then draw the heard word from that table.
+  - This is an approximation: within a round, sounds come from the last
+    measured table, not fresh audio. Logged in VISION.
+- **Start:** words are random babble items, and each word's memory starts
+  with 3 of the agent's own productions, so recognition is defined.
+- **Final evaluation:** a fresh table from 10 renders of every word, then
+  20,000 episodes.
+- **Arms:**
+  - **dark** (the fetcher doesn't know its cell);
+  - **lit** (it does);
+  - **muted** (dark; the fetcher hears nothing useful; text-speed noise
+    floor).
+- 10 seeds, 4,000 iterations, thanos.
+
+**Measures:** E5's, for each agent as speaker, averaged over agents:
+- success, listen drop, name-ness, direction-ness, REL, symbols in use.
+- **Shared sound:** each agent's most-used word for each ideal direction
+  (N/S/W/E). The test compares the sound distance between agents' words
+  for the *same* direction with that for *different* directions (a
+  reference listener, 3 × 3 renders).
+
+**Hypotheses** (paired over 10 seeds):
+- **H10-pay:** success, dark − muted > 2 SE.
+- **H10-lis:** listen drop (dark) > 2 SE.
+- **H10 (main):** REL, dark − lit > 2 SE. The world, not the channel,
+  decides the kind of word, as in text.
+- **H10-dir:** REL, dark − muted > 2 SE.
+- **H10-shared:** in the dark, different-direction distance −
+  same-direction distance > 2 SE. Agents' words for the same direction
+  sound alike, so the direction words are shared, not private
+  conventions per pair.
+- **Reported:**
+  - the confusion-table peak;
+  - word lengths;
+  - symbols in use;
+  - learning curves;
+  - one seed's code drawn;
+  - comparison with E5b's text values (cave REL +0.25, lit −0.31).
+
+**Reading:**
+- **If H10 and H10-shared hold:** direction words form in sound and are
+  shared. Next: separate relations from commands, or add the effort
+  cost (B).
+- **If H10-pay fails:** the sound channel (confusions, drift) is too
+  noisy for the task. Look at the confusion peak.
+- **If H10 fails while H10-pay holds:** the sound channel changes which
+  kind of word forms. That would be new, and would need its own test.
+
+`SEQ_SEG_S=0.15 EAR_FILE=experiments/data/ear_e6r.txt python -u -m
+experiments.e10_sound_cave` (thanos).
+
 ## E5b: In a dark cave, do place names turn into direction words? (text track)
 **Status:** DONE 2026-12-16: yes (H5b +0.57 ± 0.04; all tests
 supported). Registered 2026-12-16, before any non-smoke run.

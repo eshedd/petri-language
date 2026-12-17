@@ -256,3 +256,4 @@ otherwise.
 - Luc Steels, Talking Heads / naming games: robots agreeing on a vocabulary
   without generations
 - Pidgins & creoles: how real contact languages form
+| 2026-12-16 | E10: sound agents get E5 task networks (speaker and fetcher MLPs) on top of their words; heard words within a learning round come from a measured confusion table (re-measured from real audio every 100 iterations), not fresh audio | The ear is too slow for 4×10⁷ heard words; networks are the E5 learner (logged there) | Test arm only; a lit arm and a muted arm control it (E10) |
