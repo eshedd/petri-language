@@ -3005,7 +3005,8 @@ Post hoc (one seed's code drawn, as for E5):
     words, to separate relations from commands.
 
 ## EM1: Do sequence agents understand Ethan's voice, before and after teaching?
-**Status:** REGISTERED 2026-12-16, before any session. Exploratory in
+**Status:** DONE 2026-12-16: 49% before, 64% after teaching, group −1.8
+points. Registered 2026-12-16, before any session. Exploratory in
 spirit (one person, one population), like the 2026-12-11 microphone
 sessions, but the measures are fixed here. Follows EH1: Ethan learned
 these kinds of words by ear (90.6% in noise).
@@ -3051,6 +3052,66 @@ these kinds of words by ear (90.6% in noise).
 
 `SEQ_SEG_S=0.15 EAR_FILE=experiments/data/ear_e6r.txt python -m
 experiments.mic_seq serve` (Mac), then open http://127.0.0.1:8765.
+
+### EM1 results (2026-12-16; `mic/seq-session-20261216-213433`, seed 1, 97.7% among agents; one person, exploratory; unvalidated ear)
+**Disclosures:**
+- **Two earlier session logs were set aside before analysis.** In
+  neither had any teaching happened, so the agents were unchanged:
+  - `-discarded-restart`: 3 attempts, lost when the page server was
+    restarted to add instructions;
+  - `-discarded-unmarked`: 51 attempts, scored as the wrong object
+    because the page kept the previous pick. The page now requires a
+    pick before every attempt.
+- **Step 4 was done in a second pass.** Ethan did more than 3 attempts
+  for some objects. In the first pass, 7 untaught attempts were mixed
+  into the teaching; the analysis counts only untaught attempts after
+  the last taught one (85).
+- **Section 3 was used too** (120 rounds of the agents speaking to
+  Ethan).
+
+| | attempts | vote share | majority correct |
+|---|---|---|---|
+| before teaching | 51 | 46.4% | 49.0% |
+| after teaching (34 taught tokens) | 85 | 61.4% | 63.5% |
+
+Chance is 12.5%. Before vs after, majority correct: one-sided Fisher
+p = 0.07 (attempts are not independent: one speaker).
+
+- **Before:** just under the registered "understood" bar of 50%.
+- **After:** above it.
+- **Group cost:** agents understand each other 95.9% after, against
+  97.7% before (−1.8 points).
+
+Vote share by object:
+
+| object (word length) | before | after |
+|---|---|---|
+| circle (5–6) | 0% | 61% |
+| square (1–3) | 100% | 100% |
+| triangle (1) | 57% | 69% |
+| star (6) | 9% | 55% |
+| diamond (4–6) | 70% | 43% |
+| cross (2) | 100% | 86% |
+| moon (1) | 50% | 49% |
+| heart (3–4) | 56% | 65% |
+
+**Post hoc:**
+- The gain is in the long words Ethan could not say. Circle went from
+  0% to 61%, and star from 9% to 55%.
+- Teaching re-copied 19 of 48 agent words, including star for 5 of 6
+  agents. So the agents moved toward his versions both in listening
+  (memory) and in speaking.
+- Diamond fell, which may be crowding from the changed words.
+- Agents speaking to Ethan (section 3): 59 of 120 (49%). Below EH1's
+  90.6%, because the page plays a random agent's version and the words
+  changed during the session.
+
+**Reading:**
+- A person can join in: not understood on arrival (49%), understood
+  after a few examples per word (64%), at a small cost to the group.
+- The long words are the barrier, and the agents bend toward the
+  newcomer rather than the reverse. That is an argument for the effort
+  cost (B) if "humans can join" is a goal.
 
 ## E9c: Does a copier that refines, or reuses known parts, keep word structure?
 **Status:** DONE 2026-12-16: no copier keeps half (H9c-a not supported);
