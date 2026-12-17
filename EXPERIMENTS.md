@@ -2921,17 +2921,37 @@ channel or ear, not in the copier"): **none reaches 0.5.** Reusing parts
 helps a little at one copy (0.31), but over three copies it keeps no more
 than babble (0.11).
 
-The fidelity column says why:
-- Every copier's copy is equally far from its source in mouth shape
-  (unit DTW 0.31). 120 refining steps make no copy any closer.
-- The search is judged by the ear's distance to the heard tokens, and it
-  finds no improvement. Either the starting babble word already sounds
-  as close to the heard tokens as this ear can tell, or the ear's noise
-  hides the difference.
-- So the copy is limited by what the ear can distinguish, not by how
-  the copier searches.
-- A post hoc check (sound TopSim and sound fidelity of copy 1, E9e's
-  measure) is running.
+Fidelity in mouth shape is the same for every copier (unit DTW 0.31);
+120 refining steps make no copy closer in mouth shape.
+
+**Post hoc, in sound** (`e9c_sound.py`; E9e's calibrated measure; not
+registered as a test). This corrects an earlier reading here, which said
+"the ear, not the search, sets the limit".
+
+| copier | copy-1 sound TopSim (source +0.540) | sound distance copy→source |
+|---|---|---|
+| babble | +0.262 | +0.855 |
+| refine40 | +0.282 | +0.811 |
+| reuse40 | +0.295 | +0.722 |
+| refine120 | +0.303 | +0.730 |
+
+Paired against babble:
+- refine120: sound distance −0.126 ± 0.020, sound TopSim +0.040 ± 0.008;
+- reuse40: −0.133 ± 0.014 and +0.033 ± 0.011;
+- refine40: −0.045 ± 0.013 and +0.019 ± 0.011.
+
+Holistic sets stay at +0.08 to +0.10.
+
+**Reading:**
+- The better copiers do make copies that *sound* closer, and keep
+  somewhat more structure in sound: 56% of the source's sound TopSim
+  for refine120, against 49% for babble.
+- They do not make the gestures closer. Copies match by ear, using
+  different mouth movements.
+- So structure in sound is lost mostly in the copy's sound
+  (−0.25 of +0.54) and only partly recoverable by a better search.
+- The registered decision rule still applies: no copier reaches half in
+  the registered (articulatory) measure.
 
 ### E5b results (2026-12-16; `e5/20261216-203717-e5b`, Mac, 67 min including a pause while the Mac slept)
 guide-V25 and guide-muted reproduce E5's numbers exactly.
