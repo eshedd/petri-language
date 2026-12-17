@@ -257,3 +257,4 @@ otherwise.
   without generations
 - Pidgins & creoles: how real contact languages form
 | 2026-12-16 | E10: sound agents get E5 task networks (speaker and fetcher MLPs) on top of their words; heard words within a learning round come from a measured confusion table (re-measured from real audio every 100 iterations), not fresh audio | The ear is too slow for 4×10⁷ heard words; networks are the E5 learner (logged there) | Test arm only; a lit arm and a muted arm control it (E10) |
+| 2026-12-17 | E11: categorical hearing. Agents learn K sound categories (online competitive learning), hear words as category strings using known 150 ms boundaries, remember strings, and copy the medoid string; no shift away after a misunderstanding | Categorical perception and self-organised sound systems (Kuhl 1991; de Boer 2000; Oudeyer 2005) | Test arms only; the old agent is the default and the control (E11) |

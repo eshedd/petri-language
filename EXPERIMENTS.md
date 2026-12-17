@@ -2906,7 +2906,9 @@ transcription agreement applied to saved words.
     3 errors; descriptive.
 
 ## E11: Words as pieces: agents that hear in categories
-**Status:** REGISTERED 2026-12-16 (overnight).
+**Status:** K = 8 DONE 2026-12-17: all three tests supported (copy keeps
+0.75; agreement +0.26; success +32 points). K = 4/16 games running.
+Registered 2026-12-16 (overnight).
 - Ethan asked for runs to be queued overnight, so I registered it with
   my defaults for the three open questions below:
   - yes, build categorical hearing in;
@@ -3000,6 +3002,69 @@ unchanged):
    categories?
 3. Segmenting by known timing (simple), or making them find the piece
    boundaries (harder, more human)?
+
+
+### E11 results, K = 8 and the copy test (2026-12-17; `e11/20261217-000145-e11-K8`, `e11/20261216-234125-e11-parts`, Mac; unvalidated ear)
+Naming game, E7u's setting:
+
+| agents | test success | communicable objects | word length | agreement between agents' versions |
+|---|---|---|---|---|
+| pieces, K = 8 (10 seeds) | 90.1% | 18.2 / 20 | 3.4 | 0.59 |
+| whole recordings, E7u (5 seeds) | 57.7% | 6.6 / 20 | 2.5 | 0.33 |
+
+For scale: two renders of the same agent's word agree at 0.73 (D1b).
+
+Copy test (E9s word sets; source structured TopSim +0.795, holistic +0.089):
+
+| copier | copy 1 | copy 2 | copy 3 | kept at copy 1 | kept at copy 3 | control |
+|---|---|---|---|---|---|---|
+| babble (E9s) | +0.201 | +0.146 | +0.110 | 0.25 | 0.14 | n/a |
+| best of E9c (reuse40) | +0.248 | +0.172 | +0.091 | 0.31 | 0.11 | passed |
+| pieces K = 4 | +0.484 | +0.433 | +0.423 | 0.61 | 0.53 | passed |
+| **pieces K = 8** | **+0.600** | +0.523 | +0.500 | **0.75** | 0.63 | passed |
+| pieces K = 16 | +0.630 | +0.537 | +0.470 | 0.79 | 0.59 | passed |
+
+Registered tests (K = 8), all SUPPORTED:
+- **H11-com:** pieces − whole test success **+32.4 ± 2.9 points.**
+  Registered as non-inferiority: it is far better, not merely no worse.
+- **H11-agree:** transcription agreement pieces − whole **+0.26 ± 0.04.**
+- **H11-parts:** copy 1 keeps 0.75 of the structure (bar 0.5), and the
+  holistic control passed: no invented structure.
+
+Reported:
+- categories used 7.6 of 8;
+- 72% of category mouth shapes lie inside a human vowel ellipse
+  (random 69%, so no more human than random shapes).
+- K = 4 and 16 copy tests are above; their naming games are running on
+  thanos.
+
+**Reading:**
+- Hearing in learned categories fixes the three problems the last week
+  found, at once:
+  - words stay structured through copying (0.75 vs 0.25);
+  - agents' versions of a word agree to a human transcriber (0.59 vs
+    0.33);
+  - the population communicates far better (90% vs 58%, 18 of 20
+    objects).
+- The last of these was not predicted. Whole-recording agents probably
+  drift apart per pair, while categories snap everyone's versions onto
+  shared pieces.
+- The categories are not more human-vowel-like than random mouth
+  shapes. Shared pieces don't by themselves make human sounds. That
+  needs another pressure, or human-like hearing priors.
+
+**Caveats:**
+- The control is the existing E7u run, paired by seed index only (5
+  seeds). The two agents differ in more than categorical hearing:
+  - single-target babble for the ear's metric;
+  - no shift away after a misunderstanding;
+  - known piece boundaries.
+- The categories, the boundaries and string memory are built in (logged
+  in VISION). Only *which* categories, and the words, emerge.
+- Next checks:
+  - a human session with these words (EH1/EM1 style);
+  - an ablation to find which difference carries the communication gain;
+  - whether the categories' structure survives generations.
 
 ## E10: The dark cave in sound: do the sound agents form direction words?
 **Status:** DONE 2026-12-17: yes, all tests supported (REL dark − lit
