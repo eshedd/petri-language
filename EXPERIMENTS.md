@@ -2751,6 +2751,65 @@ So λ ≈ 0.9 per target makes dropping a target roughly cost-neutral. λ
 from 0.3 to 3 spans "speaking is cheap" to "short words win unless
 confusable".
 
+## E5b: In a dark cave, do place names turn into direction words? (text track)
+**Status:** REGISTERED 2026-12-16, before any non-smoke run.
+- A smoke run (seeds 200–201, 30 iterations) checked the code for
+  errors only; its numbers were not read.
+- No tuning: every setting is E5's.
+
+**Why:** E5 showed a task where talking pays, but with symbols to spare
+the agents named places (guide-V25 REL −0.31). A name is useful there
+because the fetcher knows where it stands and can work out the route.
+E5b removes that: in the dark, the fetcher doesn't know its own cell.
+A place name then can't guide it, and only "which way" can. Ethan's
+question is what world gives relation words; this is the cave version
+from VISION.md.
+
+**Design** (`e5_task.py`): E5 unchanged except the fetcher's input.
+- New arms:
+  - **cave-V25:** guide with 25 symbols; the fetcher hears only the
+    symbol, not its cell.
+  - **cave-V5:** the same with 5 symbols (reported).
+  - **cave-muted:** the noise floor.
+- **guide-V25 and guide-muted** run again in the same launch. They use
+  E5's random streams, so they should reproduce E5's numbers exactly;
+  a mismatch is reported.
+- Seeds 0–9, both learners (mlp primary, tab reported), 4,000
+  iterations, Mac.
+- Measures as E5, plus symbols in use: 2^H(m), the perplexity of the
+  speaker's symbols.
+
+**Hypotheses** (mlp, paired SE over 10 seeds):
+- **H5b-pay:** cave-V25 success − cave-muted > 2 SE.
+- **H5b-lis:** listen drop in cave-V25 > 2 SE.
+- **H5b, names fail → direction words:** REL(cave-V25) −
+  REL(guide-V25) > 2 SE. This is the same vocabulary and the same
+  learner; only the fetcher's knowledge of where it is changes.
+- **H5b-dir:** REL(cave-V25) − REL(cave-muted) > 2 SE, i.e. beyond the
+  learner's prior.
+- Reported: absolute REL (ideal direction code +0.68); symbols in use;
+  cave-V5; tab; symbol meanings; one seed's code drawn as in E5.
+
+**Caveat, stated now:** a blind, memoryless fetcher can only act on "go
+this way", so a direction code is close to forced by the world. That is
+the point (the world, not the learner, makes names fail). What the test
+measures is whether learning finds such a code, how cleanly, and how
+many words it uses with 25 available. A command ("go north") and a
+relation ("the food is north of you") can't be told apart here. Telling
+them apart needs a world where the same word is used by a listener who
+isn't acting, a later step.
+
+**Reading:**
+- If H5b holds, a world where names fail gives direction words from the
+  same learner. Then design the audio version: a cave or task world for
+  the sound agents.
+- If H5b fails (the code stays mixed or private), the learner, not the
+  world, is the limit: networks this small don't share a symbol's
+  meaning cleanly across situations.
+
+`python -u -m experiments.e5_task --arms guide-V25 guide-muted cave-V5
+cave-V25 cave-muted --tag=-e5b` (Mac).
+
 ## EM1: Do sequence agents understand Ethan's voice, before and after teaching?
 **Status:** REGISTERED 2026-12-16, before any session. Exploratory in
 spirit (one person, one population), like the 2026-12-11 microphone

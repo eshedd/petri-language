@@ -58,7 +58,11 @@ LR = dict(tab=0.1, mlp=0.01)
 HIDDEN = 64
 MOVES = np.array([(-1, 0), (1, 0), (0, -1), (0, 1)])        # N, S, W, E (row, col)
 ARMS = {'guide-V5': ('guide', 5, False), 'guide-V25': ('guide', 25, False),
-        'guide-muted': ('guide', 5, True), 'oneshot-V25': ('oneshot', 25, False)}
+        'guide-muted': ('guide', 5, True), 'oneshot-V25': ('oneshot', 25, False),
+        # E5b (the dark cave): as guide, but the fetcher does not know its own cell (hears only the symbol)
+        'cave-V5': ('guide', 5, False), 'cave-V25': ('guide', 25, False), 'cave-muted': ('guide', 5, True)}
+BLIND = {'cave-V5', 'cave-V25', 'cave-muted'}
+E5_ARMS = ('guide-V5', 'guide-V25', 'guide-muted', 'oneshot-V25')
 RESULTS_DIR = Path('experiments/results/e5')
 RC = np.array([(i // G, i % G) for i in range(N)])
 OFF = (RC[:, None, :] - RC[None, :, :])                      # OFF[f, p] = f - p (row, col)
@@ -132,7 +136,7 @@ def step(p, a):
     return rc[:, 0] * G + rc[:, 1]
 
 
-def episodes(spk, fet, kind, muted, rng, n, intervene=False):
+def episodes(spk, fet, kind, muted, rng, n, intervene=False, blind=False):
     f = rng.integers(N, size=n)
     p = (f + rng.integers(1, N, size=n)) % N
     ret = np.zeros(n)
@@ -144,7 +148,7 @@ def episodes(spk, fet, kind, muted, rng, n, intervene=False):
         if intervene and not muted:                             # message for another food cell, same p
             f2 = (p + rng.integers(1, N, size=n)) % N
             heard = sample(spk.probs(f2, p), rng)
-        a = sample(fet.probs(p, heard), rng)
+        a = sample(fet.probs(p * 0 if blind else p, heard), rng)
         rec.append((f, p, m, heard, a, alive.copy()))
         if kind == 'guide':
             p2 = step(p, a)
@@ -164,11 +168,11 @@ def H(P):
     return -(P * np.log2(P)).sum(-1)
 
 
-def code_tables(spk, fet, V):
+def code_tables(spk, fet, V, blind=False):
     F, Pp = np.meshgrid(np.arange(N), np.arange(N), indexing='ij')
     PS = spk.probs(F.ravel(), Pp.ravel()).reshape(N, N, V)
     Pm, Mm = np.meshgrid(np.arange(N), np.arange(V), indexing='ij')
-    PL = fet.probs(Pm.ravel(), Mm.ravel()).reshape(N, V, -1)
+    PL = fet.probs(Pm.ravel() * 0 if blind else Pm.ravel(), Mm.ravel()).reshape(N, V, -1)
     return PS, PL
 
 
@@ -212,25 +216,26 @@ def reference_codes():
 def run(job):
     seed, arm, learner, iters = job
     kind, V, muted = ARMS[arm]
+    blind = arm in BLIND
     ai = list(ARMS).index(arm)
     rng = np.random.default_rng([seed, 50, ai])
     Cls = MLP if learner == 'mlp' else Tab
     spk = Cls(N, N, V, np.random.default_rng([seed, 52, ai]))
-    fet = Cls(N, V, 4 if kind == 'guide' else N, np.random.default_rng([seed, 53, ai]))
+    fet = Cls(1 if blind else N, V, 4 if kind == 'guide' else N, np.random.default_rng([seed, 53, ai]))
     base, curve = 0.0, []
     t0 = time.time()
     for it in range(iters):
-        ret, rec = episodes(spk, fet, kind, muted, rng, B)
+        ret, rec = episodes(spk, fet, kind, muted, rng, B, blind=blind)
         adv = ret - base
         base += BASE_RATE * (ret.mean() - base)
         spk.update([(f[al], p[al], m[al], adv[al]) for f, p, m, _, _, al in rec])
-        fet.update([(p[al], h[al], a[al], adv[al]) for _, p, _, h, a, al in rec])
+        fet.update([((p * 0 if blind else p)[al], h[al], a[al], adv[al]) for _, p, _, h, a, al in rec])
         if it % 100 == 0 or it == iters - 1:
             curve.append((it, float((ret > 0).mean()), float(ret.mean())))
     erng = np.random.default_rng([seed, 51, ai])
-    ret, _ = episodes(spk, fet, kind, muted, erng, EVAL)
-    reti, _ = episodes(spk, fet, kind, muted, erng, EVAL, intervene=True)
-    PS, PL = code_tables(spk, fet, V)
+    ret, _ = episodes(spk, fet, kind, muted, erng, EVAL, blind=blind)
+    reti, _ = episodes(spk, fet, kind, muted, erng, EVAL, intervene=True, blind=blind)
+    PS, PL = code_tables(spk, fet, V, blind)
     out = dict(seed=seed, arm=arm, learner=learner, success=float((ret > 0).mean()), ret=float(ret.mean()),
                success_intervened=float((reti > 0).mean()), curve=curve, minutes=(time.time() - t0) / 60,
                **measures(PS, PL, muted))
@@ -253,7 +258,7 @@ def main():
     ap.add_argument('--seeds', type=int, default=10)
     ap.add_argument('--seed0', type=int, default=0)
     ap.add_argument('--iters', type=int, default=ITERS)
-    ap.add_argument('--arms', nargs='+', default=list(ARMS))
+    ap.add_argument('--arms', nargs='+', default=list(E5_ARMS))
     ap.add_argument('--learners', nargs='+', default=['mlp', 'tab'])
     ap.add_argument('--procs', type=int, default=8)
     ap.add_argument('--tag', default='')
@@ -283,7 +288,7 @@ def main():
         m, se = paired(x)
         Hy[name] = dict(diff=m, se=se, supported=bool(rule(m, se)))
         print(f'{name} {label}: {m:+.4f} ± {se:.4f} -> {"SUPPORTED" if Hy[name]["supported"] else "NOT SUPPORTED"}')
-    if set(ARMS) <= set(args.arms) and len(seeds) > 1:
+    if set(E5_ARMS) <= set(args.arms) and len(seeds) > 1:
         for lr in args.learners:
             v = lambda a, k: np.array([by[(lr, a, s)][k] for s in seeds])   # noqa: E731
             rc = out['reference_codes']
@@ -303,6 +308,20 @@ def main():
                      'REL - muted REL > 2 SE (the task pulls symbols toward directions)')
             test(f'{lr} H5-rel-abs guide-V25 (reported)', v('guide-V25', 'REL'), lambda m, se: abs(m) > 2 * se,
                  'REL two-sided (> 0 direction words, < 0 place names)')
+    if {'guide-V25', 'cave-V25', 'cave-muted'} <= set(args.arms) and len(seeds) > 1:    # E5b
+        for lr in args.learners:
+            v = lambda a, k: np.array([by[(lr, a, s)][k] for s in seeds])   # noqa: E731
+            gt = lambda m, se: m > 2 * se                                      # noqa: E731
+            test(f'{lr} H5b-pay', v('cave-V25', 'success') - v('cave-muted', 'success'), gt,
+                 'success, cave-V25 - cave-muted > 2 SE')
+            test(f'{lr} H5b-lis', v('cave-V25', 'listen_drop'), gt, 'success lost when messages are swapped > 2 SE')
+            test(f'{lr} H5b', v('cave-V25', 'REL') - v('guide-V25', 'REL'), gt,
+                 'REL, cave-V25 - guide-V25 > 2 SE (names fail -> direction words)')
+            test(f'{lr} H5b-dir', v('cave-V25', 'REL') - v('cave-muted', 'REL'), gt,
+                 'REL, cave-V25 - cave-muted > 2 SE (beyond the learner prior)')
+            for a in ('guide-V25', 'cave-V25', 'cave-V5'):
+                print(f'{lr} {a}: symbols in use (2^H(m)) {np.mean(2 ** v(a, "H_m")):.1f}, '
+                      f'REL {v(a, "REL").mean():+.2f}')
     out['hypotheses'] = Hy
     out['elapsed_s'] = time.time() - t0
     dd = RESULTS_DIR / f'{time.strftime("%Y%m%d-%H%M%S")}{args.tag}'
