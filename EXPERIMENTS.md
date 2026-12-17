@@ -2752,7 +2752,8 @@ from 0.3 to 3 spans "speaking is cheap" to "short words win unless
 confusable".
 
 ## E5b: In a dark cave, do place names turn into direction words? (text track)
-**Status:** REGISTERED 2026-12-16, before any non-smoke run.
+**Status:** DONE 2026-12-16: yes (H5b +0.57 ± 0.04; all tests
+supported). Registered 2026-12-16, before any non-smoke run.
 - A smoke run (seeds 200–201, 30 iterations) checked the code for
   errors only; its numbers were not read.
 - No tuning: every setting is E5's.
@@ -2847,6 +2848,57 @@ The fidelity column says why:
   the copier searches.
 - A post hoc check (sound TopSim and sound fidelity of copy 1, E9e's
   measure) is running.
+
+### E5b results (2026-12-16; `e5/20261216-203717-e5b`, Mac, 67 min including a pause while the Mac slept)
+guide-V25 and guide-muted reproduce E5's numbers exactly.
+
+| learner, arm | success | listen drop | name-ness | direction-ness | REL | symbols in use |
+|---|---|---|---|---|---|---|
+| mlp, guide-V25 (lit) | 96.5% | +71.6 | 0.71 | 0.40 | −0.31 | 9.2 |
+| mlp, cave-V25 | 100% | +74.9 | 0.39 | 0.64 | +0.25 | 7.3 |
+| mlp, cave-V5 | 99.6% | +74.8 | 0.35 | 0.79 | +0.45 | 4.3 |
+| mlp, cave-muted | 20.9% | +0.1 | 0.32 | 0.19 | −0.13 | n/a |
+| tab, guide-V25 | 100% | +76.8 | 0.11 | 0.21 | +0.09 | 24.7 |
+| tab, cave-V25 | 100% | +75.1 | 0.22 | 0.53 | +0.31 | 23.6 |
+| tab, cave-V5 | 100% | +75.2 | 0.28 | 0.77 | +0.49 | 4.8 |
+
+Ideal codes: direction +0.68, place names −0.70.
+
+mlp, all registered tests SUPPORTED:
+- **H5b-pay:** +79.1 ± 0.1 points.
+- **H5b-lis:** swapping messages costs 74.9 ± 0.1.
+- **H5b, names fail → direction words:** REL cave-V25 − guide-V25
+  +0.57 ± 0.04.
+- **H5b-dir:** REL − cave-muted +0.38 ± 0.05.
+- tab (reported): the same four supported (H5b +0.22 ± 0.004). Its
+  codes are cleaner in the cave, though it still uses nearly all 25
+  symbols.
+
+Post hoc (one seed's code drawn, as for E5):
+- mlp seed 1, cave-V25: wherever the fetcher stands, W ≈ "go right",
+  V ≈ "go left", K ≈ "go up", O ≈ "go down". Those four symbols carry
+  82% of use.
+- Seed 0 is the same with E (up), P (left), M (down), D (right), plus
+  a few diagonal-ish extras.
+- In the lit world the same learner said T ≈ "the food is along the
+  top".
+
+**Reading:**
+- **The world decides the kind of word.** The same learner, the same 25
+  symbols and the same task give place names when the fetcher knows
+  where it is, and direction words when it doesn't.
+- This answers "what world for relations" at the text level: a world
+  where names can't do the job.
+- As registered, the cave nearly forces this. A blind, memoryless
+  fetcher can only use "go this way". So the result shows that learning
+  finds a shared, mostly 4-word direction code. It does not show that a
+  relation ("north of you") emerged distinct from a command ("go
+  north").
+- Next, if wanted:
+  - the audio version (a cave task for the sound agents, with the
+    reward replacing naming-game success);
+  - or a text world where a listener who isn't acting must use the same
+    words, to separate relations from commands.
 
 ## EM1: Do sequence agents understand Ethan's voice, before and after teaching?
 **Status:** REGISTERED 2026-12-16, before any session. Exploratory in
