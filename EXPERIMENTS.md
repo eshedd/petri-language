@@ -2884,6 +2884,27 @@ words:
   still understood 57–69% of the time.
 - Caveats: LPC on a human voice in a room is rough. Post hoc throughout.
 
+**D2 (existing data, exploratory, 2026-12-16; `d2_existing.py`).** D1b's
+transcription agreement applied to saved words.
+- **Generations (E8f).** Agreement between agents' versions stays at
+  0.33–0.42 at every checkpoint in every arm. Turnover − control at T2:
+  +0.03 ± 0.03. Turnover does not make words more consistent for a
+  human ear.
+- **Frequency (E7 with Zipf frequencies).** More frequent words agree
+  more across agents: Spearman ρ(rank, agreement) −0.21 ± 0.06 over 5
+  seeds. The 5 most frequent words agree at 0.36, the 5 least at 0.27.
+  The uniform-frequency control (E7u) shows no such trend (+0.13 ±
+  0.15). This matches human languages, where frequent words are the
+  most stable. Post hoc.
+- **EH1's words.** Each word's renders transcribe consistently: these
+  were medoid words, one agent's version.
+  - Ethan's confused pairs agree no more than other pairs (0.17 vs
+    0.16).
+  - Circle and heart both transcribe as "oh" but were never confused;
+    they differ in timing or cues outside vowel quality.
+  - So his EH1 listening errors were not about vowel categories. Only
+    3 errors; descriptive.
+
 ## E11: Words as pieces: agents that hear in categories
 **Status:** REGISTERED 2026-12-16 (overnight).
 - Ethan asked for runs to be queued overnight, so I registered it with
