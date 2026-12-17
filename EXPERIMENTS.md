@@ -2751,6 +2751,54 @@ So λ ≈ 0.9 per target makes dropping a target roughly cost-neutral. λ
 from 0.3 to 3 spans "speaking is cheap" to "short words win unless
 confusable".
 
+## EM1: Do sequence agents understand Ethan's voice, before and after teaching?
+**Status:** REGISTERED 2026-12-16, before any session. Exploratory in
+spirit (one person, one population), like the 2026-12-11 microphone
+sessions, but the measures are fixed here. Follows EH1: Ethan learned
+these kinds of words by ear (90.6% in noise).
+
+**Population** (`mic_seq.py train`, thanos):
+- E7-style agents at λ 0: 6 agents, 8 equally frequent objects, words
+  of 1–6 targets × 150 ms, babble imitation 1,000 × 5, judge 3, ear
+  `ear_e6r.txt`, 3,000 games.
+- Seeds 0–2. The session uses the seed with the highest test success.
+- A smaller population than E7u (6 agents, 8 objects, as in EH1) keeps
+  the session short.
+
+**Voice path** (`mic_seq.py serve`):
+- The loudest continuous stretch of the recording (20 ms frames, RMS >
+  20% of the maximum), up to 1.2 s, resampled to the ear's rate.
+- No room noise unless the box is ticked.
+- Each agent hears it through its own ear and recognises it as it would
+  another agent's token.
+- Teaching stores the token as a game hearer does, so every 10th stored
+  token an agent re-imitates its word.
+
+**Session protocol:**
+1. **Before** (no teaching, no noise): Ethan picks an object, then says
+   its word as he learned it from the page's playback. 3 attempts per
+   object.
+2. **Teaching:** 3 taught tokens per object.
+3. **After:** 3 more untaught attempts per object.
+
+**Measures** (from the session log; chance is 12.5%):
+- **Vote share:** the fraction of agent votes for the intended object,
+  in the before and after phases.
+- **Majority accuracy:** the fraction of attempts where the most-voted
+  object is the intended one.
+- **Cost to the group:** agents' test success on each other after the
+  session vs before (the saved population).
+- Reading thresholds:
+  - "understood without teaching" if before-phase majority accuracy is
+    ≥ 50%;
+  - "understood after teaching" if after-phase majority accuracy is
+    ≥ 50%;
+  - the earlier held-vowel demo went from 21% to 71% of votes.
+- Reported: per-object results, word lengths, recording durations.
+
+`SEQ_SEG_S=0.15 EAR_FILE=experiments/data/ear_e6r.txt python -m
+experiments.mic_seq serve` (Mac), then open http://127.0.0.1:8765.
+
 ## E9c: Does a copier that refines, or reuses known parts, keep word structure?
 **Status:** REGISTERED 2026-12-16, before any non-smoke run (thanos).
 Ethan chose the copy step as the next learner change after the four
