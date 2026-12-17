@@ -72,8 +72,14 @@ class Agent(E6.Agent):
         mem, src = list(self.mem[o]), list(self.src[o])
         return [m for m, sp in zip(mem, src) if sp == src[-1]][-E6.TARGET_LAST:]
 
+    noshift = False                                     # E11a: after a misunderstanding, plain re-copy (no shift away)
+
     def failed(self, o, guess, rng):
         if guess == o or self.word[o] is None:
+            return
+        if self.noshift:
+            self.word[o] = imitate_eff(self.lam, self._target(o, rng), rng, self.psd, self.ear, self.bwords,
+                                       self.bfeats, 0, (), n_percepts=self.n_perc, n_judge=self.n_judge)
             return
         self.b[(o, guess)] = min(self.b.get((o, guess), 0.0) + E6.B_STEP, E6.B_CAP)
         self.word[o] = imitate_eff(self.lam, self._target(o, rng), rng, self.psd, self.ear, self.bwords,
@@ -94,6 +100,7 @@ def run(job):
     seed, lam, psd, ear_p, games, objects, imit = job[:7]
     uniform = job[7] if len(job) > 7 else False
     single = job[8] if len(job) > 8 else False
+    noshift = job[9] if len(job) > 9 else False
     E6.OBJECTS = objects                                # set per worker (spawned processes)
     p_obj = np.ones(objects) if uniform else 1 / np.arange(1, objects + 1)
     p_rank = 1 / np.arange(1, objects + 1)              # rank used for rho (= p_obj unless uniform)
@@ -101,6 +108,8 @@ def run(job):
     rng = np.random.default_rng([seed, 70])             # same world events for every lam
     t0 = time.time()
     agents = [Agent(np.random.default_rng([seed, 71, i]), psd, ear_p, imit, lam, single) for i in range(E6.AGENTS)]
+    for ag in agents:
+        ag.noshift = noshift
     success = np.zeros(games, bool)
     lens = []                                           # mean word length over agents, every 1,000 games
     for g in range(games):
@@ -157,6 +166,7 @@ def main():
     ap.add_argument('--tag', default='')
     ap.add_argument('--uniform', action='store_true', help='E7u: all objects equally frequent')
     ap.add_argument('--single-source', action='store_true', help='E7b: imitate from the last speaker only')
+    ap.add_argument('--no-shift', action='store_true', help='E11a: plain re-copy after a misunderstanding')
     args = ap.parse_args()
     assert A.SEG_S, 'set SEQ_SEG_S (variable-length words)'
     t0 = time.time()
@@ -164,7 +174,7 @@ def main():
     games = 300 if args.quick else args.games
     seeds = range(1) if args.quick else range(args.seeds)
     imit = (args.babble, args.percepts, args.judge)
-    jobs = [(s, lam, psd, ear_p, games, args.objects, imit, args.uniform, args.single_source) for s in seeds for lam in args.effort]
+    jobs = [(s, lam, psd, ear_p, games, args.objects, imit, args.uniform, args.single_source, args.no_shift) for s in seeds for lam in args.effort]
     res = []
     with Pool(args.procs or len(jobs)) as p:
         for r in p.imap_unordered(run, jobs):

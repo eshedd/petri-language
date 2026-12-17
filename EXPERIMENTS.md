@@ -3066,6 +3066,24 @@ Reported:
   - an ablation to find which difference carries the communication gain;
   - whether the categories' structure survives generations.
 
+**E11a (ablation; REGISTERED 2026-12-17 01:30, before running).**
+- **Question:** is E11's communication gain (+32 points) from
+  categorical hearing, or from dropping the shift away after a
+  misunderstanding?
+- **Run:** whole-recording agents (E7u exactly: λ 0, uniform, 20
+  objects, 20,000 games, seeds 0–4, same random streams) with
+  `--no-shift`: after a misunderstanding they plainly re-copy (babble
+  lookup) instead of shifting away. Mac.
+- The flag's default path is bit-identical to the old code (tiny
+  regression run).
+- **H11a:** test success, pieces K = 8 − whole-no-shift > 2 SE (paired
+  by seed index). If supported, categories carry the gain beyond the
+  dropped shift.
+- **Reported:**
+  - whole-no-shift − E7u (same seeds and streams): what the shift itself
+    does;
+  - transcription agreement (D1b).
+
 ## E10: The dark cave in sound: do the sound agents form direction words?
 **Status:** DONE 2026-12-17: yes, all tests supported (REL dark − lit
 +0.64 ± 0.02); sharing across agents weak. Registered 2026-12-16, before
