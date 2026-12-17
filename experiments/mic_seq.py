@@ -232,7 +232,7 @@ def serve(seed):
 
         def do_GET(self):
             if self.path == '/':
-                self._send(200, page, 'text/html; charset=utf-8')
+                self._send(200, PAGE.read_text(), 'text/html; charset=utf-8')
             elif self.path == '/state':
                 self._send(200, json.dumps(demo.state()))
             else:
