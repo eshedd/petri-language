@@ -3171,6 +3171,8 @@ Reported:
     categories learn as they hear) and say the medoid string.
   - Frozen pieces agents still update their categories from what they
     hear, but stop re-copying words.
+- **Smoke:** a tiny smoke run (3 agents, 2 objects) printed uninformative
+  numbers; it ended with a harmless pool-shutdown broken pipe.
 - **H11n:** learn_say gain (T4 − T0), tight − wide > 2 SE.
 - **Reported:**
   - the learn_hear gain;
