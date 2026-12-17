@@ -2994,6 +2994,34 @@ categorical hearing as a logged assumption.
 Remaining built-in assumptions: known 150 ms piece boundaries; the
 ear-to-mouth lookup via the agent's own babble.
 
+### E15a stopped; E15b registered (2026-12-17)
+- **E15a was stopped at exchange 2,000**, ahead of its exchange-10,000 stop
+  rule, because of a settings fault (mine). The widths were set relative to
+  the overall spread of sounds (σ = 0.05 D and 0.15 D). In this
+  high-dimensional space that is far below the distance from a heard piece
+  to its nearest prototype, so the neighbourhood arms never moved
+  (share exactly 1.00, the same as deaf). Winner moved (share 0.80). Not a
+  result about the mechanism.
+- **E15b** (`--nn-scale`) sets widths relative to d_nn, the median distance
+  from a babble piece to the agent's nearest prototype (about 4.5, against
+  D ≈ 9.2). The cluster merge threshold is 0.5 d_nn.
+- **Disclosure:** one smoke run with the new setting was seen (seed 99, 2
+  agents, σ = d_nn): clusters 64 → 10.5 at exchange 150 and 3.5 at 300;
+  share 0.32. Because collapse to very few sounds looked likely, narrower
+  widths were added before running. Also 6,000 exchanges with reports every
+  500, since change is fast.
+- **Arms** (seeds 0–3, thanos): neigh σ = 0.25, 0.5 and 1.0 d_nn; winner;
+  deaf.
+- **Hypotheses** (final, paired over seeds, vs deaf):
+  - **H15b-disc:** for at least one width, clusters < deaf by > 2 SE and
+    the mean lies between 3 and 16. That is a small inventory, not a
+    collapse to one or two sounds.
+  - **H15b-share:** share, neigh − deaf < −2 SE at that width.
+  - **H15b-width:** mean clusters rise as the width narrows (0.25 > 0.5 >
+    1.0), as Oudeyer found.
+- **Early-stop rule:** at exchange 3,000, if every neigh arm has fewer than
+  2 clusters, or none is below 48, stop.
+
 ## E14 (pilot): Does speaker noise cause E7's brevity?
 **Status:** REGISTERED 2026-12-17, before running.
 - `e7_effort.py` gains `--quiet-speaker` and `--report` (both off by

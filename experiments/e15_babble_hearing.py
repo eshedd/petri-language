@@ -98,13 +98,20 @@ def cross(agents):
 
 
 def run(job):
-    seed, rule, scale, psd, ear_p, n_ex, report = job
+    seed, rule, scale, psd, ear_p, n_ex, report = job[:7]
+    nn_scale = job[7] if len(job) > 7 else False
     t0 = time.time()
     rng = np.random.default_rng([seed, 150])
     agents = [Babbler(np.random.default_rng([seed, 151, i]), psd, ear_p) for i in range(AGENTS)]
     B = agents[0].bvec
     Dm = float(np.median(np.sqrt(((B[:300, None] - B[None, :300]) ** 2).sum(-1))))
-    sigma, tau = scale * Dm, 0.05 * Dm
+    if nn_scale:                                        # E15b: widths relative to neighbour spacing
+        a0 = agents[0]
+        dnn = float(np.median(np.sqrt(((a0.bvec[:, None] - a0.proto[None]) ** 2).sum(-1)).min(1)))
+        sigma, tau = scale * dnn, 0.5 * dnn
+    else:
+        dnn = float('nan')
+        sigma, tau = scale * Dm, 0.05 * Dm
     c0 = cross(agents)
     prog = []
 
@@ -120,7 +127,7 @@ def run(job):
         agents[h].hear(agents[s].say(rng), rng, rule, sigma)
         if t % report == 0:
             measure(t)
-    return dict(seed=seed, rule=rule, scale=scale, progress=prog, D=Dm, minutes=(time.time() - t0) / 60,
+    return dict(seed=seed, rule=rule, scale=scale, progress=prog, D=Dm, dnn=dnn, nn_scale=nn_scale, minutes=(time.time() - t0) / 60,
                 proto=[a.proto.tolist() for a in agents], motor=[a.motor for a in agents])
 
 
@@ -131,11 +138,13 @@ def main():
     ap.add_argument('--report', type=int, default=2000)
     ap.add_argument('--procs', type=int, default=16)
     ap.add_argument('--tag', default='')
+    ap.add_argument('--nn-scale', action='store_true', help='E15b: sigma = scale x median nearest-prototype distance')
     args = ap.parse_args()
     assert A.SEG_S == 0.15
     psd, ear_p = speech_ltas(), A.load_ear()
-    arms = [('neigh', 0.05), ('neigh', 0.15), ('winner', 0.0), ('deaf', 0.0)]
-    jobs = [(s, r, c, psd, ear_p, args.exchanges, args.report) for r, c in arms for s in range(args.seeds)]
+    arms = ([('neigh', 0.25), ('neigh', 0.5), ('neigh', 1.0), ('winner', 0.0), ('deaf', 0.0)] if args.nn_scale else
+            [('neigh', 0.05), ('neigh', 0.15), ('winner', 0.0), ('deaf', 0.0)])
+    jobs = [(s, r, c, psd, ear_p, args.exchanges, args.report, args.nn_scale) for r, c in arms for s in range(args.seeds)]
     dd = RESULTS_DIR / f'{time.strftime("%Y%m%d-%H%M%S")}{args.tag}'
     dd.mkdir(parents=True, exist_ok=True)
     runs = []
