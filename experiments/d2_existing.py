@@ -39,7 +39,7 @@ def job(args):
 
 
 def seedkey(*xs):
-    return [abs(hash(x)) % (2 ** 31) if isinstance(x, str) else int(x) for x in xs]
+    return [sum(map(ord, x)) if isinstance(x, str) else int(x) for x in xs]
 
 
 def human_share(units_list):

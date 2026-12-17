@@ -2906,8 +2906,8 @@ transcription agreement applied to saved words.
     3 errors; descriptive.
 
 ## E11: Words as pieces: agents that hear in categories
-**Status:** K = 8 DONE 2026-12-17: all three tests supported (copy keeps
-0.75; agreement +0.26; success +32 points). K = 4/16 games running.
+**Status:** DONE 2026-12-17: all three tests supported (K = 8: copy keeps
+0.75; agreement +0.26; success +32 points); K = 4/16 similar.
 Registered 2026-12-16 (overnight).
 - Ethan asked for runs to be queued overnight, so I registered it with
   my defaults for the three open questions below:
@@ -3009,8 +3009,10 @@ Naming game, E7u's setting:
 
 | agents | test success | communicable objects | word length | agreement between agents' versions |
 |---|---|---|---|---|
-| pieces, K = 8 (10 seeds) | 90.1% | 18.2 / 20 | 3.4 | 0.59 |
-| whole recordings, E7u (5 seeds) | 57.7% | 6.6 / 20 | 2.5 | 0.33 |
+| pieces, K = 4 (10 seeds, thanos) | 89.0% | 16.9 / 20 | 3.5 | 0.68 |
+| pieces, K = 8 (10 seeds) | 90.1% | 18.2 / 20 | 3.4 | 0.60 |
+| pieces, K = 16 (10 seeds, thanos) | 86.1% | 15.8 / 20 | 3.3 | 0.54 |
+| whole recordings, E7u (5 seeds) | 57.7% | 6.6 / 20 | 2.5 | 0.34 |
 
 For scale: two renders of the same agent's word agree at 0.73 (D1b).
 
@@ -3027,7 +3029,16 @@ Copy test (E9s word sets; source structured TopSim +0.795, holistic +0.089):
 Registered tests (K = 8), all SUPPORTED:
 - **H11-com:** pieces − whole test success **+32.4 ± 2.9 points.**
   Registered as non-inferiority: it is far better, not merely no worse.
-- **H11-agree:** transcription agreement pieces − whole **+0.26 ± 0.04.**
+- **H11-agree:** transcription agreement pieces − whole **+0.264 ±
+  0.043.**
+  - Disclosure: the first analysis run seeded renders with Python's
+    salted `hash()`, so the numbers moved by about 0.01 between runs
+    (+0.263, then +0.275).
+  - The seed is now stable (`sum(ord)`), and the values here are from
+    that run.
+  - Verdicts were the same in all three runs.
+  - D2's numbers used the same salted seeding; expect ±0.01 on
+    re-running.
 - **H11-parts:** copy 1 keeps 0.75 of the structure (bar 0.5), and the
   holistic control passed: no invented structure.
 
@@ -3035,8 +3046,13 @@ Reported:
 - categories used 7.6 of 8;
 - 72% of category mouth shapes lie inside a human vowel ellipse
   (random 69%, so no more human than random shapes).
-- K = 4 and 16 copy tests are above; their naming games are running on
-  thanos.
+- K = 4 and 16 naming games (`e11/20261217-002422-e11-K4-16`, thanos):
+  - success 89.0% and 86.1%;
+  - agreement 0.68 and 0.54.
+- Fewer categories give more agreement: coarser pieces are easier to
+  share.
+- Copying keeps more structure with more categories (0.61, 0.75, 0.79).
+- K = 8 is the best balance on communication.
 
 **Reading:**
 - Hearing in learned categories fixes the three problems the last week

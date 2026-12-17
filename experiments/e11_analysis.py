@@ -38,7 +38,7 @@ def agreement(runs_words, tag):
     items = [((tag, s, a, o), w) for s, W in runs_words.items() for a, ag in enumerate(W)
              for o, w in enumerate(ag) if w]
     with Pool(8) as p:
-        T = p.map(_tr, [([hash(k[0]) % 1000, k[1], k[2], k[3]], u) for k, u in items], chunksize=8)
+        T = p.map(_tr, [([sum(map(ord, k[0])), k[1], k[2], k[3]], u) for k, u in items], chunksize=8)
     T = {k: t for (k, _), t in zip(items, T)}
     out = {}
     for s, W in runs_words.items():
