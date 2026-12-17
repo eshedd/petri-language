@@ -75,6 +75,24 @@ def make(arm, r, psd, ear_p):
     return (EntAgent if arm == 'entrench' else E7.Agent)(r, psd, ear_p, (1000, 5, 3), 0.0)
 
 
+REPORT = 500
+
+
+def reuse_now(agents, rng):
+    from experiments import d1_pieces as D
+    v = []
+    for ag in agents:
+        ws = [units(ag, o) for o in range(OBJECTS)]
+        ws = [w for w in ws if w]
+        if len(ws) < 2:
+            continue
+        o, ok = D.nn_reuse(ws)
+        D.N_BASE = 10
+        b, bk = D.baseline(ws, rng)
+        v.append((o / b, ok / bk))
+    return np.mean(v, 0) if v else (np.nan, np.nan)
+
+
 def units(ag, o):
     if hasattr(ag, 'units'):
         return ag.units(o)
@@ -87,14 +105,22 @@ def run(job):
     t0 = time.time()
     rng = np.random.default_rng([seed, 130])
     agents = [make(arm, np.random.default_rng([seed, 131, i]), psd, ear_p) for i in range(AGENTS)]
+    ok, progress = [], []
+    prng = np.random.default_rng([seed, 133])                 # progress baselines only (no effect on the run)
     for g in range(games):
         s, h = rng.choice(AGENTS, 2, replace=False)
         o = int(rng.integers(OBJECTS))
         raw = agents[h].ear.raw(agents[s].speak(o, rng), rng)
         guess = agents[h].recognize(agents[h].ear.feat(raw), rng)
+        ok.append(guess == o)
         if guess != o:
             agents[s].failed(o, guess, rng)
         agents[h].store(o, raw, rng, int(s))
+        if (g + 1) % REPORT == 0:                               # early report: recent success, D1 reuse
+            r = reuse_now(agents, prng)
+            progress.append(dict(game=g + 1, success=float(np.mean(ok[-REPORT:])), distinct=r[1], distance=r[0]))
+            print(f'  {arm:8s} seed {seed} game {g + 1}: last {REPORT} understood {progress[-1]["success"]:.0%}, '
+                  f'distinct-sounds ratio {r[1]:.2f}, distance ratio {r[0]:.2f}  (random words = 1.00)', flush=True)
     trng = np.random.default_rng([seed, 132])
     succ = []
     for si, sp in enumerate(agents):
@@ -105,7 +131,7 @@ def run(job):
             for hi, hr in enumerate(agents):
                 if hi != si:
                     succ.append(np.mean([hr.recognize(hr.ear.feat(hr.ear.raw(a, trng)), trng) == o for a in toks]))
-    return dict(seed=seed, arm=arm, test_success=float(np.mean(succ)),
+    return dict(seed=seed, arm=arm, test_success=float(np.mean(succ)), progress=progress,
                 words=[[units(ag, o) for o in range(OBJECTS)] for ag in agents], minutes=(time.time() - t0) / 60)
 
 
