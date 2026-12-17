@@ -2938,6 +2938,62 @@ transcription agreement applied to saved words.
   - So his EH1 listening errors were not about vowel categories. Only
     3 errors; descriptive.
 
+## E15a: Do shared sound categories emerge when hearing reshapes speaking?
+**Status:** REGISTERED 2026-12-17, before running. One smoke run (2 agents,
+40 exchanges) checked for errors and speed only.
+
+**Why:** the literature review (`reports/Emergent language prior work.md`)
+found that every model where shared categories emerge without being built in
+lets what an agent hears reshape what it can produce; the strongest case is
+Oudeyer (2005). Our agents speak from a frozen babble list (E13's habit could
+not fix that). E11 built categories in (K = 8, k-means start, nearest-only
+update). E15a removes those choices: many prototypes, random start, and a
+neighbourhood update. Whether few shared clusters emerge is then the result.
+E11a was stopped unfinished after 7.5 h (no-shift runs are far slower than
+estimated; a 1,000-game probe showed 9–16% understood, chance 5%); not
+analysed.
+
+**Design** (`e15_babble_hearing.py`): babble-and-listen, no naming game.
+- 6 agents; each starts with K = 64 sound prototypes at random pieces of its
+  own single-target babble. A prototype's mouth shape is the babble target
+  whose sound is nearest it (as in E11), so moving a prototype changes what
+  the agent says.
+- Each exchange: a random speaker says a random word of 1–6 pieces from its
+  prototypes; one random listener hears it (real audio, E6 ear), cuts it into
+  150 ms pieces (known timing, as E11) and updates.
+- **Arms** (seeds 0–3, thanos, 20,000 exchanges):
+  - neigh-S: all prototypes move toward each heard piece by
+    0.05 · exp(−d²/2σ²), σ = 0.05 D (D: median distance between babble
+    pieces);
+  - neigh-L: the same with σ = 0.15 D;
+  - winner: only the nearest prototype moves (E11's rule);
+  - deaf: no updates (control).
+- **Measures** every 2,000 exchanges:
+  - clusters: groups of an agent's prototypes after merging any closer than
+    0.05 D (starts at 64);
+  - mouth shapes in use;
+  - share: mean distance from each prototype to the nearest prototype of
+    another agent, relative to exchange 0.
+
+**Early-stop rule:** at exchange 10,000, if no arm is below 48 clusters,
+stop. The mechanism is inactive at these settings, so the next step is to
+re-think the settings, not to run longer.
+
+**Hypotheses** (final, paired over seeds, each neigh arm vs deaf):
+- **H15a-disc:** clusters, neigh − deaf < −2 SE, and neigh mean ≤ 16
+  (a few categories from 64).
+- **H15a-share:** share, neigh − deaf < −2 SE (agents' sounds converge).
+- **Reported:** the winner arm; mouth shapes.
+
+**Reading:** if both hold for either σ, shared categories emerge in our audio
+system when hearing reshapes speaking. Next: put these agents into the naming
+game and check E11's benefits, and the number of categories, without fixing
+K. If neither holds, the mechanism doesn't work through our ear and synth at
+these settings. Then either re-think the settings once or accept
+categorical hearing as a logged assumption.
+Remaining built-in assumptions: known 150 ms piece boundaries; the
+ear-to-mouth lookup via the agent's own babble.
+
 ## E14 (pilot): Does speaker noise cause E7's brevity?
 **Status:** REGISTERED 2026-12-17, before running.
 - `e7_effort.py` gains `--quiet-speaker` and `--report` (both off by
