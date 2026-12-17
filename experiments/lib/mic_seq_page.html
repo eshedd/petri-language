@@ -46,7 +46,7 @@
 <p id="intro">Loading the agents…</p>
 <ol style="background:#fff7d6;color:#222;border-radius:8px;padding:12px 12px 12px 32px;margin:12px 0;line-height:1.6">
   <li><b>Learn</b> the words in section 1.</li>
-  <li><b>Before:</b> teach <b>off</b>. Each object: pick it, say its word <b>3×</b>.</li>
+  <li><b>Before:</b> teach <b>off</b>. Each object <b>3×</b> (pick it before every attempt).</li>
   <li><b>Teach:</b> tick teach. Each object <b>3×</b>.</li>
   <li><b>After:</b> untick teach. Each object <b>3×</b>.</li>
   <li>Click <b>Save</b> at the bottom. Skip section 3. Leave noise off.</li>
@@ -131,6 +131,7 @@ async function init() {
 let ctx = null, node = null, src = null, stream = null, chunks = [], live = false;
 async function startRec() {
   if (live) return;
+  if (intended === null) { $('result').innerHTML = '<p class="bad">Pick the object first.</p>'; return; }
   stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
   ctx = new AudioContext(); src = ctx.createMediaStreamSource(stream);
   node = ctx.createScriptProcessor(4096, 1, 1); chunks = [];
@@ -172,6 +173,7 @@ function showResult(r) {
   $('result').innerHTML = h;
   $('playseg').onclick = () => play(r.segment);
   if ($('teach').checked && intended !== null) fetch('/state').then(x => x.json()).then(s => S.words = s.words);
+  intended = null; document.querySelectorAll('.pick.on').forEach(x => x.classList.remove('on'));   // pick again each time
 }
 
 async function ask() {
