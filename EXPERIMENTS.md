@@ -3100,6 +3100,29 @@ Reported:
     does;
   - transcription agreement (D1b).
 
+**E11g (generations; REGISTERED 2026-12-17 ~02:00, before running).**
+- **Smoke:** a tiny smoke run printed its numbers (3 agents, 2 objects;
+  uninformative).
+- **Question:** does a pieces language survive turnover, and does it
+  stay more consistent to a human ear than a whole-recording language
+  under the same turnover?
+- **Run** (`e8_generations.py --pieces 8`; the default path is
+  bit-identical to the old code):
+  - E8's world: 6 agents, 5 objects, founding 1,500 games, one
+    replacement every 150, **4 turnovers**, newborns listen 100 games;
+  - words of 1–6 pieces × 150 ms; seeds 0–7; thanos;
+  - arms: pieces (K = 8) turnover and control; whole-recording agents
+    (variable length, `--k 0`) turnover and control.
+- **Hypotheses** (paired over seeds):
+  - **H11g-a:** the pieces language survives. Turnover T4 − T0 test
+    success, mean − 2 SE > −10 points.
+  - **H11g-b:** D1b transcription agreement at T4, pieces turnover −
+    whole turnover > 2 SE.
+- **Reported:**
+  - ancestor intelligibility, turnover − control, per agent type (how
+    much each language changes across generations);
+  - agreement at every check.
+
 ## E10: The dark cave in sound: do the sound agents form direction words?
 **Status:** DONE 2026-12-17: yes, all tests supported (REL dark − lit
 +0.64 ± 0.02); sharing across agents weak. Registered 2026-12-16, before

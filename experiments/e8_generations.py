@@ -45,12 +45,15 @@ def freeze(ag):
     f = copy.copy(ag)
     f.mem = [copy.copy(m) for m in ag.mem]
     f.bwords = f.bfeats = None
+    if hasattr(ag, 'proto'):                              # E11g pieces agent: its categories keep learning
+        f.proto, f.motor = ag.proto.copy(), list(ag.motor)
     return f
 
 
 def words(agents):
     '''Unit-space articulatory targets (A.to_unit) of every agent's word for every object (for rendering).'''
-    return [[None if w is None else [A.to_unit(a).tolist() for a in w] for w in ag.word] for ag in agents]
+    return [[ag.units(o) for o in range(len(ag.word))] if hasattr(ag, 'units') else
+            [None if w is None else [A.to_unit(a).tolist() for a in w] for w in ag.word] for ag in agents]
 
 
 def test(speakers, listeners, objects, rng, same, per_object=None):
@@ -107,6 +110,13 @@ def run(job):
     seed, cond, k, psd, ear_p, objects, found, every, quiet, turnovers, imit, n_agents = job[:12]
     freeze_n = job[12] if len(job) > 12 else None
     learn_n = job[13] if len(job) > 13 else None
+    pieces_k = job[14] if len(job) > 14 else None
+
+    def newagent(r):
+        if pieces_k:                                      # E11g
+            from experiments.lib.pieces import PieceAgent
+            return PieceAgent(r, psd, ear_p, pieces_k)
+        return E6.Agent(r, k, psd, ear_p, 'babble', imit)
     learn = None if learn_n is None else (learn_n, np.random.default_rng([seed, 84]), k, psd, ear_p, imit, seed)
     frozen_cond = freeze_n is not None and cond.endswith('-frozen')
     E6.OBJECTS, E6.AGENTS = objects, n_agents
@@ -114,7 +124,7 @@ def run(job):
     trng = np.random.default_rng([seed, 82])             # test randomness, separate stream
     t0 = time.time()
     n = E6.AGENTS
-    agents = [E6.Agent(np.random.default_rng([seed, 81, i]), k, psd, ear_p, 'babble', imit) for i in range(n)]
+    agents = [newagent(np.random.default_rng([seed, 81, i])) for i in range(n)]
     born = [0] * n
     nb = n
     success, checks = [], []
@@ -127,7 +137,7 @@ def run(job):
             checks.append(check(agents, ancestors, objects, trng, learn, turnover=(g - found) // (n * every), game=g))
         if cond.startswith('turnover') and g >= found and (g - found) % every == 0:
             i = int(np.argmin(born))                     # oldest (founders first, in order)
-            agents[i] = E6.Agent(np.random.default_rng([seed, 81, nb]), k, psd, ear_p, 'babble', imit)
+            agents[i] = newagent(np.random.default_rng([seed, 81, nb]))
             born[i] = g
             nb += 1
         listening = {i for i in range(n) if born[i] > 0 and g - born[i] < quiet}   # newborns
@@ -168,6 +178,7 @@ def main():
     ap.add_argument('--procs', type=int, default=None)
     ap.add_argument('--quick', action='store_true')
     ap.add_argument('--tag', default='')
+    ap.add_argument('--pieces', type=int, default=None, help='E11g: pieces agents with K categories')
     ap.add_argument('--learn', type=int, default=None, help='E8n: learnability probe, examples per word')
     ap.add_argument('--freeze', type=int, default=None, help='E8f: age (games) after which agents stop re-imitating')
     args = ap.parse_args()
@@ -176,7 +187,7 @@ def main():
     imit = (args.babble, 5, 3)
     seeds = range(1) if args.quick else range(args.seed0, args.seed0 + args.seeds)
     jobs = [(s, c, args.k, psd, ear_p, args.objects, args.found, args.every, args.quiet, args.turnovers, imit, args.agents,
-             args.freeze, args.learn) for s in seeds for c in args.conds]
+             args.freeze, args.learn, args.pieces) for s in seeds for c in args.conds]
     jobs.sort(key=lambda j: j[1].endswith('-frozen'))   # slow (unfrozen) jobs first
     res = []
     with Pool(args.procs or len(jobs)) as p:
