@@ -255,9 +255,43 @@ def serve(seed):
     HTTPServer(('127.0.0.1', PORT), H).serve_forever()
 
 
+def analyse(session):
+    '''EM1: before / after teaching, and the cost to the group (needs the session saved with the page button).'''
+    d = Path(session)
+    log = [json.loads(line) for line in (d / 'log.jsonl').open()]
+    speak = [r for r in log if r['mode'] == 'speak' and r['obj'] is not None]
+    taught = [i for i, r in enumerate(speak) if r['teach']]
+    phases = dict(before=[r for i, r in enumerate(speak) if not r['teach'] and (not taught or i < taught[0])],
+                  after=[r for i, r in enumerate(speak) if not r['teach'] and taught and i > taught[-1]])
+    out = dict(session=str(d), n_taught=len(taught))
+    for ph, rs in phases.items():
+        if not rs:
+            continue
+        share = float(np.mean([np.mean([g == r['obj'] for g in r['guesses']]) for r in rs]))
+        maj = float(np.mean([np.bincount(r['guesses'], minlength=OBJECTS).argmax() == r['obj'] for r in rs]))
+        per = {NAMES[o]: float(np.mean([np.mean([g == o for g in r['guesses']]) for r in rs if r['obj'] == o]))
+               for o in sorted({r['obj'] for r in rs})}
+        out[ph] = dict(attempts=len(rs), vote_share=share, majority=maj, per_object=per,
+                       seconds=float(np.mean([r['seconds'] for r in rs])))
+        print(f'{ph}: {len(rs)} attempts, vote share {share:.1%}, majority correct {maj:.1%} '
+              f'(chance {1 / OBJECTS:.1%}); per object ' + ' '.join(f'{k} {v:.0%}' for k, v in per.items()))
+    after_pop = d / 'population-after-session.pkl'
+    if after_pop.exists():
+        pop = pickle.loads(after_pop.read_bytes())
+        E6.OBJECTS = OBJECTS
+        succ = test(pop['agents'], np.random.default_rng([pop['seed'], 142]))
+        out['group_after'] = float(np.nanmean(succ))
+        orig = pickle.loads(pop_path(pop['seed']).read_bytes())      # re-tested the same way, not the stored value
+        out['group_before'] = float(np.nanmean(test(orig['agents'], np.random.default_rng([pop['seed'], 142]))))
+        print(f'agents understand each other: {out["group_before"]:.1%} before the session, '
+              f'{out["group_after"]:.1%} after')
+    (d / 'analysis.json').write_text(json.dumps(out, indent=1))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('cmd', choices=['train', 'serve'])
+    ap.add_argument('cmd', choices=['train', 'serve', 'analyse'])
+    ap.add_argument('session', nargs='?')
     ap.add_argument('--seed', type=int, default=None)
     ap.add_argument('--seeds', type=int, default=3)
     ap.add_argument('--games', type=int, default=GAMES)
@@ -265,6 +299,8 @@ def main():
     a = ap.parse_args()
     if a.cmd == 'train':
         train(range(a.seeds), a.games, a.procs)
+    elif a.cmd == 'analyse':
+        analyse(a.session)
     else:
         serve(a.seed)
 
