@@ -2987,6 +2987,45 @@ single nearest babble word, and D1 found no shared sounds across words.
   something like categorical hearing must be assumed (defensible:
   non-human animals hear speech categorically).
 
+### E13 pilot results (2026-12-17; `e13/20261217-113609-pilot`, Mac, 56 min)
+3 seeds, 3,000 games. Disclosures:
+- Progress reports (every 500 games) were added and watched while the
+  run went, at Ethan's request, so he could stop it early. The run was
+  not changed or stopped on the basis of them.
+- The first launch was stopped during babble (no numbers). Its orphaned
+  workers ran about 8 minutes alongside this run (slower, no effect on
+  results).
+
+| arm | test success | distinct-sounds ratio | distance ratio | agreement |
+|---|---|---|---|---|
+| whole (today) | 96.3% | 0.96 | 1.03 | 0.38 |
+| entrench | 85.3% | 0.88 | 0.94 | 0.35 |
+| pieces (built-in K 8) | 96.2% | 0.23 | 0.06 | 0.62 |
+
+(Random words of the same lengths score 1.00 on both reuse ratios.)
+
+- **H13 supported, but small:** distinct-sounds ratio, entrench −
+  whole: −0.084 ± 0.015. That is a tenth of the way to built-in
+  categories.
+- **H13-agree not supported:** −0.023 ± 0.040. Agents don't share the
+  sounds they reuse.
+- **H13-com not supported:** −0.110 ± 0.065. The habit costs about 11
+  points of understanding; per seed −0.6, −12.0 and −21.8 points.
+- **Trajectory (watched live):** reuse was largest at game 500
+  (distinct 0.74 vs 0.86) and shrank as the agents re-copied words.
+- **Post hoc: real clumps or shrinkage?** Not shrinkage. The overall
+  spread of each agent's mouth shapes is unchanged (entrench 0.287,
+  whole 0.280, uniform random 0.288; pieces 0.22).
+- **Post hoc:** words in the entrench arm are shorter in two seeds
+  (2.4, 2.3, 2.9 targets vs 3.0). The reuse baselines use the same
+  lengths, so this doesn't produce the reuse effect.
+
+**Reading:** a production-only habit gives weak, private sound reuse
+that fades as words are re-copied, and it makes words more confusable.
+Categories don't emerge from it at this scale. Untested: the habit in
+memory as well as production (the full exemplar loop, where clumping
+is predicted to compound).
+
 ## E12 (ON HOLD, not run): Does word structure emerge when meanings share features, with agents that hear in pieces?
 **Status:** ON HOLD 2026-12-17 after discussion with Ethan, before any run.
 - **Ethan's objections:**
