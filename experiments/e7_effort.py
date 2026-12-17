@@ -101,6 +101,10 @@ def run(job):
     uniform = job[7] if len(job) > 7 else False
     single = job[8] if len(job) > 8 else False
     noshift = job[9] if len(job) > 9 else False
+    quiet_speaker = job[10] if len(job) > 10 else False
+    report = job[11] if len(job) > 11 else 0
+    if quiet_speaker:                                   # E14: no speaker-side noise (timing, articulation)
+        A.JITTER, A.TIMING_CV = 0.0, 0.0
     E6.OBJECTS = objects                                # set per worker (spawned processes)
     p_obj = np.ones(objects) if uniform else 1 / np.arange(1, objects + 1)
     p_rank = 1 / np.arange(1, objects + 1)              # rank used for rho (= p_obj unless uniform)
@@ -123,6 +127,12 @@ def run(job):
         agents[h].store(o, raw, rng, int(s))
         if (g + 1) % 1000 == 0:
             lens.append(float(np.mean([len(w) for ag in agents for w in ag.word if w is not None])))
+        if report and (g + 1) % report == 0:              # E14: progress line only (no rng use)
+            Lp = np.array([[np.nan if w is None else len(w) for w in ag.word] for ag in agents], float)
+            rp = np.nanmean([spearmanr(p_rank[~np.isnan(l)], l[~np.isnan(l)])[0] for l in Lp])
+            print(f'  seed {seed} quiet={quiet_speaker} game {g + 1}: last {report} understood '
+                  f'{success[g + 1 - report:g + 1].mean():.0%}, mean length {np.nanmean(Lp):.2f}, '
+                  f'rho(freq, length) {rp:+.2f}', flush=True)
     succ = np.full((E6.AGENTS, E6.AGENTS, objects), np.nan)
     for si, sp in enumerate(agents):
         for o in range(objects):
@@ -167,6 +177,8 @@ def main():
     ap.add_argument('--uniform', action='store_true', help='E7u: all objects equally frequent')
     ap.add_argument('--single-source', action='store_true', help='E7b: imitate from the last speaker only')
     ap.add_argument('--no-shift', action='store_true', help='E11a: plain re-copy after a misunderstanding')
+    ap.add_argument('--quiet-speaker', action='store_true', help='E14: no speaker-side timing/articulation noise')
+    ap.add_argument('--report', type=int, default=0, help='print progress every N games (0: off)')
     args = ap.parse_args()
     assert A.SEG_S, 'set SEQ_SEG_S (variable-length words)'
     t0 = time.time()
@@ -174,7 +186,7 @@ def main():
     games = 300 if args.quick else args.games
     seeds = range(1) if args.quick else range(args.seeds)
     imit = (args.babble, args.percepts, args.judge)
-    jobs = [(s, lam, psd, ear_p, games, args.objects, imit, args.uniform, args.single_source, args.no_shift) for s in seeds for lam in args.effort]
+    jobs = [(s, lam, psd, ear_p, games, args.objects, imit, args.uniform, args.single_source, args.no_shift, args.quiet_speaker, args.report) for s in seeds for lam in args.effort]
     res = []
     with Pool(args.procs or len(jobs)) as p:
         for r in p.imap_unordered(run, jobs):

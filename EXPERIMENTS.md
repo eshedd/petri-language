@@ -2938,6 +2938,41 @@ transcription agreement applied to saved words.
   - So his EH1 listening errors were not about vowel categories. Only
     3 errors; descriptive.
 
+## E14 (pilot): Does speaker noise cause E7's brevity?
+**Status:** REGISTERED 2026-12-17, before running.
+- `e7_effort.py` gains `--quiet-speaker` and `--report` (both off by
+  default; when off the code path is unchanged; no regression run, since
+  the change only adds options).
+
+**Why:** E7 found, without any effort cost (λ 0), that frequent objects
+get shorter words (ρ(freq, length) −0.30, negative in all 5 seeds).
+Neural emergent languages are anti-efficient by default (Chaabouni et al.
+2019), and Ueda & Washio (2021) found that speaker-side noise produces the
+law of abbreviation. If our brevity comes from speaker noise, it is a known
+mechanism; if not, it may be new (literature review, 2026-12-17).
+
+**Design:** E7 at λ 0 with uneven frequencies (p ∝ 1/rank), 10 agents,
+8 objects, 5,000 games, seeds 0–3, Mac.
+- **default:** E7 as is.
+- **quiet speaker:** no timing variation and no articulation jitter when
+  speaking (TIMING_CV 0, JITTER 0). Channel noise (SNR 5 dB) unchanged.
+- Progress every 500 games: recent success, mean length, ρ(freq, length).
+
+**Early-stop rule (registered):** at game 2,500, if the default arm's mean
+ρ is above −0.10, stop. The small world doesn't reproduce E7's brevity, so
+the control can't speak to it.
+
+**Hypotheses** (final, paired over seeds):
+- **H14-rep:** default ρ < 0 by > 2 SE (the small world reproduces E7).
+- **H14:** ρ(quiet) − ρ(default) > 2 SE. Removing speaker noise weakens
+  brevity, so speaker noise is (part of) the cause.
+- **Reported:** mean length and test success per arm.
+
+**Reading:** H14-rep and H14 → E7's brevity is the known speaker-noise
+mechanism. H14-rep without H14 → another mechanism (candidate:
+re-imitation from many speakers' tokens favours short words), and E7's
+brevity stays a candidate new result.
+
 ## E13 (pilot): Do shared sound categories emerge without being built in?
 **Status:** REGISTERED 2026-12-17 as a pilot (3 seeds, 3,000 games), at
 Ethan's request, to see whether anything happens at all.
