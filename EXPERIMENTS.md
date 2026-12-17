@@ -2751,6 +2751,86 @@ So λ ≈ 0.9 per target makes dropping a target roughly cost-neutral. λ
 from 0.3 to 3 spans "speaking is cheap" to "short words win unless
 confusable".
 
+## E9c: Does a copier that refines, or reuses known parts, keep word structure?
+**Status:** REGISTERED 2026-12-16, before any non-smoke run (thanos).
+Ethan chose the copy step as the next learner change after the four
+tests (E8f pointed at re-imitation, not plasticity).
+
+**Disclosures:**
+- A smoke run (1 word set, 1 generation, 3-step copiers, seed 0
+  structured) checked that the new copiers run.
+- A regression check in the same run showed the babble copier
+  reproduces the old `e9s_parts.py` exactly (identical copies).
+- The old code prints a TopSim per generation, so one number was seen:
+  today's babble copier, 1 set, +0.29. No number from a new copier was
+  seen.
+
+**Why:** E9s showed one copy keeps 25% of built-in structure (TopSim
+0.795 → 0.201), because a copy is the nearest of 1,000 private random
+babble words. E8f showed change happens at the same rate wherever
+re-imitation happens. If the copy step is the bottleneck, a copier that
+can approach what it heard, or reuse parts of words it already knows,
+should keep structure. If no copier keeps it, the loss is upstream, in
+the ear and channel.
+
+**Copiers** (`lib/copier.py`; each judges a candidate by 3 fresh
+self-heard productions, K-nearest DTW to the memory of 10 heard tokens):
+- **babble** (today): the best babble item, no further steps. E9s
+  exactly.
+- **refine40:** start as babble, then 40 accept-if-better local-search
+  moves (nudge, insert or delete a target; `seq_agent.mutate`). Motor
+  practice toward what was heard.
+- **reuse40:** refine40, plus the words this copier has already copied
+  in this set:
+  - they are also start candidates;
+  - a third of the moves splice a run of 1–3 targets from a known word
+    into the candidate (replacing a run of the same length, or
+    inserted).
+- **refine120** (reported, a dose check): 120 moves.
+
+The non-babble copiers copy each set's 16 words in a random order, the
+same order for each of them.
+
+**Design:** E9s unchanged otherwise: seeds 0–4; 4 sets of 16 words
+each, structured and holistic (`word_sets`); 1,000-word babble × 5
+percepts; ear `ear_e6r.txt`; 3 generations, each copying the previous
+copies. The four copiers run together on thanos, the same machine as
+E9s.
+
+**Measure:** TopSim over articulatory targets (as E9s, comparable).
+Also saved: every generation's words, for sound TopSim (E9e's
+calibrated measure) and copy fidelity (articulatory DTW to the word
+copied).
+
+**Control (per copier):** it must not invent structure. Holistic copy-1
+TopSim − holistic source TopSim < 0.10, and structured copy-1 > holistic
+copy-1 by > 2 SE. A copier that fails is not read as keeping structure.
+
+**Hypotheses** (copy 1, paired SE over 5 seeds):
+- **H9c-a, refining keeps structure:** refine40's structured copy-1
+  TopSim is at least half the source's (ratio ≥ 0.5; babble: 0.25).
+- **H9c-b, reuse adds to it:** reuse40 − refine40, structured copy-1
+  TopSim > 2 SE.
+- **H9c-c, each beats today:** refine40 − babble and reuse40 − babble,
+  structured copy-1 TopSim > 2 SE (each).
+- Reported: refine120; ratios at copy 3; lengths; fidelity; sound
+  TopSim of copy 1 (post hoc analysis, labelled).
+
+**Decision rule:**
+- If refine40 or reuse40 passes its control and keeps ≥ 0.5 at copy 1,
+  that copier goes into the naming game behind a flag. Next test: re-run
+  E8f's four arms (does change become generational?), then E9.
+- If only refine120 reaches 0.5, the cost of copying is the question.
+  Bring it to Ethan before building on it.
+- If none reaches 0.5, the loss is in the channel or ear, not in the
+  copier. Reconsider the ear, or a validated stand-in.
+
+**Deviation log:** both are learner abilities, logged in VISION.md.
+
+`SEQ_SEG_S=0.15 EAR_FILE=experiments/data/ear_e6r.txt python -u -m
+experiments.e9s_parts --copiers babble refine40 reuse40 refine120
+--procs 20 --tag=-e9c` (thanos).
+
 ## Four tests before choosing a direction (2026-12-14)
 From `audits/2026-12-14-handoff.md`. The audit traced the recent nulls
 (E4/E8 generations add little; E8b short lives break the language; E9/E9s
