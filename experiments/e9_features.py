@@ -130,8 +130,74 @@ class Agent(E7.Agent):
         return super().say(o, rng)
 
 
+def common_run(a, b):
+    '''E12: longest run of categories shared exactly by strings a and b.'''
+    best = ()
+    for i in range(len(a)):
+        for j in range(len(b)):
+            k = 0
+            while i + k < len(a) and j + k < len(b) and a[i + k] == b[j + k]:
+                k += 1
+            if k > len(best):
+                best = tuple(a[i:i + k])
+    return best
+
+
+def topsim_str(agents, shapes):
+    '''E12: TopSim with normalised edit distance between category strings.'''
+    from experiments.lib.pieces import edit
+    out = []
+    for ag in agents:
+        known = [o for o, w in enumerate(ag.word) if w is not None]
+        md, wd = [], []
+        for a in range(len(known)):
+            for b in range(a + 1, len(known)):
+                o1, o2 = known[a], known[b]
+                md.append(int(o1 // shapes != o2 // shapes) + int(o1 % shapes != o2 % shapes))
+                wd.append(edit(ag.word[o1], ag.word[o2]))
+        if len(set(md)) > 1 and len(set(wd)) > 1:
+            out.append(spearmanr(md, wd)[0])
+    return float(np.nanmean(out)) if out else float('nan')
+
+
+def piece_agent(rng, psd, ear_p, K, invent, shapes):
+    '''E12: a pieces agent (lib/pieces.py) with E9's naming rule for unheard objects, on strings.'''
+    from experiments.lib.pieces import PieceAgent
+
+    class PieceE9(PieceAgent):
+        def part(self, rel, rng):
+            ws = [self.word[o] for o in rel]
+            if len(ws) >= 2:
+                i, j = rng.choice(len(ws), 2, replace=False)
+                p = common_run(ws[i], ws[j])
+                if p:
+                    return p
+            return tuple(ws[int(rng.integers(len(ws)))])
+
+        def say(self, o, rng):
+            if self.word[o] is None and self.invent == 'analogy':
+                S = self.shapes
+                known = [x for x in range(E6.OBJECTS) if x != o and self.word[x] is not None]
+                col = [x for x in known if x // S == o // S]
+                shp = [x for x in known if x % S == o % S]
+                parts = [self.part(r, rng) for r in (col, shp) if r]
+                if parts:
+                    if len(parts) == 2 and self.order:
+                        parts = parts[::-1]
+                    w = tuple(k for p in parts for k in p)
+                    if len(parts) == 1:
+                        w = w + (int(rng.integers(self.K)),)
+                    self.word[o] = w[:A.LMAX]
+                    self.n_analogy += 1
+            return super().say(o, rng)
+    ag = PieceE9(rng, psd, ear_p, K)
+    ag.invent, ag.shapes, ag.order, ag.n_analogy = invent, shapes, int(rng.integers(2)), 0
+    return ag
+
+
 def run(job):
-    seed, cond, psd, ear_p, colours, shapes, found, every, quiet, turnovers, imit, n_agents, invent = job
+    seed, cond, psd, ear_p, colours, shapes, found, every, quiet, turnovers, imit, n_agents, invent = job[:13]
+    pieces_k = job[13] if len(job) > 13 else None
     objects = colours * shapes
     E6.OBJECTS, E6.AGENTS = objects, n_agents
     rng = np.random.default_rng([seed, 100])
@@ -140,6 +206,8 @@ def run(job):
     n = n_agents
 
     def newborn(i):
+        if pieces_k:                                    # E12
+            return piece_agent(np.random.default_rng([seed, 101, i]), psd, ear_p, pieces_k, invent, shapes)
         return Agent(np.random.default_rng([seed, 101, i]), psd, ear_p, imit, invent, shapes)
     agents = [newborn(i) for i in range(n)]
     born = [0] * n
@@ -157,6 +225,9 @@ def run(job):
                                ancestor=test(agents, ancestors, objects, trng, False),
                                topsim=topsim(W, shapes), words=W,
                                mean_length=float(np.mean([len(w) for ag in W for w in ag if w is not None]))))
+            if pieces_k:
+                checks[-1]['topsim_str'] = topsim_str(agents, shapes)
+                checks[-1]['strings'] = [[None if w is None else list(w) for w in ag.word] for ag in agents]
         if g == total:
             break
         if cond == 'turnover' and g >= found and (g - found) % every == 0:
@@ -194,15 +265,17 @@ def main():
     ap.add_argument('--procs', type=int, default=None)
     ap.add_argument('--quick', action='store_true')
     ap.add_argument('--tag', default='')
+    ap.add_argument('--pieces', type=int, default=None, help='E12: pieces agents with K categories')
+    ap.add_argument('--seed0', type=int, default=0)
     args = ap.parse_args()
     assert A.SEG_S, 'set SEQ_SEG_S'
     t0 = time.time()
     psd, ear_p = speech_ltas(), A.load_ear()
     imit = (1000, 5, 3)
-    seeds = range(1) if args.quick else range(args.seeds)
+    seeds = range(1) if args.quick else range(args.seed0, args.seed0 + args.seeds)
     found, every, quiet = (200, 20, 10) if args.quick else (args.found, args.every, args.quiet)
     jobs = [(s, c, psd, ear_p, args.colours, args.shapes, found, every, quiet, args.turnovers, imit,
-             args.agents, args.invent) for s in seeds for c in args.conds]
+             args.agents, args.invent) + ((args.pieces,) if args.pieces else ()) for s in seeds for c in args.conds]
     res = []
     with Pool(args.procs or len(jobs)) as p:
         for r in p.imap_unordered(run, jobs):
@@ -214,8 +287,9 @@ def main():
         rs = [r for r in res if r['cond'] == c]
         for t in range(args.turnovers + 1):
             ck = [r['checks'][t] for r in rs]
+            ts = (f'  topsim_str {np.nanmean([x["topsim_str"] for x in ck]):+.3f}' if 'topsim_str' in ck[0] else '')
             print(f'{c} T{t}: test {np.mean([x["test"] for x in ck]):.1%}  ancestor '
-                  f'{np.mean([x["ancestor"] for x in ck]):.1%}  topsim {np.nanmean([x["topsim"] for x in ck]):+.3f}  '
+                  f'{np.mean([x["ancestor"] for x in ck]):.1%}  topsim {np.nanmean([x["topsim"] for x in ck]):+.3f}{ts}  '
                   f'length {np.mean([x["mean_length"] for x in ck]):.2f}{note}')
     out = dict(design='e9', args=vars(args), ear=ear_p, imitation=imit, runs=res, host=os.uname().nodename,
                elapsed_s=time.time() - t0)

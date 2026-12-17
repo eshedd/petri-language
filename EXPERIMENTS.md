@@ -2938,6 +2938,82 @@ transcription agreement applied to saved words.
   - So his EH1 listening errors were not about vowel categories. Only
     3 errors; descriptive.
 
+## E12 (ON HOLD, not run): Does word structure emerge when meanings share features, with agents that hear in pieces?
+**Status:** ON HOLD 2026-12-17 after discussion with Ethan, before any run.
+- **Ethan's objections:**
+  - The analogy rule forces one kind of structure (gluing parts in a
+    fixed order). The form of combining should be learned, not given.
+  - Categorical hearing is itself built in. Does it, or something
+    that gives its benefits, arise without being given?
+- **Plan:** first test whether categories emerge from whole-recording
+  agents with a production habit that leans toward the average of
+  remembered tokens (exemplar entrenchment). Structure would then come
+  from a general features-to-word learner, not a composition rule.
+- The code below exists behind a flag (default checked bit-identical).
+  The design is kept for the record.
+- The default path of `e9_features.py` is checked bit-identical to the
+  old code on a quick run.
+- One quick smoke run with pieces agents was checked for errors only.
+
+**Why:** E9 asked whether words for colour × shape objects come to share
+parts ("red-" + "-square"), and found nothing, with either analogy or
+random invention. Two things stood in the way:
+- Copying erased structure (E9s: one copy keeps 25%).
+- Newborns had heard every object before they spoke, so analogy was
+  almost never used after founding.
+
+Pieces agents keep 75% through a copy (E11), and their words are
+strings, so a shared part is exact. This test also adds a world where
+newborns must speak before they have heard everything, the
+"bottleneck" of iterated learning (Kirby et al. 2008), here with
+structured meanings, which E8n/E11n lacked.
+
+**Design** (`e9_features.py --pieces 8`; E9's world and schedule):
+- 16 objects (4 colours × 4 shapes), equally frequent; 6 agents;
+  founding 4,800 games; one replacement every 240 games; 4 turnovers.
+- Pieces agents K = 8 (E11); words of 1–6 pieces × 150 ms.
+- **Naming an unheard object:**
+  - **random:** a random string.
+  - **analogy:** E9's rule on strings. For each feature with known
+    related objects, take the longest run of categories two related
+    words share exactly (else a whole related word). Join the parts in
+    the agent's own order; with one feature, add one random category.
+- **Arms**, seeds 0–9, thanos:
+  - **A:** analogy, turnover, newborns listen 160 games (E9);
+  - **B:** random, turnover, listen 160;
+  - **C:** analogy, no turnover (control);
+  - **D:** analogy, turnover, newborns listen only 40 games. They hear
+    about 8 tokens before speaking, so they must name objects they
+    haven't heard.
+- **Measures** at founding (T0) and after each turnover:
+  - TopSim as in E9: Spearman of meaning distance against word distance
+    over mouth-shape targets;
+  - TopSim over category strings (normalised edit distance);
+  - test success, founders' understanding, analogy count, word length.
+
+**Hypotheses** (final check, paired over seeds):
+- **H12 (main):** TopSim, A − B > 2 SE. Analogy with pieces agents
+  gives structured words.
+- **H12-str:** the same with string TopSim.
+- **H12-gen:** in analogy runs, (final − T0) TopSim, A − C > 2 SE.
+  Generations build structure beyond founding.
+- **H12-tight:** TopSim, D − A > 2 SE. Forcing newborns to name unheard
+  objects strengthens structure.
+- **Reported:** TopSim at T0 (structure created at founding);
+  comparison with E9 (analogy, every 240: +0.005).
+
+**Reading:**
+- **If H12 holds:** with structure-preserving copying, a simple analogy
+  rule produces a language whose words have parts.
+- **If H12-tight also holds:** the bottleneck builds it up across
+  generations, as iterated learning predicts.
+- **If H12 fails:** analogy is still too rarely used, or its parts
+  don't survive use. The analogy count will tell which.
+
+`SEQ_SEG_S=0.15 EAR_FILE=experiments/data/ear_e6r.txt python -u -m
+experiments.e9_features --pieces 8 --seeds 10 --invent analogy|random
+[--conds turnover control] [--quiet 40] --tag=-e12-...`
+
 ## E11: Words as pieces: agents that hear in categories
 **Status:** DONE 2026-12-17: all three tests supported (K = 8: copy keeps
 0.75; agreement +0.26; success +32 points); K = 4/16 similar.
