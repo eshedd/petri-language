@@ -2938,6 +2938,55 @@ transcription agreement applied to saved words.
   - So his EH1 listening errors were not about vowel categories. Only
     3 errors; descriptive.
 
+## E13 (pilot): Do shared sound categories emerge without being built in?
+**Status:** REGISTERED 2026-12-17 as a pilot (3 seeds, 3,000 games), at
+Ethan's request, to see whether anything happens at all.
+- An unfinished smoke run was stopped; no numbers were read.
+
+**Why:** Ethan's objection to E11/E12 is that categorical hearing is
+built in: if categories are beneficial, shouldn't they arise without
+being given? In exemplar models (Pierrehumbert 2001; Wedel 2006),
+categories emerge from whole-token memory when production leans toward
+the speaker's own typical forms (entrenchment). Today's agents copy a
+single nearest babble word, and D1 found no shared sounds across words.
+
+**Design** (`e13_entrench.py`):
+- The naming game in the EM1 population's setting: 6 agents, 8 equally
+  frequent objects, 3,000 games, 1–6 targets × 150 ms. Seeds 0–2, Mac,
+  one thread per run.
+- **whole:** today's E7 agents (λ 0).
+- **entrench:** the same agents, plus one habit. Whenever an agent
+  settles on a word (re-copy after storing, or after a
+  misunderstanding), each of its mouth-shape targets moves 30% toward
+  the mean of the targets in its *other* words that lie within 0.25
+  (unit articulatory space).
+- **pieces:** E11's agents (K = 8 built-in categories), as the
+  reference.
+
+**Measures:**
+- test success;
+- D1 reuse: distinct-sounds ratio and nearest-other-word distance ratio,
+  vs random words of the same lengths (= 1);
+- D1b transcription agreement between agents' versions of each word.
+
+**Hypotheses** (pilot; 3 seeds, so power is low):
+- **H13:** distinct-sounds ratio, entrench − whole < −2 SE. Sounds come
+  to be shared across words.
+- **H13-agree:** agreement, entrench − whole > 2 SE.
+- **H13-com:** test success, entrench − whole, no worse than 5 points
+  (mean − 2 SE > −0.05).
+- **Reported:** the pieces arm on every measure, as the
+  built-in-categories reference.
+
+**Reading:**
+- **If H13 holds:** sound categories can emerge from a small,
+  human-like production habit. Then test whether they bring E11's
+  benefits (copy structure, agreement).
+- **If not:** at this scale and with this habit, categories don't arise
+  on their own. Either the habit is too weak or too short-lived, or
+  something like categorical hearing must be assumed (defensible:
+  non-human animals hear speech categorically).
+
 ## E12 (ON HOLD, not run): Does word structure emerge when meanings share features, with agents that hear in pieces?
 **Status:** ON HOLD 2026-12-17 after discussion with Ethan, before any run.
 - **Ethan's objections:**
