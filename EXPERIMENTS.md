@@ -3156,6 +3156,35 @@ Reported:
     much each language changes across generations);
   - agreement at every check.
 
+**E11g results** (2026-12-17; `e8/20261217-025538-e11g-pieces`,
+`-044820-e11g-whole`; thanos; unvalidated ear). Means over 8 seeds,
+T0 → T4:
+
+| agents, arm | test success | founders understand | transcription agreement |
+|---|---|---|---|
+| pieces, turnover | 98.5 → 95.3% | 97.8 → 91.6% | 0.64 → 0.54 |
+| pieces, control | 98.5 → 97.9% | 97.8 → 95.6% | 0.62 → 0.65 |
+| whole, turnover | 95.8 → 94.6% | 96.2 → 69.9% | 0.38 → 0.42 |
+| whole, control | 95.8 → 94.3% | 96.2 → 75.9% | 0.37 → 0.39 |
+
+- **H11g-a SUPPORTED:** turnover T4 − T0 −3.1 ± 0.8 points.
+- **H11g-b SUPPORTED:** agreement at T4, pieces − whole (turnover),
+  +0.119 ± 0.041.
+- **Reported:**
+  - founders' understanding, turnover − control, at T4: pieces −4.0 ±
+    3.1, whole −6.0;
+  - turnover slowly erodes pieces agreement (0.64 → 0.54) but not
+    control (0.62 → 0.65).
+
+**Reading:**
+- A pieces language survives 4 generations, stays far more intelligible
+  to its founders (92% vs 70%), and stays more consistent to a human
+  ear than a whole-recording language.
+- The price: it changes little (founders lose 6 points vs 26). Turnover
+  adds only slow drift in how agents' versions transcribe.
+- If change is a goal, the pieces language is very conservative. The
+  tight bottleneck (E11n) is one way to bring change back.
+
 **E11n (the bottleneck with pieces agents; REGISTERED 2026-12-17 ~04:45, before running).**
 - **Why:** E8n found that a tight bottleneck makes a whole-recording
   language harder to learn. The likely reason is that the learner
