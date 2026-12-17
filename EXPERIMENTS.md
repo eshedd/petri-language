@@ -2751,6 +2751,68 @@ So λ ≈ 0.9 per target makes dropping a target roughly cost-neutral. λ
 from 0.3 to 3 spans "speaking is cheap" to "short words win unless
 confusable".
 
+## D1: Do today's words already reuse pieces, and are their sounds human vowels? (diagnostic)
+**Status:** DONE 2026-12-16. Exploratory diagnostic, no hypotheses, run
+before designing agents that remember words as pieces (prompted by EM1:
+Ethan found long words hard both to remember and to say).
+`d1_pieces.py`; data: E7 and E7u λ 0 runs (100 agents × 20 words), EM1
+population (6 × 8).
+
+**1. Reuse of mouth shapes across one agent's words** (nearest target in
+another word, vs random words of the same lengths = 1):
+
+| source | distance ratio | distinct-sounds ratio |
+|---|---|---|
+| E7 | 0.97 | 0.81 |
+| E7u | 0.90 | 0.76 |
+| EM1 population | 1.01 | 0.97 |
+
+Little or no reuse: words are made mostly of one-off sounds. Pieces
+would have to come from the agents; they are not already latent.
+
+**2. Human vowels.** Each target was rendered as a held vowel and F1/F2
+measured (LPC at 16 kHz). Targets falling outside every Hillenbrand
+vowel's 99% ellipse (men or women):
+- random targets 31%;
+- E7/E7u agents 30%;
+- EM1 population 39%.
+
+The agents' sounds are no more human-vowel-like than random mouth shapes.
+
+**3. As a person would transcribe them** (each target → nearest English
+vowel, repeats merged), EM1 population:
+- The six agents' versions of one word often transcribe differently.
+  - star: 6 different transcriptions (e.g. oh-oo-a-ee, ay-ee-oo,
+    ee-er-ih-ee-ee-ee);
+  - circle: 6 different;
+  - diamond: 6 different.
+- Short words agree more:
+  - triangle "oh" for 4 of 6;
+  - moon "ee" for 4 of 6;
+  - square "uh" for 3 of 6;
+  - cross "ee-oo" for 3 of 6.
+- The agents still understand each other 97.7%, so their ears group
+  together sequences that a person's vowel categories split apart.
+
+**Caveats:**
+- These are held renders of each target. In a word, each target lasts
+  150 ms and may not be reached.
+- Nearest-vowel labels flip near category boundaries.
+- LPC formants on some synthetic shapes are implausible (F1 > 2 kHz):
+  probably nasal or near-closed shapes. These count as "outside".
+
+**Reading** (for the pieces design):
+- Ethan's difficulty has a concrete cause. To human vowel categories, a
+  long word is not one word but a family of different vowel sequences.
+  The page played a random agent's version each time, so there was no
+  single target to learn.
+- About a third of single mouth shapes aren't English vowels at all,
+  which fits "didn't know how to make the noise".
+- Agents that store words as sequences of a few learned sound
+  categories would have to agree at the level of those categories. That
+  is what would make words both shareable piece by piece and learnable
+  for a person.
+
 ## E10: The dark cave in sound: do the sound agents form direction words?
 **Status:** REGISTERED 2026-12-16, before any non-smoke run.
 - One smoke run (seed 300, 200 iterations) checked for errors and
