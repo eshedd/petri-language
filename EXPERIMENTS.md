@@ -3181,6 +3181,38 @@ Reported:
   - comparison with E8n's numbers. Not paired: the worlds differ in
     word form.
 
+
+**E11n results** (2026-12-17; `e8/20261217-043841-e11n-tight`,
+`-043730-e11n-wide`; thanos, 40 min; unvalidated ear). Means over 8
+seeds, T0 → T4:
+
+| arm | test success | founders understand | learn from 3, hear | learn from 3, say |
+|---|---|---|---|---|
+| pieces tight | 98.5 → 89.1% | 97.8 → 69.7% | 93.5 → 84.4% | 95.0 → 86.4% |
+| pieces wide | 98.5 → 96.1% | 97.8 → 94.2% | 93.5 → 93.8% | 95.0 → 92.8% |
+
+- **H11n NOT SUPPORTED, reversed again but smaller:** learn_say gain,
+  tight − wide −0.064 ± 0.027 (E8n's whole-recording agents: −0.112).
+- **Hearing:** −0.093 ± 0.018.
+- Pieces languages are much more stable than whole-recording ones. With
+  the wide bottleneck, founders still understand 94% after 4
+  generations (E8n wide: 59%), and learnability from 3 examples holds
+  at about 93%.
+- Not paired with E8n: the word forms differ.
+
+**Reading:**
+- A tight critical period does not make the language easier to learn,
+  even with a learner that generalises. It adds change and noise
+  instead.
+- Pieces agents shrink the damage and make the language far more
+  stable.
+- The classic iterated-learning result needs something these runs lack,
+  probably a meaning space with structure for learners to generalise
+  across (Kirby et al. 2008 used structured meanings). Here each of the
+  5 objects is unrelated.
+- An E9-style world (features shared across objects) with pieces agents
+  and a bottleneck is the matching test.
+
 ## E10: The dark cave in sound: do the sound agents form direction words?
 **Status:** DONE 2026-12-17: yes, all tests supported (REL dark − lit
 +0.64 ± 0.02); sharing across agents weak. Registered 2026-12-16, before
