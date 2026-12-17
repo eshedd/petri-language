@@ -296,7 +296,11 @@ def main():
     ap.add_argument('--seeds', type=int, default=3)
     ap.add_argument('--games', type=int, default=GAMES)
     ap.add_argument('--procs', type=int, default=None)
+    ap.add_argument('--port', type=int, default=None)
     a = ap.parse_args()
+    if a.port:
+        global PORT
+        PORT = a.port
     if a.cmd == 'train':
         train(range(a.seeds), a.games, a.procs)
     elif a.cmd == 'analyse':
