@@ -2972,7 +2972,8 @@ experiments.e9e_sound_topsim`
   changing the learner's copying stands.
 
 ### EH1: Can Ethan learn the current words?
-**Status:** REGISTERED 2026-12-14, before anyone listens. Stimuli are
+**Status:** DONE 2026-12-16: learnable (90.6% in noise, 100% quiet).
+Registered 2026-12-14, before anyone listens. Stimuli are
 built. **Disclosures:**
 - The analysis code was dry-run on fake random responses. That run
   showed one real number: agent-like model listeners, given the same
@@ -3033,6 +3034,46 @@ exactly as the agents receive it. Replays are allowed and counted.
 
 `SEQ_SEG_S=0.15 python -m experiments.eh1_learn serve` (Ethan), then
 `... analyse`.
+
+### EH1 results (2026-12-16; `eh1/responses.jsonl`, `eh1/analysis.json`; Ethan, one session; unvalidated ear)
+**Protocol deviation (page bug):**
+- The first training trial (`train1_016`) froze the page after Ethan
+  answered. The server sent the correct object only during the
+  introduction, so the feedback code failed.
+- That answer was logged but got no feedback.
+- The server was fixed to return the correct object with each training
+  answer (intro and training only), and restarted. The session resumed
+  at trial 18.
+- Nothing else changed, and no test-block trial was affected.
+
+Results:
+- **LEARNABLE:**
+  - noise test (no feedback): **90.6%** (29/32; chance 12.5%,
+    p = 2e-23);
+  - quiet test: **100%** (16/16);
+  - training by block: 50%, 69%, 62%, 75% (75% first reached in block
+    4).
+- Median response time in the test: 1.6 s; 0.12 replays per trial.
+- **Agent-like model listeners,** given the same tokens: 100% on both
+  tests. Human − model: −9.4 points.
+  - The confusion correlation is undefined, since the model made no
+    errors (as disclosed at registration).
+  - Per object, human vs E7u agents' own success: Spearman −0.39
+    (descriptive, 8 objects, near ceiling on both sides).
+- **Post hoc:**
+  - All 3 test errors were among the three shortest words (circle,
+    1 target; triangle, 2; cross, 1), confused with each other. The two
+    6-target words were never missed.
+  - Short words are where a person and these words part ways. Held, or
+    nearly held, vowels are the hardest to tell apart.
+- **Reading:**
+  - A person can learn a working vocabulary of today's words in about
+    15 minutes, at agent-like accuracy in everyday noise.
+  - The current sound system is worth building on for priority 4.
+  - Porting the microphone demo to sequence agents (about a day) is
+    worth proposing.
+  - One listener, one session, 8 well-communicated words: a scoping
+    result.
 
 ### E5: Does a task make talking pay, and give words beyond names? (text track)
 **Status:** DONE 2026-12-14 (mlp: H5, H5-sig, H5-lis supported; H5-rel
@@ -3190,7 +3231,7 @@ look like N/S/W/E; seed 1 uses two main sectors).
 |---|---|---|
 | 1, E8f | Is lifelong relearning why generations add nothing? | **No.** Frozen adults: generations then make ~90% of the same change, at the same rate; use alone makes 94%; together no more. The relearning story is wrong as stated. |
 | 2, E9e | Was E9's "no structure" the measure? | **No.** The sound measure calibrates (+0.54 vs +0.09 on E9s) and still finds nothing in E9 (analogy − random +0.014 ± 0.023). |
-| 3, EH1 | Can Ethan learn the words? | **Pending.** Page built and registered; needs Ethan's ~15 minutes. |
+| 3, EH1 | Can Ethan learn the words? | **Yes.** 90.6% in +5 dB noise and 100% quiet after ~15 min (chance 12.5%); agent-like listeners 100%. The only errors were among the three shortest words. |
 | 4, E5 | Does a task give words beyond names? | **Only partly.** Talking pays at once (+55 points; every listening and signalling test passes). Directions appear only when there are too few symbols to name places, and are mixed even then; with spare symbols agents name places. Tabular agents form no shared words at all. |
 
 **Explanations that survived:**
@@ -3217,14 +3258,15 @@ look like N/S/W/E; seed 1 uses two main sectors).
   - the fetcher doesn't know where it is (the dark cave);
   - or the landmarks move between episodes.
   - Register "direction words appear with spare symbols" as the test.
-- **The human side:** run EH1 (15 minutes) before building more on
-  these words.
+- **The human side** (EH1, done 2026-12-16): the words are learnable.
+  Human learnability does not need to come first, and the microphone
+  port is worth proposing.
 - **The stand-in channel:** no test here needed it. Every test ran in
   under 2 hours, so compute is not what's blocking these questions yet.
 
 **Recommendation:**
-1. Ethan does the EH1 session now.
-2. Then a learner change to the copy step, judged on E9s and E8f.
+1. (Done: EH1, learnable.)
+2. A learner change to the copy step, judged on E9s and E8f.
 3. In parallel, E5b on the text track: a cave-style world where names
    fail, to settle "what world for relations".
 

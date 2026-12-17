@@ -153,8 +153,8 @@ async function replay(){if(busy||!cur)return;busy=true;replays++;await playOne('
 async function answer(i){if(busy||!cur)return;busy=true;const rt=Math.round(performance.now()-t0);
   document.querySelectorAll('.obj').forEach(b=>b.disabled=true);$('replay').disabled=true;
   const r=await (await fetch('/answer',{method:'POST',body:JSON.stringify({id:cur.id,response:i,rt_ms:rt,replays:replays})})).json();
-  if(cur.kind==='train'){$('o'+cur.obj).classList.add('ok');if(i!==cur.obj)$('o'+i).classList.add('bad');
-    await new Promise(r=>setTimeout(r,i===cur.obj?700:1600));}
+  if(cur.kind==='train'&&r.answer!=null){$('o'+r.answer).classList.add('ok');if(i!==r.answer)$('o'+i).classList.add('bad');
+    await new Promise(z=>setTimeout(z,i===r.answer?700:1600));}
   else await new Promise(r=>setTimeout(r,350));
   st=r.state;show();busy=false;cur=null;if(!st.done)trial();}
 $('start').onclick=trial;$('replay').onclick=replay;
@@ -214,13 +214,14 @@ def serve():
                 return self.send_error(404)
             q = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
             t = by_id.get(q.get('id'))
+            fb = t['obj'] if t and t['kind'] in ('intro', 'train') else None   # feedback only where registered
             if t and t['id'] not in done and isinstance(q.get('response'), int):
                 with log.open('a') as f:
                     f.write(json.dumps(dict(id=t['id'], kind=t['kind'], block=t['block'], obj=t['obj'],
                                             response=q['response'], correct=q['response'] == t['obj'],
                                             rt_ms=q.get('rt_ms'), replays=q.get('replays'), time=time.time())) + '\n')
                 done.add(t['id'])
-            self.send(json.dumps(dict(state=state())).encode(), 'application/json')
+            self.send(json.dumps(dict(state=state(), answer=fb)).encode(), 'application/json')
 
     print(f'open http://127.0.0.1:{PORT}  (responses -> {log})')
     HTTPServer(('127.0.0.1', PORT), H).serve_forever()
