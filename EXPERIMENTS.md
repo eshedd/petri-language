@@ -3002,7 +3002,9 @@ unchanged):
    boundaries (harder, more human)?
 
 ## E10: The dark cave in sound: do the sound agents form direction words?
-**Status:** REGISTERED 2026-12-16, before any non-smoke run.
+**Status:** DONE 2026-12-17: yes, all tests supported (REL dark − lit
++0.64 ± 0.02); sharing across agents weak. Registered 2026-12-16, before
+any non-smoke run.
 - One smoke run (seed 300, 200 iterations) checked for errors and
   timing only; its results were not read.
 - Settings are E5's and E7's, except where listed under Design. Nothing
@@ -3084,6 +3086,48 @@ success signal (VISION "shared incentives").
 
 `SEQ_SEG_S=0.15 EAR_FILE=experiments/data/ear_e6r.txt python -u -m
 experiments.e10_sound_cave` (thanos).
+
+### E10 results (2026-12-17; `e10/20261217-002314-e10`, thanos, 124 min; unvalidated ear)
+| arm | success | listen drop | name-ness | direction-ness | REL | words in use |
+|---|---|---|---|---|---|---|
+| dark | 95.0% | +70.5 | 0.36 | 0.81 | **+0.46** | 4.1 |
+| lit | 91.5% | +61.2 | 0.57 | 0.38 | −0.18 | 5.6 |
+| muted | 21.0% | +0.1 | 0.42 | 0.24 | −0.18 | 2.7 |
+
+All registered tests SUPPORTED:
+- **H10-pay:** +74.0 ± 1.1 points.
+- **H10-lis:** swapping messages costs 70.5 ± 1.0.
+- **H10:** REL dark − lit +0.64 ± 0.02.
+- **H10-dir:** dark − muted +0.64 ± 0.03.
+- **H10-shared:** sound distance between agents' words, different −
+  same direction, +2.32 ± 0.19. This is clear but small: 43.3 vs 40.9,
+  so same-direction words are about 5% closer.
+
+Every seed agrees: dark REL +0.43 to +0.49, lit −0.11 to −0.27.
+Reported:
+- **Confusion-table peak:** 0.80 in both arms (a heard word is filed
+  under the intended word about 80% of the time).
+- **Word length:** words in use 3.3 targets in the dark, 3.4 lit.
+- **The slots are private, as designed:** in seed 0, the four agents'
+  "north" words are their slots 3, 20, 14 and 24. They are linked only
+  by sound.
+
+**Reading:**
+- In sound, as in text, the world decides the kind of word: place names
+  in the light, direction words in the dark.
+- In sound the direction code is *cleaner* than in text: REL +0.46 vs
+  E5b's +0.25, with about 4 words in use vs 7.3. Confusable sounds seem
+  to push the population toward a few well-separated words, which suits
+  a 4-way direction code. Post hoc reading; the two runs differ in more
+  than the channel (population of 4, B = 2,000).
+- The direction words are shared across agents in sound, but only
+  weakly. Each pair could also work partly through its own learned
+  mapping.
+- Caveats:
+  - A command ("go north") can't be told from a relation ("north of
+    you"), as in E5b.
+  - Within a round, sounds come from the measured table, not fresh
+    audio (logged in VISION).
 
 ## E5b: In a dark cave, do place names turn into direction words? (text track)
 **Status:** DONE 2026-12-16: yes (H5b +0.57 ± 0.04; all tests
