@@ -2813,6 +2813,57 @@ vowel, repeats merged), EM1 population:
   is what would make words both shareable piece by piece and learnable
   for a person.
 
+## E8n: Does a learning bottleneck make the language easier to learn?
+**Status:** REGISTERED 2026-12-16, before any non-smoke run.
+- The probe's default-off path is bit-identical to the old code. With
+  the probe on, the run itself is also identical; only the probe uses
+  extra randomness.
+- Tiny regression runs only; no results were read.
+
+**Why:** EM1/D1: a person learns from a few examples, and long agent
+words were hard to learn and say. In iterated-learning work (Kirby et
+al. 2008), learners who see little data before they must speak select
+for learnable languages. Our newborns re-copy their words all their
+lives (E8f: generations change the language only as much as use does).
+With a critical period (re-copying stops at an age; E8f's freeze), a
+newborn's word is fixed from only the few tokens it heard by then.
+
+**Design** (`e8_generations.py --learn`; E8f's world):
+- k = 2, 6 agents, 5 objects, founding 1,500 games, one replacement
+  every 150 games, **4 turnovers** (24 newborns), seeds 0–7, thanos.
+- **tight:** turnover-frozen, newborns listen 50 games and stop
+  re-copying at age 100, from about 4 heard tokens per word. (Their
+  word refreshes at the 1st heard token, so in practice it is copied
+  from 1 token.)
+- **wide:** turnover-frozen, listen 100 and stop at 600, from about 24
+  tokens per word (copied from the 10 latest at the 21st).
+- **plastic:** E8f's turnover arm (re-copying lifelong), as reference.
+- In every frozen arm, founders stop re-copying at the end of founding.
+- **Learnability probe** at T0 and after each turnover: 3 fresh agents
+  each hear 3 tokens per word from random current speakers.
+  - **learn_hear:** they recognise the current speakers' tokens.
+  - **learn_say:** they copy each word from those 3 tokens (babble
+    lookup), and the current agents must recognise it.
+
+**Hypotheses** (paired over seeds):
+- **H8n:** learn_say gain (T4 − T0), tight − wide > 2 SE. The bottleneck
+  makes words easier to pick up and say from 3 examples.
+- **H8n-hear:** the same for learn_hear.
+- **Reported:**
+  - test success and ancestor intelligibility;
+  - plastic arm;
+  - D2's transcription agreement of the words at each check.
+
+**Reading:**
+- **If H8n holds:** a natural, human-like pressure (learning young from
+  little data) pushes toward learnable words, without an effort cost.
+- **If not:** with this learner, the bottleneck only adds noise.
+
+`python -u -m experiments.e8_generations --k 2 --agents 6 --objects 5
+--found 1500 --every 150 --turnovers 4 --seeds 8 --learn 3 --conds
+turnover-frozen --quiet 50 --freeze 100 --tag=-e8n-tight` (and `--quiet
+100 --freeze 600 --tag=-e8n-wide`; `--conds turnover --tag=-e8n-plastic`).
+
 **D1b (control, 2026-12-16; `d1b_stability.py`).** Each word was
 transcribed (nearest English vowel per target, repeats merged; 5 renders
 with motor jitter). Agreement, 1 − normalised edit distance, mean over

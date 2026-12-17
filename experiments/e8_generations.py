@@ -71,16 +71,43 @@ def test(speakers, listeners, objects, rng, same, per_object=None):
     return float(np.mean(out))
 
 
-def check(agents, ancestors, objects, trng, **kw):
+def learnability(agents, objects, n_ex, lrng, k, psd, ear_p, imit, seed, tag):
+    '''E8n probe: LEARNERS fresh agents each hear n_ex tokens per object (random current speakers),
+    then (hear) recognise the current speakers' tokens, and (say) produce a word copied from those
+    n_ex tokens (babble lookup, as a refresh) that the current agents must recognise.'''
+    hear, say = [], []
+    for j in range(LEARNERS):
+        ln = E6.Agent(np.random.default_rng([seed, 83, tag, j]), k, psd, ear_p, 'babble', imit)
+        for o in range(objects):
+            for _ in range(n_ex):
+                sp = agents[int(lrng.integers(len(agents)))]
+                ln.mem[o].append(ln.ear.feat(ln.ear.raw(sp.speak(o, lrng), lrng), lrng, memory=True))
+        hear.append(test(agents, [ln], objects, lrng, False))
+        for o in range(objects):
+            ln.word[o] = A.imitate(ln._target(o, lrng), lrng, ln.psd, ln.ear, ln.bwords, ln.bfeats, 0,
+                                   n_percepts=ln.n_perc, n_judge=ln.n_judge)
+        say.append(test([ln], agents, objects, lrng, False))
+    return float(np.mean(hear)), float(np.mean(say))
+
+
+LEARNERS = 3
+
+
+def check(agents, ancestors, objects, trng, learn=None, **kw):
     po, pa = [], []
-    return dict(kw, test=test(agents, agents, objects, trng, True, po),
-                ancestor=test(agents, ancestors, objects, trng, False, pa),
-                test_obj=po, ancestor_obj=pa, words=words(agents))
+    out = dict(kw, test=test(agents, agents, objects, trng, True, po),
+               ancestor=test(agents, ancestors, objects, trng, False, pa),
+               test_obj=po, ancestor_obj=pa, words=words(agents))
+    if learn is not None:                                 # E8n; separate randomness, so the rest is unchanged
+        out['learn_hear'], out['learn_say'] = learnability(agents, objects, *learn, tag=kw['turnover'])
+    return out
 
 
 def run(job):
     seed, cond, k, psd, ear_p, objects, found, every, quiet, turnovers, imit, n_agents = job[:12]
     freeze_n = job[12] if len(job) > 12 else None
+    learn_n = job[13] if len(job) > 13 else None
+    learn = None if learn_n is None else (learn_n, np.random.default_rng([seed, 84]), k, psd, ear_p, imit, seed)
     frozen_cond = freeze_n is not None and cond.endswith('-frozen')
     E6.OBJECTS, E6.AGENTS = objects, n_agents
     rng = np.random.default_rng([seed, 80])
@@ -97,7 +124,7 @@ def run(job):
         if g == found:
             ancestors = [freeze(a) for a in agents]
         if g >= found and (g - found) % (n * every) == 0:      # check before this game's replacement
-            checks.append(check(agents, ancestors, objects, trng, turnover=(g - found) // (n * every), game=g))
+            checks.append(check(agents, ancestors, objects, trng, learn, turnover=(g - found) // (n * every), game=g))
         if cond.startswith('turnover') and g >= found and (g - found) % every == 0:
             i = int(np.argmin(born))                     # oldest (founders first, in order)
             agents[i] = E6.Agent(np.random.default_rng([seed, 81, nb]), k, psd, ear_p, 'babble', imit)
@@ -120,7 +147,7 @@ def run(job):
             agents[h].stores[o] += 1
         else:
             agents[h].store(o, raw, rng)
-    checks.append(check(agents, ancestors, objects, trng, turnover=turnovers, game=total))
+    checks.append(check(agents, ancestors, objects, trng, learn, turnover=turnovers, game=total))
     return dict(seed=seed, cond=cond, success=success, checks=checks, born=born, freeze=freeze_n,
                 minutes=(time.time() - t0) / 60)
 
@@ -141,6 +168,7 @@ def main():
     ap.add_argument('--procs', type=int, default=None)
     ap.add_argument('--quick', action='store_true')
     ap.add_argument('--tag', default='')
+    ap.add_argument('--learn', type=int, default=None, help='E8n: learnability probe, examples per word')
     ap.add_argument('--freeze', type=int, default=None, help='E8f: age (games) after which agents stop re-imitating')
     args = ap.parse_args()
     t0 = time.time()
@@ -148,7 +176,7 @@ def main():
     imit = (args.babble, 5, 3)
     seeds = range(1) if args.quick else range(args.seed0, args.seed0 + args.seeds)
     jobs = [(s, c, args.k, psd, ear_p, args.objects, args.found, args.every, args.quiet, args.turnovers, imit, args.agents,
-             args.freeze) for s in seeds for c in args.conds]
+             args.freeze, args.learn) for s in seeds for c in args.conds]
     jobs.sort(key=lambda j: j[1].endswith('-frozen'))   # slow (unfrozen) jobs first
     res = []
     with Pool(args.procs or len(jobs)) as p:
