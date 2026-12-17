@@ -3086,7 +3086,7 @@ Vote share by object:
 
 | object (word length) | before | after |
 |---|---|---|
-| circle (5–6) | 0% | 61% |
+| circle (4–6) | 0% | 61% |
 | square (1–3) | 100% | 100% |
 | triangle (1) | 57% | 69% |
 | star (6) | 9% | 55% |
