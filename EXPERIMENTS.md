@@ -2938,6 +2938,31 @@ transcription agreement applied to saved words.
   - So his EH1 listening errors were not about vowel categories. Only
     3 errors; descriptive.
 
+## E15d: Does an emergent inventory stabilise? (last check on this question)
+**Status:** REGISTERED 2026-12-17, before running. Smoke run (tupper arm, 2
+agents, 40 games) checked for errors only; numbers not read.
+**Type: verification** (Tupper 2014; de Boer 2000). **Agreed rule:** if no arm
+holds an inventory, the emergent-inventory question is closed. Built-in
+categorical hearing (E11) is then the logged assumption for later work.
+
+**Design:** `e15c_game.py --arms ...`; E15c's game and measures, 12,000
+games, seeds 0–3, thanos.
+- **success (σ 0.7):** E15c's best arm, run 3× longer.
+- **tupper (σ 0.7) and tupper (σ 1.0):** a listener learns from a heard
+  sound only when the word was understood, the heard string has the same
+  length as the listener's own word for that object, and the sound was
+  heard as the same category the listener uses at that position. This is
+  Tupper's discarding of tokens misclassified at the sound level.
+
+**Early-stop rule:** at game 6,000, if every arm has fewer than 2 sounds used
+in every seed, stop.
+
+**Hypotheses** (per arm, 4 seeds):
+- **H15d-stable:** sounds used at 12,000 ≥ 3 and ≥ 0.8 × sounds used at
+  6,000, in every seed. The inventory has plateaued.
+- **H15d-com:** test success, mean − 2 SE > 0.5.
+- **The question counts as answered "yes"** only if some arm passes both.
+
 ## E15c: Can communication hold a sound inventory that hearing-shapes-speaking would merge?
 **Status:** REGISTERED 2026-12-17, before running. Smoke runs (2 agents, 40
 games, success and pieces arms) checked for errors only; numbers not read.

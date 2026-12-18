@@ -54,6 +54,11 @@ class HearAgent(P.PieceAgent):
         self.mem = [P.deque(maxlen=E6.MEMORY) for _ in range(E6.OBJECTS)]
         self.stores = np.zeros(E6.OBJECTS, int)
         self.understood = True
+        self.expect = None                              # E15d: listener's own word for the heard object
+
+    def store(self, o, raw, rng, speaker=-1):
+        self.expect = self.word[o]
+        super().store(o, raw, rng, speaker)
 
     def _remap_all(self, ks):
         i = ((self.bvec[None] - self.proto[ks][:, None]) ** 2).sum(-1).argmin(1)
@@ -62,10 +67,16 @@ class HearAgent(P.PieceAgent):
 
     def label(self, x, learn=False):
         s = []
-        for p in P.pieces_of(x):
+        pcs = P.pieces_of(x)
+        for i, p in enumerate(pcs):
             d2 = ((self.proto - p) ** 2).sum(1)
             s.append(int(np.argmin(d2)))
-            if learn and (self.rule == 'all' or self.understood):
+            if self.rule == 'tupper':                   # E15d: learn only sounds heard as the listener's own category
+                ok = (learn and self.understood and self.expect is not None and len(self.expect) == len(pcs)
+                      and self.expect[i] == s[-1])
+            else:
+                ok = learn and (self.rule == 'all' or self.understood)
+            if ok:
                 w = RATE * np.exp(-d2 / (2 * self.sigma ** 2))
                 moved = np.flatnonzero(w > 1e-4)
                 if len(moved):
@@ -140,10 +151,12 @@ def main():
     ap.add_argument('--report', type=int, default=500)
     ap.add_argument('--procs', type=int, default=16)
     ap.add_argument('--tag', default='')
+    ap.add_argument('--arms', nargs='+', default=None, help='E15d: e.g. success:0.7 tupper:1.0')
     args = ap.parse_args()
     assert A.SEG_S == 0.15
     psd, ear_p = speech_ltas(), A.load_ear()
-    arms = [('all', 1.0), ('success', 1.0), ('success', 0.7), ('pieces', 0.0)]
+    arms = ([(a.split(':')[0], float(a.split(':')[1])) for a in args.arms] if args.arms else
+            [('all', 1.0), ('success', 1.0), ('success', 0.7), ('pieces', 0.0)])
     jobs = [(s, a, c, psd, ear_p, args.games, args.report) for a, c in arms for s in range(args.seeds)]
     dd = RESULTS_DIR / f'{time.strftime("%Y%m%d-%H%M%S")}{args.tag}'
     dd.mkdir(parents=True, exist_ok=True)
