@@ -3006,6 +3006,32 @@ in every seed, stop.
 - **H15d-com:** test success, mean − 2 SE > 0.5.
 - **The question counts as answered "yes"** only if some arm passes both.
 
+### E15d results (2026-12-17; `e15c/20261217-172032-e15d`, thanos)
+Final at game 12,000, 4 seeds.
+
+| arm | sounds used at 6k → 12k | stable | test success | clusters | share |
+|---|---|---|---|---|---|
+| success σ 0.7 | 6.4 → 3.9 | no | 63.4% ± 8.1 | 8.6 | 0.27 |
+| tupper σ 0.7 | 20.0 → 18.9 | **yes** | **74.9% ± 3.2** | **63.5** | **0.82** |
+| tupper σ 1.0 | 9.3 → 3.3 | no | 63.1% ± 7.0 | 4.4 | 0.26 |
+
+- **As registered, tupper (σ 0.7) passes both H15d-stable and H15d-com**, so
+  the agreed rule reads "yes".
+- **In substance it is not an emergent shared inventory.**
+  - Its prototypes barely clustered: 63.5 of 64 clusters remain.
+  - They are barely shared: share 0.82, where 1 means unchanged.
+  - What stayed stable is a large, uncategorised, mostly private repertoire.
+    About 19 sounds are in use, and they communicate 75% of the time.
+- **The registration was flawed:** its "stable" test didn't require
+  clustering or sharing.
+- The arms that did cluster and share (success σ 0.7, tupper σ 1.0) kept
+  shrinking.
+- **Honest reading:** in our system, no arm produced a stable, shared,
+  discrete inventory. Sounds either stay scattered and private, or cluster,
+  get shared, and keep merging. The question is closed as agreed. Built-in
+  categorical hearing (E11) is the logged assumption for later work, now
+  justified by E13–E15d rather than assumed beforehand.
+
 ## E15c: Can communication hold a sound inventory that hearing-shapes-speaking would merge?
 **Status:** REGISTERED 2026-12-17, before running. Smoke runs (2 agents, 40
 games, success and pieces arms) checked for errors only; numbers not read.
