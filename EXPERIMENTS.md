@@ -2938,6 +2938,59 @@ transcription agreement applied to saved words.
   - So his EH1 listening errors were not about vowel categories. Only
     3 errors; descriptive.
 
+## E15c: Can communication hold a sound inventory that hearing-shapes-speaking would merge?
+**Status:** REGISTERED 2026-12-17, before running. Smoke runs (2 agents, 40
+games, success and pieces arms) checked for errors only; numbers not read.
+
+**Why:** in E15b, when hearing reshaped speaking, sounds became shared but
+merged to about one. In exemplar models, contrast survives through
+communication. Tupper (2014): listeners discard misheard tokens from sound
+learning. de Boer (2000): agents adjust after failed games.
+
+**Design** (`e15c_game.py`):
+- E13's naming game: 6 agents, 8 equally frequent objects, 4,000 games.
+  Seeds 0–3, thanos.
+- Agents: words remembered as strings of sound labels, edit-distance
+  recognition and medoid copy (E11's machinery), with E15b's sound learning.
+  K = 64 prototypes start at random babble pieces, with neighbourhood pull
+  σ = scale · d_nn. Mouth shapes follow sounds.
+- **Arms:**
+  - **all (σ 1.0):** prototypes learn from every stored word (E15b's rule in
+    the game);
+  - **success (σ 1.0) and success (σ 0.7):** prototypes learn only from
+    words the listener understood. Misheard words are still stored in word
+    memory but don't shape sounds;
+  - **pieces:** E11 agents (K = 8 built in), as the reference.
+- **Measures** every 500 games: recent success; clusters (merge < 0.5
+  d_nn); sounds used in words (distinct clusters); share (as E15b).
+- **At the end:** test success (E13's test); D1b agreement (post hoc
+  comparison only).
+
+**Early-stop rule:** at game 2,000, if both success arms have fewer than 2
+clusters in every seed, stop. Merger wins even with communication.
+
+**Hypotheses** (final, paired over seeds):
+- **H15c-inv:** sounds used, success (σ 1.0) − all > 2 SE, and success's
+  mean is ≥ 3. Communication holds an inventory.
+- **H15c-share:** share in the success (σ 1.0) arm, mean + 2 SE < 0.6.
+  Agents' sounds converge.
+- **H15c-com:** test success in the success (σ 1.0) arm, mean − 2 SE > 0.5
+  (chance 12.5%).
+- **Reported:** the σ 0.7 arm; pieces on every measure; success − pieces
+  test success.
+
+**Reading:**
+- **All three hold:** a shared sound inventory emerges, with no built-in
+  categories and no fixed count, from hearing that reshapes speaking plus
+  the need to be understood. This is goal 1's critical-path result.
+- **H15c-inv fails:** merger beats this contrast force. Try de
+  Boer-style repulsion once, then accept categorical hearing as a logged
+  assumption.
+
+Remaining built-in assumptions: known 150 ms piece boundaries; the
+ear-to-mouth lookup via the agent's own babble; listeners know whether they
+understood.
+
 ## E15a: Do shared sound categories emerge when hearing reshapes speaking?
 **Status:** REGISTERED 2026-12-17, before running. One smoke run (2 agents,
 40 exchanges) checked for errors and speed only.
