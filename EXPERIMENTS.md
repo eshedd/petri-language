@@ -2938,6 +2938,47 @@ transcription agreement applied to saved words.
   - So his EH1 listening errors were not about vowel categories. Only
     3 errors; descriptive.
 
+## E16a (pilot): How does an invented spoken language change over generations?
+**Status:** REGISTERED 2026-12-17, before running. A quick smoke run (1 seed,
+1 turnover, tiny schedule) checked for errors only; numbers not read; deleted.
+**Type: NEW as far as searched** (`reports/Sound change contact and writing.md`).
+No published sound-change model starts from agent-invented words. Built-in
+categorical hearing (E11, K = 8) is a logged assumption here; if E15d
+yields a stable emergent inventory, those agents get swapped in for later
+stages.
+
+**Design** (`e16_change.py`; seeds 0–3, thanos):
+- 6 pieces agents (K = 8), 12 equally frequent objects. Founding 3,000
+  games, then the oldest agent is replaced every 300 games by a newborn
+  that only listens for 100 games. 10 full turnovers (21,000 games).
+- **Logged:** every word change by any agent (old, new, cause: invent or
+  copy); every 600 games, each agent's words (category strings) and each
+  category's mouth shape.
+
+**Measures** (`e16_analysis.py`):
+- **Changed words:** an agent's word for an object counts as changed if it
+  is farther (DTW over unit mouth shapes) from every founder's version than
+  founders' versions were from each other (median for that object at T0).
+  Fraction of agent × object words, at each turnover.
+- **Shared drift (regularity across agents):** between consecutive
+  snapshots, take each agent present in both; its category drift vector is
+  the change in that category's mouth shape. Match categories across agent
+  pairs by nearest mouth shape at the interval start. Regularity index =
+  mean cosine between drift vectors of matched categories (different
+  agents) minus the same for unmatched pairs, over intervals with non-zero
+  drift.
+
+**Early-stop rule:** at turnover 5, if changed words < 5% in every seed,
+stop. The language is too static; the next step is a known driver of change
+(verification: Kirby & Sonderegger 2015).
+
+**Hypotheses:**
+- **H16-change:** changed words at T10 ≥ 20% (mean over seeds).
+- **H16-reg:** regularity index > 0 by > 2 SE over seeds. When a sound moves,
+  other agents' versions of it move the same way, so change is shared, not
+  private.
+- **Reported:** understanding over turnovers; word changes by cause.
+
 ## E15d: Does an emergent inventory stabilise? (last check on this question)
 **Status:** REGISTERED 2026-12-17, before running. Smoke run (tupper arm, 2
 agents, 40 games) checked for errors only; numbers not read.
