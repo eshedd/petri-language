@@ -3022,6 +3022,53 @@ ear-to-mouth lookup via the agent's own babble.
 - **Early-stop rule:** at exchange 3,000, if every neigh arm has fewer than
   2 clusters, or none is below 48, stop.
 
+### E15b results (2026-12-17; `e15/20261217-155250-e15b`, thanos)
+Final values at exchange 6,000, 4 seeds per arm, paired against deaf.
+
+| arm | clusters (of 64) | share | mouth shapes |
+|---|---|---|---|
+| deaf | 64 | 1.00 | 64 |
+| winner | 64 | 0.70 | 63.8 |
+| neigh σ 0.25 d_nn | 64 | 1.00 | 64 |
+| neigh σ 0.5 d_nn | 63.6 | 0.89 | 64 |
+| neigh σ 1.0 d_nn | 1.4 (2.0, 1.3, 1.3, 1.0) | 0.22 | 1.4 |
+
+- **H15b-disc not supported.** No width ends with 3–16 clusters.
+  - σ 1.0 passes through about 4 clusters (exchange 1,000), then merges to
+    1–2 sounds.
+  - Narrower widths barely move.
+- **H15b-share:** at σ 1.0, share − deaf is −0.778 ± 0.010: agents' sounds
+  converge strongly. It was registered "at that width" (the one meeting
+  H15b-disc), and no width met it, so the condition is unmet. The
+  convergence is real, but it converges on almost one sound.
+- **H15b-width:** the order holds (64 > 63.6 > 1.4), but only as inert
+  vs. collapsed. There is no graded inventory as in Oudeyer (2005).
+- **Reading:**
+  - When hearing reshapes speaking, sounds do become discrete and shared
+    across agents in our audio system.
+  - With attraction alone there is no stable inventory: everything merges.
+    That is the exemplar-model "merger" prediction (Wedel 2006; Tupper
+    2014).
+  - What keeps contrast in those models is communication: de Boer's agents
+    adjust after failed games, and Tupper's discard misheard tokens.
+  - Next: the same agents in the naming game.
+
+### E14 pilot results (2026-12-17; `e7/…-e14-default`, `…-e14-quiet`, Mac, 93 min)
+- **Early-stop rule:** at game 2,500 the default arm's mean ρ was −0.20
+  (below −0.10), so the run continued.
+- ρ(freq, length) per seed (0–3):
+  - default: −0.49, +0.33, −0.23, +0.08;
+  - quiet: −0.24, +0.06, −0.68, +0.11.
+- **H14-rep not supported:** default ρ −0.079 ± 0.179. The small world
+  (8 objects) does not reproduce E7's brevity reliably, so the control
+  can't speak to its cause.
+- **H14 not supported:** quiet − default −0.108 ± 0.157.
+- **Post hoc:** test success, quiet − default +8.2 ± 4.7 points (92.0% vs
+  83.8%; under 2 SE). Mean length 2.82 vs 2.98.
+- **Reading:** inconclusive about the cause. It also weakens E7's
+  brevity claim (ρ −0.30 with 20 objects): with 8 objects it is within
+  noise. Re-test only at E7's own scale (20 objects) if the claim matters.
+
 ## E14 (pilot): Does speaker noise cause E7's brevity?
 **Status:** REGISTERED 2026-12-17, before running.
 - `e7_effort.py` gains `--quiet-speaker` and `--report` (both off by
