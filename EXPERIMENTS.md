@@ -2940,7 +2940,9 @@ transcription agreement applied to saved words.
 
 ## E16a (pilot): How does an invented spoken language change over generations?
 **Status:** REGISTERED 2026-12-17, before running. A quick smoke run (1 seed,
-1 turnover, tiny schedule) checked for errors only; numbers not read; deleted.
+1 turnover, tiny schedule) checked for errors only; numbers not read; deleted. The first launch was stopped during setup (no
+output) to add the changed-words fraction to the progress line, so the
+early-stop rule can be applied mid-run; re-smoked for errors only.
 **Type: NEW as far as searched** (`reports/Sound change contact and writing.md`).
 No published sound-change model starts from agent-invented words. Built-in
 categorical hearing (E11, K = 8) is a logged assumption here; if E15d

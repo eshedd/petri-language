@@ -85,19 +85,27 @@ def run(job):
             snaps.append(snapshot(agents, g))
         if g == found:
             founders = [[a.units(o) for o in range(OBJECTS)] for a in agents]
+            ref = []                                    # per object: median distance between founders' versions
+            for o in range(OBJECTS):
+                fs = [f[o] for f in founders if f[o]]
+                ref.append(float(np.median([word_dist(fs[i], fs[j]) for i in range(len(fs))
+                                            for j in range(i + 1, len(fs))])) if len(fs) > 1 else 0.0)
         if g >= found and (g - found) % (AGENTS * every) == 0:
             T = (g - found) // (AGENTS * every)
-            dr = []
+            dr, ch = [], []
             for a in agents:
                 for o in range(OBJECTS):
                     u = a.units(o)
                     fs = [f[o] for f in founders if f[o]]
                     if u and fs:
-                        dr.append(np.mean([word_dist(u, f) for f in fs]))
+                        d = [word_dist(u, f) for f in fs]
+                        dr.append(np.mean(d))
+                        ch.append(min(d) > ref[o])          # changed: farther from every founder than founders differ
             prog.append(dict(turnover=T, game=g, success=float(np.mean(ok[-2000:])), drift=float(np.mean(dr)),
-                             changes=len(log)))
+                             changed=float(np.mean(ch)), changes=len(log)))
             print(f'  seed {seed} turnover {T} (game {g}): understood {prog[-1]["success"]:.0%}, '
-                  f'drift from founders {prog[-1]["drift"]:.3f}, word changes logged {len(log)}', flush=True)
+                  f'drift from founders {prog[-1]["drift"]:.3f}, changed words {prog[-1]["changed"]:.0%}, '
+                  f'word changes logged {len(log)}', flush=True)
         if g == total:
             break
         if g >= found and (g - found) % every == 0 and g > found:
@@ -115,7 +123,7 @@ def run(job):
         if guess != o:
             agents[s].failed(o, guess, rng)
         agents[h].store(o, raw, rng, s)
-    return dict(seed=seed, progress=prog, events=log, snapshots=snaps, minutes=(time.time() - t0) / 60)
+    return dict(seed=seed, progress=prog, events=log, founder_ref=ref, snapshots=snaps, minutes=(time.time() - t0) / 60)
 
 
 def main():
