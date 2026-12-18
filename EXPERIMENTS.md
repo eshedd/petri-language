@@ -2942,6 +2942,12 @@ transcription agreement applied to saved words.
 **Status:** REGISTERED 2026-12-17, before running. Smoke runs (2 agents, 40
 games, success and pieces arms) checked for errors only; numbers not read.
 
+**Type: verification.** Shared vowel inventories held by communication are
+established (de Boer 2000; Tupper 2014 for discarding misheard tokens). New
+here is only the setting: an articulatory synthesizer and words of several
+sounds. Run as the foundation for later goals (sound change, contact), not
+as a new finding.
+
 **Why:** in E15b, when hearing reshaped speaking, sounds became shared but
 merged to about one. In exemplar models, contrast survives through
 communication. Tupper (2014): listeners discard misheard tokens from sound
