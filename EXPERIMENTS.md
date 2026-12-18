@@ -2997,6 +2997,43 @@ Remaining built-in assumptions: known 150 ms piece boundaries; the
 ear-to-mouth lookup via the agent's own babble; listeners know whether they
 understood.
 
+### E15c results (2026-12-17; `e15c/20261217-161523-e15c`, thanos, 10–16 min per run)
+Type: verification (de Boer 2000; Tupper 2014). Final values at game 4,000,
+4 seeds; analysis `e15c_analysis.py`.
+
+| arm | test success | sounds used | clusters | share | agreement |
+|---|---|---|---|---|---|
+| all (σ 1.0) | 33.9% | 1.4 | 2.1 | 0.25 | 0.72* |
+| success (σ 1.0) | 26.6% | 1.6 | 3.7 | 0.28 | 0.54* |
+| success (σ 0.7) | **70.3% ± 3.2** | **10.1** | 20.2 | **0.46** | 0.41 |
+| pieces (K 8 built in) | 97.5% | 7.1 | 8 | 1.25 | 0.57 |
+
+\*Collapsed arms agree trivially: their words are nearly one repeated sound.
+Chance is 12.5%.
+
+- **H15c-inv not supported:** sounds used, success (σ 1.0) − all: +0.25 ±
+  0.11; the success arm's mean is 1.6 (below 3). At σ 1.0, learning only
+  from understood words does not stop the merger.
+- **H15c-share supported:** share 0.275 ± 0.008. That is convergence, but
+  onto one or two sounds.
+- **H15c-com not supported:** test success 26.6% ± 4.4.
+- **Reported arm (not a registered test): success at σ 0.7.**
+  - It holds the most: 10 sounds in use, 70% understood (+36.4 ± 0.6
+    points over all) and share 0.46.
+  - **But the inventory is still shrinking at game 4,000:** sounds used per
+    seed went from about 22 at game 1,000 to 7–12, and clusters from 64 to
+    about 20. Slower merger, not yet a stable inventory.
+  - It trails built-in categories by 27.2 ± 3.3 points of understanding.
+- **Reading:**
+  - Communication slows the merger (narrower pull) but has not been shown to
+    stop it within 4,000 games.
+  - This matches Tupper (2014): competition without explicit discarding of
+    misclassified tokens merges slowly.
+  - What it would take to call it a stable inventory: a longer run that
+    plateaus, or a contrast mechanism closer to de Boer's (merge or remove
+    sounds after failures) or Tupper's (discard tokens misclassified at the
+    sound level).
+
 ## E15a: Do shared sound categories emerge when hearing reshapes speaking?
 **Status:** REGISTERED 2026-12-17, before running. One smoke run (2 agents,
 40 exchanges) checked for errors and speed only.
