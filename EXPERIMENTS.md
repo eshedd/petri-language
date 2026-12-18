@@ -2981,6 +2981,27 @@ stop. The language is too static; the next step is a known driver of change
   private.
 - **Reported:** understanding over turnovers; word changes by cause.
 
+### E16a results (2026-12-17; `e16/20261217-173422-e16a`, thanos, 17–19 min per seed)
+- **Early-stop rule:** at T5, changed words were 14%, 22%, 26% and 10%, so
+  the run continued.
+- **H16-change supported:** changed words at T10 were 0.21 (per seed 0.22,
+  0.26, 0.24, 0.12).
+  - Understanding stayed at 73–89%.
+  - Word changes by cause: copy 1,757–2,249 per seed, invent 90–105.
+- **H16-reg supported as registered:** regularity index +0.266 ± 0.014
+  (per seed +0.27, +0.25, +0.24, +0.30).
+- **Post hoc control, which reverses the reading** (`e16_crosspop.py`): the
+  same index computed between agents of *different* populations, who never
+  interacted, is +0.223 ± 0.009 (six population pairs, all +0.19 to +0.25).
+  - So most of the "shared drift" comes from geometry of the sound space:
+    nearby categories move the same way wherever they are. It does not come
+    from agents hearing each other.
+  - The communication-specific part (within − cross, paired by seed) is
+    about +0.04 (per seed +0.05, +0.03, +0.03, +0.06): small but consistent.
+- **The registration was flawed:** it lacked this control. The headline
+  "change is shared across agents" is not supported in substance. Only a
+  small communication effect remains.
+
 ## E15d: Does an emergent inventory stabilise? (last check on this question)
 **Status:** REGISTERED 2026-12-17, before running. Smoke run (tupper arm, 2
 agents, 40 games) checked for errors only; numbers not read.
